@@ -738,28 +738,35 @@ CITY_ROUTES = {
     "Özel Mesafe Gir (Manuel)": 250
 }
 
-STATION_POWER_OPTIONS = {
-    "7.4 kW (Ev / Yavaş AC)": (7.4, "AC"),
-    "11 kW (Standart AC)": (11.0, "AC"),
-    "22 kW (Hızlı AC)": (22.0, "AC"),
-    "150 kW (Hızlı DC)": (150.0, "DC"),
-    "250 kW (Ultra Hızlı DC)": (250.0, "DC"),
-}
-
-def estimate_charge_times(bat_kwh, station_kw, station_type, ac_max_kw, dc_max_kw, min_20_80, temp_celsius):
+def estimate_charge_times(bat_kwh, dc_max_kw, min_20_80, temp_celsius):
     cold_factor = 1.0 + max(15.0 - temp_celsius, 0.0) * 0.015
-    if station_type == "DC":
-        eff_kw = min(float(station_kw), float(dc_max_kw))
-        speed_ratio = max(float(dc_max_kw) / max(eff_kw, 10.0), 1.0)
-        t_20_80 = min_20_80 * speed_ratio * cold_factor
-        avg_dc_kw = max(eff_kw * 0.58, 15.0)
-        t_full = ((bat_kwh * 0.90) / avg_dc_kw) * 60.0 * cold_factor
-    else:
-        eff_kw = min(float(station_kw), float(ac_max_kw))
-        net_ac_kw = max(eff_kw * 0.92, 2.0)
-        t_20_80 = ((bat_kwh * 0.60) / net_ac_kw) * 60.0
-        t_full = (bat_kwh / net_ac_kw) * 60.0
+    eff_kw = max(float(dc_max_kw), 10.0)
+    t_20_80 = min_20_80 * cold_factor
+    avg_dc_kw = max(eff_kw * 0.58, 15.0)
+    t_full = ((bat_kwh * 0.90) / avg_dc_kw) * 60.0 * cold_factor
     return int(round(t_20_80)), int(round(t_full)), eff_kw
+
+def build_charge_curve(bat_kwh, dc_max_kw, temp_celsius):
+    soc = np.linspace(0.0, 100.0, 101)
+    cold_scale = np.clip(1.0 - max(15.0 - temp_celsius, 0.0) * 0.012, 0.65, 1.0)
+    peak_kw = max(float(dc_max_kw), 10.0) * cold_scale
+    taper = np.where(
+        soc <= 55.0,
+        1.0,
+        np.where(
+            soc <= 80.0,
+            1.0 - ((soc - 55.0) / 25.0) * 0.48,
+            0.52 - ((soc - 80.0) / 20.0) * 0.37
+        )
+    )
+    kw_curve = np.maximum(peak_kw * taper, 8.0)
+
+    dsoc = np.diff(soc) / 100.0
+    kwh_steps = dsoc * bat_kwh
+    avg_kw_steps = 0.5 * (kw_curve[:-1] + kw_curve[1:])
+    dt_mins = (kwh_steps / np.maximum(avg_kw_steps, 1.0)) * 60.0
+    elapsed_mins = np.concatenate([[0.0], np.cumsum(dt_mins)])
+    return soc, kw_curve, elapsed_mins
 
 def format_mins(mins):
     mins = int(round(mins))
@@ -957,10 +964,6 @@ if not is_custom:
     c_rr_ref = float(car["c_rr_ref"])
     ref_pressure = float(car["ref_psi"] if unit == "PSI" else car["ref_bar"])
 
-if "station_choice" not in st.session_state:
-    st.session_state["station_choice"] = "150 kW (Hızlı DC)"
-station_kw, station_type = STATION_POWER_OPTIONS[st.session_state["station_choice"]]
-
 curr = simulate_ev(
     current_pressure, ref_pressure, speed_kmh, mass, battery_kwh,
     cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
@@ -987,8 +990,7 @@ p_rr_now = float(curr["p_rr_kw"])
 p_aero_now = float(curr["p_aero_kw"])
 
 t20_80_curr, t_full_curr, eff_charger_curr = estimate_charge_times(
-    battery_kwh, station_kw, station_type,
-    float(var_data["ac_kw"]), float(var_data["dc_kw"]),
+    battery_kwh, float(var_data["dc_kw"]),
     int(var_data["charge_20_80_min"]), temp_c
 )
 
@@ -1411,9 +1413,9 @@ with tab_hud:
             <div class="hud-sub">100 km maliyeti: <strong style="color:{col_secondary};">{(cons_kwh * kwh_price):.1f} TL</strong> ({total_kw:.1f} kW)</div>
         </div>
         <div class="hud-tile">
-            <div class="hud-lbl">%100 Tam Şarj ({station_type})</div>
+            <div class="hud-lbl">%100 Tam Şarj (DC)</div>
             <div class="hud-num">{format_mins(t_full_curr)}</div>
-            <div class="hud-sub">Aktif: <strong>{eff_charger_curr:g} kW</strong> • %20–80: {t20_80_curr} dk</div>
+            <div class="hud-sub">Maks: <strong>{eff_charger_curr:g} kW</strong> • %20–80: {t20_80_curr} dk</div>
         </div>
         <div class="hud-tile">
             <div class="hud-lbl">Lastik Basıncı & C_rr</div>
@@ -1532,37 +1534,71 @@ with tab_hud:
     )
     st.plotly_chart(fig_line, use_container_width=True)
 
-    # 4. EN ALTTA: ŞARJ SÜRESİ & İSTASYON GÜCÜ BLOKU
+    # 4. EN ALTTA: ŞARJ SÜRESİ & DOLUM EĞRİSİ GRAFİĞİ
     st.markdown(f"""
     <div class="charge-box">
-        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:{fg_sub};margin-bottom:0.4rem;">
-            Şarj Süresi & İstasyon Gücü — %100 Dolum: <span style="color:{col_primary};">{format_mins(t_full_curr)}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.55rem;">
+            <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:{fg_sub};">
+                Şarj Süresi & Dolum Eğrisi — %100 Dolum: <span style="color:{col_primary};">{format_mins(t_full_curr)}</span> ({t_full_curr} dk)
+            </span>
+            <span style="font-size:0.8rem;color:{fg_sub};">
+                Maks. DC: <strong style="color:{fg_main};">{int(var_data['dc_kw'])} kW</strong> •
+                Maks. AC: <strong style="color:{fg_main};">{var_data['ac_kw']:g} kW</strong> •
+                %20–80: <strong style="color:{col_primary};">{t20_80_curr} dk</strong>
+            </span>
         </div>
     """, unsafe_allow_html=True)
-    ch_col1, ch_col2 = st.columns([1.2, 1.8], vertical_alignment="center")
-    with ch_col1:
-        st.selectbox(
-            "İstasyon Gücü",
-            list(STATION_POWER_OPTIONS.keys()),
-            key="station_choice",
-            label_visibility="collapsed"
-        )
-        station_kw, station_type = STATION_POWER_OPTIONS[st.session_state["station_choice"]]
-        t20_80_curr, t_full_curr, eff_charger_curr = estimate_charge_times(
-            battery_kwh, station_kw, station_type,
-            float(var_data["ac_kw"]), float(var_data["dc_kw"]),
-            int(var_data["charge_20_80_min"]), temp_c
-        )
-    with ch_col2:
-        st.markdown(
-            f"<div style='font-size:0.82rem;color:{fg_sub};'>"
-            f"İstasyon: <strong style='color:{fg_main};'>{st.session_state['station_choice']}</strong> • "
-            f"Aktif güç: <strong style='color:{col_primary};'>{eff_charger_curr:g} kW</strong> • "
-            f"%100 süre: <strong style='color:{fg_main};'>{format_mins(t_full_curr)}</strong> ({t_full_curr} dk) • "
-            f"Araç limiti: {int(var_data['dc_kw'])} kW DC / {var_data['ac_kw']:g} kW AC"
-            f"</div>",
-            unsafe_allow_html=True
-        )
+
+    soc_axis, kw_axis, mins_axis = build_charge_curve(
+        battery_kwh, float(var_data["dc_kw"]), temp_c
+    )
+
+    fig_chg = go.Figure()
+    fig_chg.add_trace(go.Scatter(
+        x=soc_axis,
+        y=kw_axis,
+        mode="lines",
+        line=dict(color=col_primary, width=2.5, shape="spline"),
+        fill="tozeroy",
+        fillcolor=fill_primary,
+        name="Şarj Gücü (kW)",
+        customdata=np.round(mins_axis, 0),
+        hovertemplate="Doluluk: %<b>%{x:.0f}%</b><br>Güç: <b>%{y:.1f} kW</b><br>Geçen Süre: <b>%{customdata:.0f} dk</b><extra></extra>"
+    ))
+    fig_chg.add_trace(go.Scatter(
+        x=soc_axis,
+        y=mins_axis,
+        mode="lines",
+        yaxis="y2",
+        line=dict(color=col_secondary, width=2.0, dash="dash"),
+        name="Kümülatif Süre (dk)",
+        hovertemplate="Doluluk: %<b>%{x:.0f}%</b><br>Süre: <b>%{y:.0f} dk</b><extra></extra>"
+    ))
+    fig_chg.update_layout(
+        title=dict(
+            text=f"Batarya Dolum Eğrisi — {chosen} ({chosen_variant}) • Maks. {int(var_data['dc_kw'])} kW DC",
+            font=dict(size=13, color=fg_main)
+        ),
+        xaxis=dict(title="Batarya Doluluk Oranı / SOC (%)", range=[0, 100], gridcolor=grid_col, zeroline=False),
+        yaxis=dict(title="Şarj Gücü (kW)", gridcolor=grid_col, zeroline=False),
+        yaxis2=dict(
+            title="Geçen Süre (dk)",
+            overlaying="y",
+            side="right",
+            showgrid=False,
+            zeroline=False,
+            tickfont=dict(color=col_secondary),
+            titlefont=dict(color=col_secondary)
+        ),
+        font=chart_font,
+        template=tpl,
+        paper_bgcolor=bg_card,
+        plot_bgcolor=bg_card,
+        height=285,
+        margin=dict(l=16, r=16, t=44, b=16),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+    )
+    st.plotly_chart(fig_chg, use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 # ==============================================================================
@@ -1571,7 +1607,7 @@ with tab_hud:
 with tab_city:
     st.markdown(f"### {chosen} ({chosen_variant}) — Şehirler Arası Maliyet ve Menzil Rehberi")
     st.caption(
-        f"Araç: **{chosen} — {chosen_variant}** • İstasyon: **{eff_charger_curr:g} kW ({station_type})** • "
+        f"Araç: **{chosen} — {chosen_variant}** • Maks. DC: **{int(var_data['dc_kw'])} kW** • "
         f"Tarife: **{kwh_price:.2f} TL/kWh** • Menzil: **{range_km:.0f} km** • %100: **{format_mins(t_full_curr)}**"
     )
 
@@ -1665,7 +1701,7 @@ with tab_city:
 with tab_vs:
     st.markdown("### İki Araç Kıyaslama")
     st.caption(
-        f"Ortak koşullar: **{speed_kmh} km/s** • **{st.session_state['station_choice']}** • "
+        f"Ortak koşullar: **{speed_kmh} km/s** • "
         f"**{kwh_price:.2f} TL/kWh** • Rota: **{selected_route} ({route_km} km)**"
     )
 
@@ -1746,13 +1782,11 @@ with tab_vs:
     bat_a, bat_b = var_a["bat_model"], var_b["bat_model"]
 
     t20_80_a, t_full_a, eff_a = estimate_charge_times(
-        float(var_a["battery"]), station_kw, station_type,
-        float(var_a["ac_kw"]), float(var_a["dc_kw"]),
+        float(var_a["battery"]), float(var_a["dc_kw"]),
         int(var_a["charge_20_80_min"]), temp_c
     )
     t20_80_b, t_full_b, eff_b = estimate_charge_times(
-        float(var_b["battery"]), station_kw, station_type,
-        float(var_b["ac_kw"]), float(var_b["dc_kw"]),
+        float(var_b["battery"]), float(var_b["dc_kw"]),
         int(var_b["charge_20_80_min"]), temp_c
     )
 
@@ -1802,7 +1836,7 @@ with tab_vs:
         ("Enerji Tüketimi", c_a, c_b, f"{c_a:.1f} kWh/100km", f"{c_b:.1f} kWh/100km"),
         (f"{route_km} km Rota Tutarı", cost_a, cost_b, f"{cost_a:,.0f} TL", f"{cost_b:,.0f} TL"),
         ("Net Batarya Kapasitesi", float(var_a["battery"]), float(var_b["battery"]), f"{float(var_a['battery']):.1f} kWh", f"{float(var_b['battery']):.1f} kWh"),
-        ("Aktif Şarj Gücü", eff_a, eff_b, f"{eff_a:g} kW", f"{eff_b:g} kW"),
+        ("Maks. DC Şarj Gücü", eff_a, eff_b, f"{eff_a:g} kW", f"{eff_b:g} kW"),
     ]
 
     for m_title, val_a, val_b, lbl_a, lbl_b in tug_metrics:
