@@ -155,9 +155,9 @@ with st.sidebar.expander("Teknik Spesifikasyonlar"):
     if is_custom:
         mass = st.number_input("Kütle (kg)", min_value=1000, max_value=3500, value=int(car["mass"]), step=25)
         battery_kwh = st.number_input("Net Batarya (kWh)", min_value=20.0, max_value=140.0, value=float(car["battery"]), step=1.0)
-        cd = st.number_input("Cd", min_value=0.18, max_value=0.45, value=float(car["cd"]), step=0.005, format="%.3f")
+        cd = st.number_input("Cd (Hava Sürtünme Katsayısı)", min_value=0.18, max_value=0.45, value=float(car["cd"]), step=0.005, format="%.3f")
         frontal_area = st.number_input("Ön Alan (m²)", min_value=1.80, max_value=3.50, value=float(car["area"]), step=0.05)
-        c_rr_ref = st.number_input("Referans C_rr", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
+        c_rr_ref = st.number_input("İdeal C_rr (Yuvarlanma Direnci)", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
     else:
         mass = int(car["mass"])
         battery_kwh = float(car["battery"])
@@ -165,11 +165,11 @@ with st.sidebar.expander("Teknik Spesifikasyonlar"):
         frontal_area = float(car["area"])
         c_rr_ref = float(car["c_rr_ref"])
         st.markdown(
-            f"- Kütle: **{mass} kg**\n"
-            f"- Net Batarya: **{battery_kwh:.1f} kWh**\n"
-            f"- Cd / Ön Alan: **{cd:.3f}** / **{frontal_area:.2f} m²**\n"
-            f"- İdeal C_rr: **{c_rr_ref:.4f}**\n"
-            f"- WLTP: **{car['wltp_km']} km**"
+            f"- **Kütle:** `{mass} kg` *(araç + sürücü)*\n"
+            f"- **Net Batarya:** `{battery_kwh:.1f} kWh` *(kullanılabilir enerji)*\n"
+            f"- **Cd / Ön Alan:** `{cd:.3f} / {frontal_area:.2f} m²` *(hava sürtünmesi ve rüzgara çarpan yüzey)*\n"
+            f"- **İdeal C_rr:** `{c_rr_ref:.4f}` *(ideal basınçta lastik yuvarlanma direnci)*\n"
+            f"- **WLTP:** `{car['wltp_km']} km` *(standart fabrika karma menzili)*"
         )
     drivetrain_eff = 0.89
 
@@ -529,10 +529,6 @@ with g_right:
     s_names = [s[0] for s in scenarios]
     s_ranges = [
         float(simulate_ev(s[1], ref_pressure, speed_kmh, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["range_km"])
-        for s in scenarios
-    ]
-    s_cons = [
-        float(simulate_ev(s[1], ref_pressure, speed_kmh, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["cons_100km"])
         for s in scenarios
     ]
 
