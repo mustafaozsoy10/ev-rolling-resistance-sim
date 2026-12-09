@@ -24,6 +24,19 @@ EV_PROFILES = {
         "accent": "#00b4d8",
         "accent2": "#3b82f6"
     },
+    "Opel Corsa-e (50 kWh)": {
+        "segment": "B-Hatchback • Önden Çekiş",
+        "mass": 1530,
+        "battery": 46.3,
+        "cd": 0.29,
+        "area": 2.13,
+        "ref_bar": 2.5,
+        "ref_psi": 36.0,
+        "c_rr_ref": 0.0095,
+        "tire": "195/55 R16",
+        "accent": "#eab308",
+        "accent2": "#f97316"
+    },
     "Hyundai Ioniq 5 Long Range": {
         "segment": "C-Crossover • Arkadan İtiş",
         "mass": 1990,
@@ -104,7 +117,7 @@ is_dark = theme_mode == "Neon EV (Canlı Koyu)"
 selected_car = st.sidebar.selectbox(
     "Elektrikli Araç Seçin",
     list(EV_PROFILES.keys()),
-    index=0
+    index=1
 )
 car = EV_PROFILES[selected_car]
 accent = car["accent"]
