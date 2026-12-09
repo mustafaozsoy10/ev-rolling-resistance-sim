@@ -9,7 +9,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --- Gerçekçi Elektrikli Araç Veritabanı ve İmza Renkleri ---
+# --- Gerçekçi Elektrikli Araç Veritabanı (Sabit Fabrika Basınçları) ---
 EV_PROFILES = {
     "Togg T10X V2 Uzun Menzil": {
         "segment": "C-SUV • Arkadan İtiş",
@@ -43,8 +43,8 @@ EV_PROFILES = {
         "battery": 77.4,
         "cd": 0.288,
         "area": 2.58,
-        "ref_bar": 2.5,
-        "ref_psi": 36.0,
+        "ref_bar": 2.4,
+        "ref_psi": 35.0,
         "c_rr_ref": 0.0095,
         "tire": "235/55 R19",
         "accent": "#a855f7",
@@ -117,7 +117,7 @@ is_dark = theme_mode == "Neon EV (Canlı Koyu)"
 selected_car = st.sidebar.selectbox(
     "Elektrikli Araç Seçin",
     list(EV_PROFILES.keys()),
-    index=1
+    index=0
 )
 car = EV_PROFILES[selected_car]
 accent = car["accent"]
@@ -130,22 +130,18 @@ st.sidebar.subheader("🛞 Lastik Basıncı (Soğuk)")
 unit = st.sidebar.radio("Birim", ["PSI", "bar"], horizontal=True)
 
 if unit == "PSI":
-    ref_pressure = st.sidebar.number_input(
-        "Fabrika İdeal Basıncı (PSI)",
-        min_value=28.0, max_value=48.0, value=float(car["ref_psi"]), step=1.0
-    )
+    ref_pressure = float(car["ref_psi"])
+    st.sidebar.info(f"🏭 Fabrika İdeal Basıncı (Sabit): **{ref_pressure:g} PSI** ({car['ref_bar']} bar)")
     current_pressure = st.sidebar.slider(
         "Mevcut Lastik Basıncı (PSI)",
-        min_value=24.0, max_value=46.0, value=float(car["ref_psi"]), step=0.5
+        min_value=24.0, max_value=46.0, value=ref_pressure, step=0.5
     )
 else:
-    ref_pressure = st.sidebar.number_input(
-        "Fabrika İdeal Basıncı (bar)",
-        min_value=1.9, max_value=3.3, value=float(car["ref_bar"]), step=0.1
-    )
+    ref_pressure = float(car["ref_bar"])
+    st.sidebar.info(f"🏭 Fabrika İdeal Basıncı (Sabit): **{ref_pressure:g} bar** ({car['ref_psi']:g} PSI)")
     current_pressure = st.sidebar.slider(
         "Mevcut Lastik Basıncı (bar)",
-        min_value=1.6, max_value=3.2, value=float(car["ref_bar"]), step=0.05
+        min_value=1.6, max_value=3.2, value=ref_pressure, step=0.05
     )
 
 st.sidebar.divider()
