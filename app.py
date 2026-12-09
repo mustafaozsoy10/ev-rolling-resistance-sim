@@ -1141,15 +1141,17 @@ st.markdown(f"""
         background: {bg_card};
         border: 1px solid {line_col};
         border-radius: 10px;
-        padding: 0.85rem 1rem;
+        padding: 0.95rem 1.15rem;
+        margin-top: 0.9rem;
         margin-bottom: 1rem;
     }}
     .hud-panel {{
         background: {bg_card};
         border: 1px solid {line_col};
         border-radius: 10px;
-        padding: 1.1rem 1.25rem;
+        padding: 1.05rem 1.2rem;
         margin-bottom: 1rem;
+        height: 100%;
     }}
     .hud-panel-head {{
         display: flex;
@@ -1157,21 +1159,21 @@ st.markdown(f"""
         align-items: center;
         flex-wrap: wrap;
         gap: 0.5rem;
-        padding-bottom: 0.65rem;
-        margin-bottom: 0.85rem;
+        padding-bottom: 0.6rem;
+        margin-bottom: 0.75rem;
         border-bottom: 1px solid {line_col};
     }}
     .hud-panel-title {{
-        font-size: 0.96rem;
+        font-size: 0.95rem;
         font-weight: 700;
         color: {fg_main};
     }}
     .spec-line {{
         display: flex;
         justify-content: space-between;
-        padding: 0.44rem 0;
+        padding: 0.4rem 0;
         border-bottom: 1px solid rgba(148, 163, 184, 0.09);
-        font-size: 0.84rem;
+        font-size: 0.83rem;
     }}
     .spec-line:last-child {{
         border-bottom: none;
@@ -1395,6 +1397,7 @@ with tab_hud:
         </div>
         """, unsafe_allow_html=True)
 
+    # 1. ÖZET KUTUCUKLAR
     st.markdown(f"""
     <div class="hud-strip">
         <div class="hud-tile">
@@ -1420,53 +1423,72 @@ with tab_hud:
     </div>
     """, unsafe_allow_html=True)
 
-    # 1. ÜST BÖLÜM: Batarya Paket Modül Dizilimi (Yukarıda)
+    # 2. YUKARIDA TOPLU BATARYA PAKETİ (Modül Dizilimi + Paket Özellikleri Yan Yana)
     rows = bat["rows"]
     cols = bat["cols"]
     c_rate = total_kw / max(battery_kwh, 1.0)
     mod_kwh = eff_bat_now / max(rows * cols, 1)
 
-    fig_pack = go.Figure()
-    for r in range(rows):
-        for c in range(cols):
-            idx = r * cols + c + 1
-            fig_pack.add_shape(
-                type="rect",
-                x0=c + 0.08, x1=c + 0.92,
-                y0=rows - r - 0.88, y1=rows - r - 0.12,
-                fillcolor=col_primary,
-                opacity=0.78,
-                line=dict(color=bg_card, width=1.5)
-            )
-            fig_pack.add_trace(go.Scatter(
-                x=[c + 0.5],
-                y=[rows - r - 0.5],
-                mode="text",
-                text=[f"M{idx}" if cols <= 8 else f"B{idx}"],
-                textfont=dict(color="#0b0e13", size=11 if cols <= 8 else 9),
-                hovertemplate=(
-                    f"{'Modül' if cols <= 8 else 'Blade Grubu'} #{idx}<br>"
-                    f"Enerji: {mod_kwh:.2f} kWh<br>"
-                    f"Deşarj: {c_rate:.2f} C ({total_kw:.1f} kW)<extra></extra>"
-                ),
-                showlegend=False
-            ))
+    bat_top_left, bat_top_right = st.columns([1.05, 1.25], gap="large")
 
-    fig_pack.update_layout(
-        title=dict(
-            text=f"Batarya Paket Modül Dizilimi — {bat['pack_name']} ({rows * cols} Birim • {c_rate:.2f}C)",
-            font=dict(size=13, color=fg_main)
-        ),
-        xaxis=dict(range=[0, cols], showgrid=False, zeroline=False, showticklabels=False),
-        yaxis=dict(range=[0, rows], showgrid=False, zeroline=False, showticklabels=False),
-        paper_bgcolor=bg_card,
-        plot_bgcolor=bg_elev,
-        height=230 if rows <= 2 else 270,
-        margin=dict(l=12, r=12, t=42, b=12)
-    )
-    st.plotly_chart(fig_pack, use_container_width=True)
+    with bat_top_left:
+        fig_pack = go.Figure()
+        for r in range(rows):
+            for c in range(cols):
+                idx = r * cols + c + 1
+                fig_pack.add_shape(
+                    type="rect",
+                    x0=c + 0.08, x1=c + 0.92,
+                    y0=rows - r - 0.88, y1=rows - r - 0.12,
+                    fillcolor=col_primary,
+                    opacity=0.78,
+                    line=dict(color=bg_card, width=1.5)
+                )
+                fig_pack.add_trace(go.Scatter(
+                    x=[c + 0.5],
+                    y=[rows - r - 0.5],
+                    mode="text",
+                    text=[f"M{idx}" if cols <= 8 else f"B{idx}"],
+                    textfont=dict(color="#0b0e13", size=10 if cols <= 8 else 8),
+                    hovertemplate=(
+                        f"{'Modül' if cols <= 8 else 'Blade Grubu'} #{idx}<br>"
+                        f"Enerji: {mod_kwh:.2f} kWh<br>"
+                        f"Deşarj: {c_rate:.2f} C ({total_kw:.1f} kW)<extra></extra>"
+                    ),
+                    showlegend=False
+                ))
 
-    # 2. ORTA BÖLÜM: Lastik Basıncına Göre Tahmini Menzil Eğrisi
+        fig_pack.update_layout(
+            title=dict(
+                text=f"Paket Modül Dizilimi ({rows * cols} Birim • {c_rate:.2f}C)",
+                font=dict(size=13, color=fg_main)
+            ),
+            xaxis=dict(range=[0, cols], showgrid=False, zeroline=False, showticklabels=False),
+            yaxis=dict(range=[0, rows], showgrid=False, zeroline=False, showticklabels=False),
+            paper_bgcolor=bg_card,
+            plot_bgcolor=bg_elev,
+            height=265,
+            margin=dict(l=12, r=12, t=42, b=12)
+        )
+        st.plotly_chart(fig_pack, use_container_width=True)
+
+    with bat_top_right:
+        st.markdown(f"""
+        <div class="hud-panel">
+            <div class="hud-panel-head">
+                <div class="hud-panel-title">{bat['pack_name']}</div>
+                <span style="color:{col_primary};font-weight:600;font-size:0.8rem;">{bat['architecture']} • {battery_kwh:.1f} kWh</span>
+            </div>
+            <div class="spec-line"><span class="spec-k">Paket & Kütle</span><span class="spec-v">{chosen_variant} ({mass} kg)</span></div>
+            <div class="spec-line"><span class="spec-k">Hücre Kimyası & Form</span><span class="spec-v">{bat['chemistry']} • {bat['form_factor']}</span></div>
+            <div class="spec-line"><span class="spec-k">Topoloji</span><span class="spec-v">{bat['topology']}</span></div>
+            <div class="spec-line"><span class="spec-k">Nominal Gerilim</span><span class="spec-v">{bat['nominal_v']}</span></div>
+            <div class="spec-line"><span class="spec-k">Sıcaklıkta Aktif Kapasite ({temp_c}°C)</span><span class="spec-v">{eff_bat_now:.1f} kWh</span></div>
+            <div style="margin-top:0.65rem;font-size:0.78rem;color:{fg_sub};">{bat['note']}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    # 3. ORTADA: LASTİK BASINCINA GÖRE MENZİL EĞRİSİ
     p_axis = np.linspace(24.0, 46.0, 180) if unit == "PSI" else np.linspace(1.6, 3.2, 180)
     curve = simulate_ev(
         p_axis, ref_pressure, speed_kmh, mass, battery_kwh,
@@ -1505,19 +1527,19 @@ with tab_hud:
             range=[float(np.min(y_vals)) - y_pad, float(np.max(y_vals)) + y_pad]
         ),
         font=chart_font, template=tpl, paper_bgcolor=bg_card, plot_bgcolor=bg_card,
-        height=310, margin=dict(l=16, r=16, t=46, b=16),
+        height=300, margin=dict(l=16, r=16, t=46, b=16),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
     )
     st.plotly_chart(fig_line, use_container_width=True)
 
-    # 3. ALT BÖLÜM: Şarj Süresi, İstasyon Ayarı ve Batarya Teknik Detayları (Aşağıda)
+    # 4. EN ALTTA: ŞARJ SÜRESİ & İSTASYON GÜCÜ BLOKU
     st.markdown(f"""
     <div class="charge-box">
-        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:{fg_sub};margin-bottom:0.35rem;">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:{fg_sub};margin-bottom:0.4rem;">
             Şarj Süresi & İstasyon Gücü — %100 Dolum: <span style="color:{col_primary};">{format_mins(t_full_curr)}</span>
         </div>
     """, unsafe_allow_html=True)
-    ch_col1, ch_col2 = st.columns([1.3, 1.7], vertical_alignment="center")
+    ch_col1, ch_col2 = st.columns([1.2, 1.8], vertical_alignment="center")
     with ch_col1:
         st.selectbox(
             "İstasyon Gücü",
@@ -1534,29 +1556,14 @@ with tab_hud:
     with ch_col2:
         st.markdown(
             f"<div style='font-size:0.82rem;color:{fg_sub};'>"
-            f"Seçilen istasyon: <strong style='color:{fg_main};'>{st.session_state['station_choice']}</strong> • "
-            f"Araçta aktif güç: <strong style='color:{col_primary};'>{eff_charger_curr:g} kW</strong> • "
-            f"%100 süre: <strong style='color:{fg_main};'>{format_mins(t_full_curr)}</strong> ({t_full_curr} dk)"
+            f"İstasyon: <strong style='color:{fg_main};'>{st.session_state['station_choice']}</strong> • "
+            f"Aktif güç: <strong style='color:{col_primary};'>{eff_charger_curr:g} kW</strong> • "
+            f"%100 süre: <strong style='color:{fg_main};'>{format_mins(t_full_curr)}</strong> ({t_full_curr} dk) • "
+            f"Araç limiti: {int(var_data['dc_kw'])} kW DC / {var_data['ac_kw']:g} kW AC"
             f"</div>",
             unsafe_allow_html=True
         )
     st.markdown("</div>", unsafe_allow_html=True)
-
-    st.markdown(f"""
-    <div class="hud-panel">
-        <div class="hud-panel-head">
-            <div class="hud-panel-title">{bat['pack_name']}</div>
-            <span style="color:{col_primary};font-weight:600;font-size:0.8rem;">{bat['architecture']} • {battery_kwh:.1f} kWh</span>
-        </div>
-        <div class="spec-line"><span class="spec-k">Seçili Paket</span><span class="spec-v">{chosen_variant} ({mass} kg)</span></div>
-        <div class="spec-line"><span class="spec-k">%100 Tam Şarj Süresi</span><span class="spec-v" style="color:{col_primary};">{format_mins(t_full_curr)} ({t_full_curr} dk)</span></div>
-        <div class="spec-line"><span class="spec-k">Aktif İstasyon Gücü</span><span class="spec-v">{eff_charger_curr:g} kW ({st.session_state['station_choice']})</span></div>
-        <div class="spec-line"><span class="spec-k">Araç Limiti (DC / AC)</span><span class="spec-v">{int(var_data['dc_kw'])} kW DC / {var_data['ac_kw']:g} kW AC</span></div>
-        <div class="spec-line"><span class="spec-k">Hücre Kimyası</span><span class="spec-v">{bat['chemistry']}</span></div>
-        <div class="spec-line"><span class="spec-k">Sıcaklıkta Aktif Kapasite ({temp_c}°C)</span><span class="spec-v">{eff_bat_now:.1f} kWh</span></div>
-        <div style="margin-top:0.7rem;font-size:0.79rem;color:{fg_sub};">{bat['note']}</div>
-    </div>
-    """, unsafe_allow_html=True)
 
 # ==============================================================================
 # SEKME 2: ŞEHİR MALİYET REHBERİ
