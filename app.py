@@ -125,7 +125,7 @@ EV_PROFILES = {
                 "ac_kw": 11.0,
                 "charge_20_80_min": 28,
                 "bat_model": {
-                    "pack_name": "Siro / Farasis 88.5 kWh Uzun Menzil Paketi",
+                    "pack_name": "Siro / Farasis 88.5 kWh Uzun Menzil Batarya Paketi",
                     "chemistry": "NMC (Nikel Manganez Kobalt)",
                     "architecture": "400 V",
                     "nominal_v": "360–400 V",
@@ -1582,13 +1582,12 @@ with tab_hud:
         xaxis=dict(title="Batarya Doluluk Oranı / SOC (%)", range=[0, 100], gridcolor=grid_col, zeroline=False),
         yaxis=dict(title="Şarj Gücü (kW)", gridcolor=grid_col, zeroline=False),
         yaxis2=dict(
-            title="Geçen Süre (dk)",
+            title=dict(text="Geçen Süre (dk)", font=dict(color=col_secondary)),
             overlaying="y",
             side="right",
             showgrid=False,
             zeroline=False,
-            tickfont=dict(color=col_secondary),
-            titlefont=dict(color=col_secondary)
+            tickfont=dict(color=col_secondary)
         ),
         font=chart_font,
         template=tpl,
