@@ -746,28 +746,6 @@ def estimate_charge_times(bat_kwh, dc_max_kw, min_20_80, temp_celsius):
     t_full = ((bat_kwh * 0.90) / avg_dc_kw) * 60.0 * cold_factor
     return int(round(t_20_80)), int(round(t_full)), eff_kw
 
-def build_charge_curve(bat_kwh, dc_max_kw, temp_celsius):
-    soc = np.linspace(0.0, 100.0, 101)
-    cold_scale = np.clip(1.0 - max(15.0 - temp_celsius, 0.0) * 0.012, 0.65, 1.0)
-    peak_kw = max(float(dc_max_kw), 10.0) * cold_scale
-    taper = np.where(
-        soc <= 55.0,
-        1.0,
-        np.where(
-            soc <= 80.0,
-            1.0 - ((soc - 55.0) / 25.0) * 0.48,
-            0.52 - ((soc - 80.0) / 20.0) * 0.37
-        )
-    )
-    kw_curve = np.maximum(peak_kw * taper, 8.0)
-
-    dsoc = np.diff(soc) / 100.0
-    kwh_steps = dsoc * bat_kwh
-    avg_kw_steps = 0.5 * (kw_curve[:-1] + kw_curve[1:])
-    dt_mins = (kwh_steps / np.maximum(avg_kw_steps, 1.0)) * 60.0
-    elapsed_mins = np.concatenate([[0.0], np.cumsum(dt_mins)])
-    return soc, kw_curve, elapsed_mins
-
 def format_mins(mins):
     mins = int(round(mins))
     if mins < 60:
@@ -1139,14 +1117,6 @@ st.markdown(f"""
         margin-top: 0.3rem;
         font-variant-numeric: tabular-nums;
     }}
-    .charge-box {{
-        background: {bg_card};
-        border: 1px solid {line_col};
-        border-radius: 10px;
-        padding: 0.95rem 1.15rem;
-        margin-top: 0.9rem;
-        margin-bottom: 1rem;
-    }}
     .hud-panel {{
         background: {bg_card};
         border: 1px solid {line_col};
@@ -1490,7 +1460,7 @@ with tab_hud:
         </div>
         """, unsafe_allow_html=True)
 
-    # 3. ORTADA: LASTİK BASINCINA GÖRE MENZİL EĞRİSİ
+    # 3. ALTTA: LASTİK BASINCINA GÖRE MENZİL EĞRİSİ
     p_axis = np.linspace(24.0, 46.0, 180) if unit == "PSI" else np.linspace(1.6, 3.2, 180)
     curve = simulate_ev(
         p_axis, ref_pressure, speed_kmh, mass, battery_kwh,
@@ -1533,72 +1503,6 @@ with tab_hud:
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
     )
     st.plotly_chart(fig_line, use_container_width=True)
-
-    # 4. EN ALTTA: ŞARJ SÜRESİ & DOLUM EĞRİSİ GRAFİĞİ
-    st.markdown(f"""
-    <div class="charge-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.55rem;">
-            <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:{fg_sub};">
-                Şarj Süresi & Dolum Eğrisi — %100 Dolum: <span style="color:{col_primary};">{format_mins(t_full_curr)}</span> ({t_full_curr} dk)
-            </span>
-            <span style="font-size:0.8rem;color:{fg_sub};">
-                Maks. DC: <strong style="color:{fg_main};">{int(var_data['dc_kw'])} kW</strong> •
-                Maks. AC: <strong style="color:{fg_main};">{var_data['ac_kw']:g} kW</strong> •
-                %20–80: <strong style="color:{col_primary};">{t20_80_curr} dk</strong>
-            </span>
-        </div>
-    """, unsafe_allow_html=True)
-
-    soc_axis, kw_axis, mins_axis = build_charge_curve(
-        battery_kwh, float(var_data["dc_kw"]), temp_c
-    )
-
-    fig_chg = go.Figure()
-    fig_chg.add_trace(go.Scatter(
-        x=soc_axis,
-        y=kw_axis,
-        mode="lines",
-        line=dict(color=col_primary, width=2.5, shape="spline"),
-        fill="tozeroy",
-        fillcolor=fill_primary,
-        name="Şarj Gücü (kW)",
-        customdata=np.round(mins_axis, 0),
-        hovertemplate="Doluluk: %<b>%{x:.0f}%</b><br>Güç: <b>%{y:.1f} kW</b><br>Geçen Süre: <b>%{customdata:.0f} dk</b><extra></extra>"
-    ))
-    fig_chg.add_trace(go.Scatter(
-        x=soc_axis,
-        y=mins_axis,
-        mode="lines",
-        yaxis="y2",
-        line=dict(color=col_secondary, width=2.0, dash="dash"),
-        name="Kümülatif Süre (dk)",
-        hovertemplate="Doluluk: %<b>%{x:.0f}%</b><br>Süre: <b>%{y:.0f} dk</b><extra></extra>"
-    ))
-    fig_chg.update_layout(
-        title=dict(
-            text=f"Batarya Dolum Eğrisi — {chosen} ({chosen_variant}) • Maks. {int(var_data['dc_kw'])} kW DC",
-            font=dict(size=13, color=fg_main)
-        ),
-        xaxis=dict(title="Batarya Doluluk Oranı / SOC (%)", range=[0, 100], gridcolor=grid_col, zeroline=False),
-        yaxis=dict(title="Şarj Gücü (kW)", gridcolor=grid_col, zeroline=False),
-        yaxis2=dict(
-            title=dict(text="Geçen Süre (dk)", font=dict(color=col_secondary)),
-            overlaying="y",
-            side="right",
-            showgrid=False,
-            zeroline=False,
-            tickfont=dict(color=col_secondary)
-        ),
-        font=chart_font,
-        template=tpl,
-        paper_bgcolor=bg_card,
-        plot_bgcolor=bg_card,
-        height=285,
-        margin=dict(l=16, r=16, t=44, b=16),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
-    )
-    st.plotly_chart(fig_chg, use_container_width=True)
-    st.markdown("</div>", unsafe_allow_html=True)
 
 # ==============================================================================
 # SEKME 2: ŞEHİR MALİYET REHBERİ
