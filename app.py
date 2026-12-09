@@ -70,7 +70,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- Hazır Elektrikli Araç Veritabanı ---
+# --- Gerçekçi Elektrikli Araç Veritabanı ---
 EV_PROFILES = {
     "Togg T10X V2 Uzun Menzil": {
         "segment": "C-SUV • Arkadan İtiş",
@@ -79,18 +79,9 @@ EV_PROFILES = {
         "cd": 0.29,
         "area": 2.55,
         "ref_bar": 2.5,
+        "ref_psi": 36.0,
         "c_rr_ref": 0.0105,
         "tire": "235/50 R19"
-    },
-    "Tesla Model 3 Long Range": {
-        "segment": "D-Sedan • Çift Motor AWD",
-        "mass": 1828,
-        "battery": 75.0,
-        "cd": 0.219,
-        "area": 2.22,
-        "ref_bar": 2.9,
-        "c_rr_ref": 0.0085,
-        "tire": "235/45 R18"
     },
     "Hyundai Ioniq 5 Long Range": {
         "segment": "C-Crossover • Arkadan İtiş",
@@ -99,8 +90,20 @@ EV_PROFILES = {
         "cd": 0.288,
         "area": 2.58,
         "ref_bar": 2.5,
+        "ref_psi": 36.0,
         "c_rr_ref": 0.0095,
         "tire": "235/55 R19"
+    },
+    "Tesla Model 3 Long Range": {
+        "segment": "D-Sedan • Çift Motor AWD",
+        "mass": 1828,
+        "battery": 75.0,
+        "cd": 0.219,
+        "area": 2.22,
+        "ref_bar": 2.9,
+        "ref_psi": 42.0,
+        "c_rr_ref": 0.0085,
+        "tire": "235/45 R18"
     },
     "BYD Seal Excellence AWD": {
         "segment": "D-Sedan • Çift Motor AWD",
@@ -109,6 +112,7 @@ EV_PROFILES = {
         "cd": 0.219,
         "area": 2.28,
         "ref_bar": 2.7,
+        "ref_psi": 39.0,
         "c_rr_ref": 0.0090,
         "tire": "235/45 R19"
     },
@@ -119,6 +123,7 @@ EV_PROFILES = {
         "cd": 0.22,
         "area": 2.33,
         "ref_bar": 2.7,
+        "ref_psi": 39.0,
         "c_rr_ref": 0.0100,
         "tire": "245/45 R20"
     },
@@ -129,73 +134,78 @@ EV_PROFILES = {
         "cd": 0.26,
         "area": 2.40,
         "ref_bar": 2.5,
+        "ref_psi": 36.0,
         "c_rr_ref": 0.0100,
         "tire": "Standart EV Lastiği"
     }
 }
 
-# --- Kenar Çubuğu: Araç Seçimi ve Parametreler ---
+# --- Kenar Çubuğu ---
 st.sidebar.title("🚘 Araç ve Sürüş Ayarları")
 
 selected_car = st.sidebar.selectbox(
     "Elektrikli Araç Seçin",
     list(EV_PROFILES.keys()),
-    index=0
+    index=1
 )
 car = EV_PROFILES[selected_car]
 
 st.sidebar.caption(f"📌 {car['segment']} | Lastik: {car['tire']}")
 st.sidebar.divider()
 
-st.sidebar.subheader("🛞 Lastik Basıncı")
-unit = st.sidebar.radio("Birim", ["bar", "PSI"], horizontal=True)
+st.sidebar.subheader("🛞 Lastik Basıncı (Soğuk)")
+unit = st.sidebar.radio("Birim", ["PSI", "bar"], horizontal=True)
 
-if unit == "bar":
-    ref_pressure = st.sidebar.number_input(
-        "Fabrika İdeal Basıncı (bar)",
-        min_value=1.8, max_value=4.0, value=float(car["ref_bar"]), step=0.1
-    )
-    current_pressure = st.sidebar.slider(
-        "Mevcut Lastik Basıncı (bar)",
-        min_value=1.4, max_value=3.8, value=float(car["ref_bar"]), step=0.05
-    )
-else:
-    ref_psi_default = round(car["ref_bar"] * 14.5038, 0)
+if unit == "PSI":
     ref_pressure = st.sidebar.number_input(
         "Fabrika İdeal Basıncı (PSI)",
-        min_value=24.0, max_value=58.0, value=float(ref_psi_default), step=1.0
+        min_value=28.0, max_value=48.0, value=float(car["ref_psi"]), step=1.0
     )
     current_pressure = st.sidebar.slider(
         "Mevcut Lastik Basıncı (PSI)",
-        min_value=20.0, max_value=55.0, value=float(ref_psi_default), step=0.5
+        min_value=24.0, max_value=46.0, value=float(car["ref_psi"]), step=0.5
+    )
+else:
+    ref_pressure = st.sidebar.number_input(
+        "Fabrika İdeal Basıncı (bar)",
+        min_value=1.9, max_value=3.3, value=float(car["ref_bar"]), step=0.1
+    )
+    current_pressure = st.sidebar.slider(
+        "Mevcut Lastik Basıncı (bar)",
+        min_value=1.6, max_value=3.2, value=float(car["ref_bar"]), step=0.05
     )
 
 st.sidebar.divider()
 
 st.sidebar.subheader("🛣️ Sürüş Koşulları")
-speed_kmh = st.sidebar.slider("Ortalama Hız (km/s)", min_value=30, max_value=160, value=90, step=5)
-slope_deg = st.sidebar.slider("Yol Eğimi (derece)", min_value=-6.0, max_value=10.0, value=0.0, step=0.5)
+speed_kmh = st.sidebar.slider("Ortalama Hız (km/s)", min_value=30, max_value=150, value=90, step=5)
+slope_deg = st.sidebar.slider("Yol Eğimi (derece)", min_value=-5.0, max_value=8.0, value=0.0, step=0.5)
 temp_c = st.sidebar.slider("Ortam Sıcaklığı (°C)", min_value=-10, max_value=40, value=20, step=5)
-aux_kw = st.sidebar.slider("Klima / Multimedya Gücü (kW)", min_value=0.0, max_value=6.0, value=1.0, step=0.2)
+aux_kw = st.sidebar.slider("Klima / Multimedya Gücü (kW)", min_value=0.0, max_value=5.0, value=0.8, step=0.2)
 
 with st.sidebar.expander("🔧 Gelişmiş Araç Teknik Verileri"):
     mass = st.number_input("Araç Kütlesi (kg)", min_value=1000, max_value=3500, value=int(car["mass"]), step=25)
     battery_kwh = st.number_input("Batarya Kapasitesi (kWh)", min_value=20.0, max_value=140.0, value=float(car["battery"]), step=1.0)
     cd = st.number_input("Hava Sürtünme Katsayısı (Cd)", min_value=0.18, max_value=0.45, value=float(car["cd"]), step=0.005, format="%.3f")
     frontal_area = st.number_input("Ön Kesit Alanı (m²)", min_value=1.80, max_value=3.50, value=float(car["area"]), step=0.05)
-    c_rr_ref = st.number_input("Referans C_rr", min_value=0.005, max_value=0.020, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
-    drivetrain_eff = st.slider("Aktarma Organı Verimi (%)", min_value=80, max_value=96, value=90) / 100.0
+    c_rr_ref = st.number_input("İdeal Basınçta C_rr", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
+    drivetrain_eff = st.slider("Aktarma Organı Verimi (%)", min_value=82, max_value=95, value=90) / 100.0
 
-# --- Dizi ve Tekil Değerlerle Uyumlu Fizik Hesaplama Fonksiyonu ---
+# --- Gerçekçi Fizik ve Menzil Modeli ---
 def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grade_deg, temp_celsius, aux_power_kw, eff):
     g = 9.81
     rho = 1.293 * (273.15 / (273.15 + temp_celsius))
     theta = np.radians(grade_deg)
     v_ms = v_kmh / 3.6
 
-    alpha = 0.80
     p_arr = np.asarray(p_curr, dtype=float)
-    c_rr = crr0 * ((p_ref / np.maximum(p_arr, 0.1)) ** alpha)
+    ratio = np.maximum(p_arr, 0.1) / max(p_ref, 0.1)
+
+    # Düşük basınçta yuvarlanma direnci artar; idealin çok üzerinde taban/tutunma kaybı ve mikro-patinaj/verim cezası oluşur
+    over_ratio = np.maximum(ratio - 1.0, 0.0)
+    c_rr_base = crr0 * (ratio ** (-0.55))
+    overinflation_penalty = 1.0 + (over_ratio ** 2) * 1.35
+    c_rr = c_rr_base * overinflation_penalty
 
     f_rr = c_rr * m_kg * g * np.cos(theta)
     f_aero = 0.5 * rho * cd_val * area_m2 * (v_ms ** 2)
@@ -205,10 +215,13 @@ def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grad
     p_aero_kw = (f_aero * v_ms) / 1000.0
     p_grade_kw = (f_grade * v_ms) / 1000.0
 
-    mech_power_kw = p_rr_kw + p_aero_kw + p_grade_kw
-    bat_drive_kw = np.where(mech_power_kw >= 0, mech_power_kw / eff, mech_power_kw * 0.65)
+    # Aşırı yüksek basınçta çekiş/verim kaybı
+    eff_adj = np.maximum(eff * (1.0 - (over_ratio ** 2) * 0.18), 0.72)
 
-    total_bat_kw = np.maximum(bat_drive_kw + aux_power_kw, 0.5)
+    mech_power_kw = p_rr_kw + p_aero_kw + p_grade_kw
+    bat_drive_kw = np.where(mech_power_kw >= 0, mech_power_kw / eff_adj, mech_power_kw * 0.65)
+
+    total_bat_kw = np.maximum(bat_drive_kw + aux_power_kw, 1.0)
     cons_100km = (total_bat_kw / v_kmh) * 100.0
     range_km = (bat_kwh / cons_100km) * 100.0
 
@@ -251,19 +264,19 @@ st.markdown(f"""
 <div class="main-header">
     <div class="car-badge">⚡ {selected_car} • {car['segment']}</div>
     <h1>Lastik Basıncı ve Menzil Simülatörü</h1>
-    <p>Batarya: <b>{battery_kwh:.1f} kWh</b> &nbsp;|&nbsp; Kütle: <b>{mass} kg</b> &nbsp;|&nbsp; Cd: <b>{cd:.3f}</b> &nbsp;|&nbsp; İdeal Basınç: <b>{ref_pressure} {unit}</b></p>
+    <p>Batarya: <b>{battery_kwh:.1f} kWh</b> &nbsp;|&nbsp; Kütle: <b>{mass} kg</b> &nbsp;|&nbsp; Cd: <b>{cd:.3f}</b> &nbsp;|&nbsp; Fabrika İdeal Basıncı: <b>{ref_pressure:g} {unit}</b></p>
 </div>
 """, unsafe_allow_html=True)
 
-# --- Uyarı Durumu ---
+# --- Gerçekçi Durum Uyarısı ---
 if pct_diff <= -15:
-    st.error(f"⚠️ Lastik basıncı ideal değerin **%{abs(pct_diff):.0f} altında**! Menzil **{abs(range_diff):.0f} km** düştü ve lastik aşırı ısınma riski taşıyor.")
+    st.error(f"⚠️ Lastik basıncı fabrika ideal değerinin **%{abs(pct_diff):.0f} altında**! Yuvarlanma direnci arttı ve menzil **{abs(range_diff):.0f} km** azaldı.")
 elif pct_diff < -3:
-    st.warning(f"🟡 Düşük lastik basıncı nedeniyle ideal basınca göre **{abs(range_diff):.0f} km** menzil kaybediyorsunuz.")
-elif pct_diff > 12:
-    st.info(f"ℹ️ Basınç ideal değerin **%{pct_diff:.0f} üzerinde**. Menzil **+{range_diff:.0f} km** artsa da yol tutuşu ve konfor azalabilir.")
+    st.warning(f"🟡 Düşük lastik basıncı nedeniyle ideal basınca göre **{abs(range_diff):.0f} km** menzil kaybı oluşuyor.")
+elif pct_diff >= 15:
+    st.warning(f"⚠️ Lastik basıncı fabrika ideal değerinin **%{pct_diff:.0f} üzerinde**! Aşırı şişik lastik orta sırt aşınması, sert sürüş ve zayıf yol tutuşu yaratır; menzil kazancı sınırlanır (**{range_diff:+.0f} km**).")
 else:
-    st.success(f"✅ Lastik basıncı ideal aralıkta ({current_pressure} {unit}). Tahmini menzil: **{range_val:.0f} km**.")
+    st.success(f"✅ Lastik basıncı fabrika ideal bandında ({current_pressure:g} {unit}). Tahmini menzil: **{range_val:.0f} km**.")
 
 # --- 4 Ana Metrik Kartı ---
 c1, c2, c3, c4 = st.columns(4)
@@ -308,11 +321,11 @@ with c4:
 
 st.write("")
 
-# --- Grafikler: Sol (Basınç-Menzil Eğrisi), Sağ (Menzil Göstergesi) ---
+# --- Grafikler ---
 col_left, col_right = st.columns([1.4, 1])
 
 with col_left:
-    p_range = np.linspace(1.4, 3.8, 120) if unit == "bar" else np.linspace(20.0, 55.0, 120)
+    p_range = np.linspace(24.0, 46.0, 120) if unit == "PSI" else np.linspace(1.6, 3.2, 120)
     curve_res = simulate_ev(
         p_range, ref_pressure, speed_kmh, mass, battery_kwh,
         cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
@@ -345,7 +358,7 @@ with col_left:
         name="Mevcut Durum"
     ))
     fig_curve.update_layout(
-        title=f"Lastik Basıncına Göre Menzil Değişimi ({speed_kmh} km/s)",
+        title=f"Lastik Basıncına Göre Menzil Eğrisi ({speed_kmh} km/s)",
         xaxis_title=f"Lastik Basıncı ({unit})",
         yaxis_title="Tahmini Menzil (km)",
         template="plotly_dark",
@@ -356,7 +369,7 @@ with col_left:
     st.plotly_chart(fig_curve, use_container_width=True)
 
 with col_right:
-    max_gauge = max(round(ideal_range_val * 1.25, -1), 100)
+    max_gauge = max(round(ideal_range_val * 1.2, -1), 100)
     fig_gauge = go.Figure(go.Indicator(
         mode="gauge+number+delta",
         value=round(range_val),
@@ -385,7 +398,7 @@ with col_right:
     )
     st.plotly_chart(fig_gauge, use_container_width=True)
 
-# --- Alt Bölüm: Güç Dağılımı ve Hız-Menzil Karşılaştırması ---
+# --- Alt Grafikler ---
 col_b1, col_b2 = st.columns(2)
 
 with col_b1:
