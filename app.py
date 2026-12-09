@@ -3,27 +3,26 @@ import numpy as np
 import plotly.graph_objects as go
 
 st.set_page_config(
-    page_title="EV Lastik Basıncı & Menzil Simülatörü",
-    page_icon="⚡",
+    page_title="EV Menzil & Lastik Basıncı Analizi",
+    page_icon="🚗",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# --- Gerçekçi Elektrikli Araç Veritabanı (Sabit Fabrika Verileri) ---
+# --- Araç Teknik Veritabanı ---
 EV_PROFILES = {
     "Opel Corsa-e (50 kWh / 136 hp)": {
         "segment": "B-Hatchback • Önden Çekiş",
-        "mass": 1530,          # EU boş ağırlık (sürücü dahil 1530 kg, sürücüsüz 1455 kg)
-        "battery": 45.0,       # 50 kWh brüt / 45.0 kWh kullanılabilir net batarya
-        "cd": 0.29,            # Resmi Cd: 0.29
-        "area": 2.13,          # Resmi ön alan: 2.13 m²
-        "ref_bar": 2.5,        # Fabrika ideal (yüksüz): Ön/Arka 2.5 bar
-        "ref_psi": 36.0,       # Fabrika ideal (yüksüz): Ön/Arka 36 PSI (Tam yük arka: 45 PSI)
-        "c_rr_ref": 0.0102,    # Michelin Primacy 4 / e-Primacy 195/55 R16
+        "mass": 1530,
+        "battery": 45.0,
+        "cd": 0.29,
+        "area": 2.13,
+        "ref_bar": 2.5,
+        "ref_psi": 36.0,
+        "c_rr_ref": 0.0102,
         "wltp_km": 337,
-        "tire": "195/55 R16 (Tam yük arka: 3.1 bar / 45 PSI)",
-        "accent": "#eab308",
-        "accent2": "#f97316"
+        "tire": "195/55 R16 • Tam yük arka: 3.1 bar / 45 PSI",
+        "accent": "#d97706"
     },
     "Togg T10X V2 Uzun Menzil": {
         "segment": "C-SUV • Arkadan İtiş",
@@ -36,8 +35,7 @@ EV_PROFILES = {
         "c_rr_ref": 0.0105,
         "wltp_km": 523,
         "tire": "235/50 R19",
-        "accent": "#00b4d8",
-        "accent2": "#3b82f6"
+        "accent": "#0284c7"
     },
     "Hyundai Ioniq 5 Long Range": {
         "segment": "C-Crossover • Arkadan İtiş",
@@ -50,8 +48,7 @@ EV_PROFILES = {
         "c_rr_ref": 0.0095,
         "wltp_km": 507,
         "tire": "235/55 R19",
-        "accent": "#a855f7",
-        "accent2": "#ec4899"
+        "accent": "#4f46e5"
     },
     "Tesla Model 3 Long Range": {
         "segment": "D-Sedan • Çift Motor AWD",
@@ -64,8 +61,7 @@ EV_PROFILES = {
         "c_rr_ref": 0.0085,
         "wltp_km": 629,
         "tire": "235/45 R18",
-        "accent": "#f43f5e",
-        "accent2": "#fb7185"
+        "accent": "#dc2626"
     },
     "BYD Seal Excellence AWD": {
         "segment": "D-Sedan • Çift Motor AWD",
@@ -78,8 +74,7 @@ EV_PROFILES = {
         "c_rr_ref": 0.0090,
         "wltp_km": 520,
         "tire": "235/45 R19",
-        "accent": "#10b981",
-        "accent2": "#06b6d4"
+        "accent": "#0d9488"
     },
     "Porsche Taycan Performance Plus": {
         "segment": "Spor Sedan • Arkadan İtiş",
@@ -92,8 +87,7 @@ EV_PROFILES = {
         "c_rr_ref": 0.0100,
         "wltp_km": 503,
         "tire": "245/45 R20",
-        "accent": "#f59e0b",
-        "accent2": "#ef4444"
+        "accent": "#b45309"
     },
     "Özel Araç (Manuel Ayar)": {
         "segment": "Kullanıcı Tanımlı Profil",
@@ -106,48 +100,45 @@ EV_PROFILES = {
         "c_rr_ref": 0.0100,
         "wltp_km": 480,
         "tire": "Standart EV Lastiği",
-        "accent": "#6366f1",
-        "accent2": "#14b8a6"
+        "accent": "#475569"
     }
 }
 
 # --- Kenar Çubuğu ---
-st.sidebar.title("🚘 Araç ve Sürüş Ayarları")
+st.sidebar.markdown("### Parametreler")
 
 theme_mode = st.sidebar.radio(
-    "🎨 Görünüm Teması",
-    ["Neon EV (Canlı Koyu)", "Gün Işığı (Modern Açık)"],
-    horizontal=True
+    "Tema",
+    ["Koyu Panel", "Açık Panel"],
+    horizontal=True,
+    label_visibility="collapsed"
 )
-is_dark = theme_mode == "Neon EV (Canlı Koyu)"
+is_dark = theme_mode == "Koyu Panel"
 
 selected_car = st.sidebar.selectbox(
-    "Elektrikli Araç Seçin",
+    "Model",
     list(EV_PROFILES.keys()),
     index=0
 )
 car = EV_PROFILES[selected_car]
 accent = car["accent"]
-accent2 = car["accent2"]
 is_custom = selected_car == "Özel Araç (Manuel Ayar)"
 
-st.sidebar.caption(f"📌 {car['segment']}")
-st.sidebar.caption(f"🛞 Lastik: {car['tire']}")
+st.sidebar.caption(f"{car['segment']}  •  {car['tire']}")
 st.sidebar.divider()
 
-st.sidebar.subheader("🛞 Lastik Basıncı (Soğuk)")
-unit = st.sidebar.radio("Birim", ["PSI", "bar"], horizontal=True)
+unit = st.sidebar.radio("Basınç Birimi", ["PSI", "bar"], horizontal=True)
 
 if unit == "PSI":
     ref_pressure = float(car["ref_psi"])
-    st.sidebar.info(f"🏭 Fabrika İdeal Basıncı: **{ref_pressure:g} PSI** ({car['ref_bar']} bar)")
+    st.sidebar.caption(f"Fabrika ideal soğuk basınç: **{ref_pressure:g} PSI** ({car['ref_bar']} bar)")
     current_pressure = st.sidebar.slider(
         "Mevcut Lastik Basıncı (PSI)",
         min_value=24.0, max_value=46.0, value=ref_pressure, step=0.5
     )
 else:
     ref_pressure = float(car["ref_bar"])
-    st.sidebar.info(f"🏭 Fabrika İdeal Basıncı: **{ref_pressure:g} bar** ({car['ref_psi']:g} PSI)")
+    st.sidebar.caption(f"Fabrika ideal soğuk basınç: **{ref_pressure:g} bar** ({car['ref_psi']:g} PSI)")
     current_pressure = st.sidebar.slider(
         "Mevcut Lastik Basıncı (bar)",
         min_value=1.6, max_value=3.2, value=ref_pressure, step=0.05
@@ -155,126 +146,111 @@ else:
 
 st.sidebar.divider()
 
-st.sidebar.subheader("🛣️ Sürüş Koşulları")
-speed_kmh = st.sidebar.slider("Ortalama Hız (km/s)", min_value=30, max_value=150, value=90, step=5)
-slope_deg = st.sidebar.slider("Yol Eğimi (derece)", min_value=-5.0, max_value=8.0, value=0.0, step=0.5)
-temp_c = st.sidebar.slider("Ortam Sıcaklığı (°C)", min_value=-10, max_value=40, value=20, step=5)
-aux_kw = st.sidebar.slider("Klima / Multimedya Gücü (kW)", min_value=0.0, max_value=5.0, value=0.8, step=0.2)
+speed_kmh = st.sidebar.slider("Seyir Hızı (km/s)", min_value=30, max_value=150, value=90, step=5)
+slope_deg = st.sidebar.slider("Eğim (derece)", min_value=-5.0, max_value=8.0, value=0.0, step=0.5)
+temp_c = st.sidebar.slider("Dış Sıcaklık (°C)", min_value=-10, max_value=40, value=20, step=5)
+aux_kw = st.sidebar.slider("Klima / Kabin Yükü (kW)", min_value=0.0, max_value=5.0, value=0.8, step=0.2)
 
-with st.sidebar.expander("📋 Fabrika Teknik Verileri (Sabit)"):
+with st.sidebar.expander("Araç Teknik Verileri"):
     if is_custom:
-        mass = st.number_input("Araç Kütlesi (kg)", min_value=1000, max_value=3500, value=int(car["mass"]), step=25)
-        battery_kwh = st.number_input("Net Batarya Kapasitesi (kWh)", min_value=20.0, max_value=140.0, value=float(car["battery"]), step=1.0)
-        cd = st.number_input("Hava Sürtünme Katsayısı (Cd)", min_value=0.18, max_value=0.45, value=float(car["cd"]), step=0.005, format="%.3f")
-        frontal_area = st.number_input("Ön Kesit Alanı (m²)", min_value=1.80, max_value=3.50, value=float(car["area"]), step=0.05)
-        c_rr_ref = st.number_input("İdeal Basınçta C_rr", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
+        mass = st.number_input("Boş Kütle (kg)", min_value=1000, max_value=3500, value=int(car["mass"]), step=25)
+        battery_kwh = st.number_input("Net Batarya (kWh)", min_value=20.0, max_value=140.0, value=float(car["battery"]), step=1.0)
+        cd = st.number_input("Cd", min_value=0.18, max_value=0.45, value=float(car["cd"]), step=0.005, format="%.3f")
+        frontal_area = st.number_input("Ön Alan (m²)", min_value=1.80, max_value=3.50, value=float(car["area"]), step=0.05)
+        c_rr_ref = st.number_input("İdeal C_rr", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
     else:
         mass = int(car["mass"])
         battery_kwh = float(car["battery"])
         cd = float(car["cd"])
         frontal_area = float(car["area"])
         c_rr_ref = float(car["c_rr_ref"])
-        st.markdown(f"""
-        - **Boş Ağırlık (EU):** `{mass} kg`
-        - **Kullanılabilir Batarya:** `{battery_kwh:.1f} kWh`
-        - **Sürtünme Katsayısı (Cd):** `{cd:.3f}`
-        - **Ön Kesit Alanı:** `{frontal_area:.2f} m²`
-        - **İdeal C_rr:** `{c_rr_ref:.4f}`
-        - **WLTP Karma Menzil:** `{car['wltp_km']} km`
-        """)
+        st.markdown(
+            f"- Kütle: **{mass} kg**\n"
+            f"- Net Batarya: **{battery_kwh:.1f} kWh**\n"
+            f"- Cd / Alan: **{cd:.3f}** / **{frontal_area:.2f} m²**\n"
+            f"- İdeal C_rr: **{c_rr_ref:.4f}**\n"
+            f"- WLTP: **{car['wltp_km']} km**"
+        )
     drivetrain_eff = 0.89
 
-# --- Dinamik Renkli CSS ---
+# --- Sade Panel Stili ---
 if is_dark:
-    app_bg = "radial-gradient(circle at 15% 15%, #172554 0%, #090d16 45%, #05070c 100%)"
-    card_bg = "rgba(15, 23, 42, 0.78)"
-    card_border = "rgba(148, 163, 184, 0.18)"
-    text_main = "#f8fafc"
-    text_muted = "#94a3b8"
-    plotly_template = "plotly_dark"
-    chart_paper_bg = "rgba(15, 23, 42, 0.65)"
+    page_bg = "#0e1015"
+    surface_bg = "#161922"
+    border_col = "#262b38"
+    text_primary = "#eef1f6"
+    text_secondary = "#8f98ad"
+    grid_col = "#222736"
+    plotly_tpl = "plotly_dark"
+    ref_line_col = "#22c55e"
+    ideal_bar_col = "#3b4254"
 else:
-    app_bg = "linear-gradient(135deg, #f0f9ff 0%, #eef2ff 50%, #fdf2f8 100%)"
-    card_bg = "rgba(255, 255, 255, 0.88)"
-    card_border = "rgba(99, 102, 241, 0.18)"
-    text_main = "#0f172a"
-    text_muted = "#475569"
-    plotly_template = "plotly_white"
-    chart_paper_bg = "rgba(255, 255, 255, 0.82)"
+    page_bg = "#f4f5f8"
+    surface_bg = "#ffffff"
+    border_col = "#e2e6ee"
+    text_primary = "#111827"
+    text_secondary = "#5b6475"
+    grid_col = "#ebedf2"
+    plotly_tpl = "plotly_white"
+    ref_line_col = "#16a34a"
+    ideal_bar_col = "#cbd5e1"
 
 st.markdown(f"""
 <style>
     .stApp {{
-        background: {app_bg};
+        background-color: {page_bg};
+        color: {text_primary};
     }}
-    .main-header {{
-        background: linear-gradient(120deg, {accent} 0%, {accent2} 55%, #1e1b4b 100%);
-        padding: 1.5rem 2rem;
-        border-radius: 20px;
-        color: white;
-        margin-bottom: 1.2rem;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-        border: 1px solid rgba(255, 255, 255, 0.22);
+    .top-bar {{
+        background-color: {surface_bg};
+        border: 1px solid {border_col};
+        border-left: 4px solid {accent};
+        border-radius: 10px;
+        padding: 1rem 1.35rem;
+        margin-bottom: 1rem;
     }}
-    .main-header h1 {{
+    .top-bar-title {{
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: {text_primary};
         margin: 0;
-        font-size: 1.8rem;
-        font-weight: 800;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.015em;
     }}
-    .main-header p {{
-        margin: 0.45rem 0 0 0;
-        color: rgba(255, 255, 255, 0.92);
-        font-size: 0.95rem;
+    .top-bar-meta {{
+        font-size: 0.86rem;
+        color: {text_secondary};
+        margin-top: 0.3rem;
     }}
-    .car-badge {{
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(6px);
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        color: #ffffff;
-        padding: 0.28rem 0.85rem;
-        border-radius: 999px;
-        font-size: 0.82rem;
-        font-weight: 700;
-        margin-bottom: 0.55rem;
+    .kpi-box {{
+        background-color: {surface_bg};
+        border: 1px solid {border_col};
+        border-radius: 10px;
+        padding: 0.95rem 1.1rem;
     }}
-    .metric-card {{
-        background: {card_bg};
-        backdrop-filter: blur(12px);
-        border: 1px solid {card_border};
-        border-top: 4px solid {accent};
-        border-radius: 16px;
-        padding: 1.05rem 1.15rem;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-        min-height: 122px;
+    .kpi-title {{
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: {text_secondary};
+        font-weight: 600;
     }}
-    .metric-card-2 {{ border-top-color: {accent2}; }}
-    .metric-card-3 {{ border-top-color: #10b981; }}
-    .metric-card-4 {{ border-top-color: #f59e0b; }}
-    .metric-label {{
-        color: {text_muted};
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 0.05em;
-        margin-bottom: 0.3rem;
-    }}
-    .metric-value {{
-        color: {text_main};
+    .kpi-num {{
         font-size: 1.55rem;
-        font-weight: 800;
-        line-height: 1.2;
+        font-weight: 700;
+        color: {text_primary};
+        margin-top: 0.2rem;
+        font-variant-numeric: tabular-nums;
     }}
-    .metric-sub {{
-        font-size: 0.82rem;
-        margin-top: 0.35rem;
-        line-height: 1.25;
-        font-weight: 500;
+    .kpi-note {{
+        font-size: 0.8rem;
+        color: {text_secondary};
+        margin-top: 0.25rem;
+        font-variant-numeric: tabular-nums;
     }}
 </style>
 """, unsafe_allow_html=True)
 
-# --- Gerçekçi Fizik ve Menzil Modeli ---
+# --- Fizik ve Menzil Hesabı ---
 def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grade_deg, temp_celsius, aux_power_kw, eff):
     g = 9.81
     rho = 1.293 * (273.15 / (273.15 + temp_celsius))
@@ -302,7 +278,6 @@ def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grad
     mech_power_kw = p_rr_kw + p_aero_kw + p_grade_kw
     bat_drive_kw = np.where(mech_power_kw >= 0, mech_power_kw / eff_adj, mech_power_kw * 0.65)
 
-    # Soğuk havada batarya iç direnç / termal verim kaybı
     cold_loss = np.where(temp_celsius < 15, (15 - temp_celsius) * 0.004, 0.0)
     effective_bat_kwh = bat_kwh * (1.0 - cold_loss)
 
@@ -344,195 +319,179 @@ p_grade_val = float(curr_res["p_grade_kw"])
 range_diff = range_val - ideal_range_val
 pct_diff = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
 
-# --- Üst Başlık Kartı ---
+# --- Başlık Çubuğu ---
 st.markdown(f"""
-<div class="main-header">
-    <div class="car-badge">⚡ {selected_car} • {car['segment']}</div>
-    <h1>Lastik Basıncı ve Menzil Simülatörü</h1>
-    <p>Net Batarya: <b>{battery_kwh:.1f} kWh</b> &nbsp;•&nbsp; Ağırlık: <b>{mass} kg</b> &nbsp;•&nbsp; Cd: <b>{cd:.3f}</b> &nbsp;•&nbsp; WLTP: <b>{car['wltp_km']} km</b> &nbsp;•&nbsp; Fabrika Basıncı: <b>{ref_pressure:g} {unit}</b></p>
+<div class="top-bar">
+    <div class="top-bar-title">{selected_car}</div>
+    <div class="top-bar-meta">
+        {car['segment']} &nbsp;•&nbsp; {battery_kwh:.1f} kWh net &nbsp;•&nbsp; {mass} kg &nbsp;•&nbsp;
+        Cd {cd:.3f} &nbsp;•&nbsp; İdeal basınç {ref_pressure:g} {unit}
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
-# --- Gerçekçi Durum Uyarısı ---
+# --- Durum Bildirimi ---
 if pct_diff <= -15:
-    st.error(f"⚠️ Lastik basıncı fabrika ideal değerinin **%{abs(pct_diff):.0f} altında**! Yuvarlanma direnci arttı ve menzil **{abs(range_diff):.0f} km** azaldı.")
+    st.error(f"Düşük basınç (idealin %{abs(pct_diff):.0f} altı): yuvarlanma direnci yükseldi, menzil {abs(range_diff):.0f} km azaldı.")
 elif pct_diff < -3:
-    st.warning(f"🟡 Düşük lastik basıncı nedeniyle ideal basınca göre **{abs(range_diff):.0f} km** menzil kaybı oluşuyor.")
+    st.warning(f"Basınç idealin altında: tahmini menzil {abs(range_diff):.0f} km daha düşük.")
 elif pct_diff >= 15:
-    st.warning(f"⚠️ Lastik basıncı fabrika ideal değerinin **%{pct_diff:.0f} üzerinde**! Aşırı şişik lastik orta sırt aşınması ve zayıf yol tutuşu yaratır (**{range_diff:+.0f} km**).")
+    st.warning(f"Yüksek basınç (idealin %{pct_diff:.0f} üzeri): orta sırt aşınması ve sertlik artışı beklenir; menzil farkı {range_diff:+.0f} km.")
 else:
-    st.success(f"✅ Lastik basıncı fabrika ideal bandında ({current_pressure:g} {unit}). Tahmini menzil: **{range_val:.0f} km**.")
+    st.caption(f"Mevcut lastik basıncı: {current_pressure:g} {unit} • İdeal basınca göre menzil farkı: {range_diff:+.0f} km")
 
-# --- 4 Renkli Metrik Kartı ---
-c1, c2, c3, c4 = st.columns(4)
-diff_color = "#10b981" if range_diff >= 0 else "#f43f5e"
+# --- 4 Temel Gösterge ---
+k1, k2, k3, k4 = st.columns(4)
+delta_txt = f"{range_diff:+.0f} km (ideal: {ideal_range_val:.0f} km)"
 
-with c1:
+with k1:
     st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-label">🔋 TAHMİNİ MENZİL</div>
-        <div class="metric-value">{range_val:.0f} km</div>
-        <div class="metric-sub" style="color:{diff_color};">{range_diff:+.0f} km (ideale göre)</div>
+    <div class="kpi-box">
+        <div class="kpi-title">Tahmini Menzil</div>
+        <div class="kpi-num">{range_val:.0f} km</div>
+        <div class="kpi-note">{delta_txt}</div>
     </div>
     """, unsafe_allow_html=True)
 
-with c2:
+with k2:
     st.markdown(f"""
-    <div class="metric-card metric-card-2">
-        <div class="metric-label">⚡ ENERJİ TÜKETİMİ</div>
-        <div class="metric-value">{cons_val:.1f} <span style="font-size:0.9rem;">kWh/100km</span></div>
-        <div class="metric-sub" style="color:{text_muted};">Toplam Güç: {total_kw_val:.1f} kW</div>
+    <div class="kpi-box">
+        <div class="kpi-title">Tüketim</div>
+        <div class="kpi-num">{cons_val:.1f} <span style="font-size:0.95rem;font-weight:500;">kWh/100km</span></div>
+        <div class="kpi-note">Çekiş + kabin: {total_kw_val:.1f} kW</div>
     </div>
     """, unsafe_allow_html=True)
 
-with c3:
+with k3:
     st.markdown(f"""
-    <div class="metric-card metric-card-3">
-        <div class="metric-label">🛞 YUVARLANMA (C_rr)</div>
-        <div class="metric-value">{c_rr_val:.4f}</div>
-        <div class="metric-sub" style="color:{text_muted};">{f_rr_val:.0f} N ({p_rr_val:.2f} kW)</div>
+    <div class="kpi-box">
+        <div class="kpi-title">Yuvarlanma Katsayısı</div>
+        <div class="kpi-num">{c_rr_val:.4f}</div>
+        <div class="kpi-note">F_rr: {f_rr_val:.0f} N ({p_rr_val:.2f} kW)</div>
     </div>
     """, unsafe_allow_html=True)
 
-with c4:
-    rr_share = (p_rr_val / max(p_rr_val + p_aero_val, 0.01)) * 100
+with k4:
+    aero_share = (p_aero_val / max(p_rr_val + p_aero_val, 0.01)) * 100
     st.markdown(f"""
-    <div class="metric-card metric-card-4">
-        <div class="metric-label">🌬️ YUVARLANMA PAYI</div>
-        <div class="metric-value">%{rr_share:.0f}</div>
-        <div class="metric-sub" style="color:{text_muted};">Aero Güç: {p_aero_val:.2f} kW</div>
+    <div class="kpi-box">
+        <div class="kpi-title">Aerodinamik Payı</div>
+        <div class="kpi-num">%{aero_share:.0f}</div>
+        <div class="kpi-note">F_aero: {curr_res['f_aero']:.0f} N ({p_aero_val:.2f} kW)</div>
     </div>
     """, unsafe_allow_html=True)
 
 st.write("")
 
-# --- Grafikler ---
-col_left, col_right = st.columns([1.4, 1])
+# --- Ana Grafik: Basınca Göre Menzil Eğrisi ---
+p_range = np.linspace(24.0, 46.0, 120) if unit == "PSI" else np.linspace(1.6, 3.2, 120)
+curve_res = simulate_ev(
+    p_range, ref_pressure, speed_kmh, mass, battery_kwh,
+    cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
+)
 
-with col_left:
-    p_range = np.linspace(24.0, 46.0, 120) if unit == "PSI" else np.linspace(1.6, 3.2, 120)
-    curve_res = simulate_ev(
-        p_range, ref_pressure, speed_kmh, mass, battery_kwh,
-        cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
-    )
+fig_curve = go.Figure()
+fig_curve.add_trace(go.Scatter(
+    x=p_range,
+    y=curve_res["range_km"],
+    mode="lines",
+    line=dict(color=accent, width=3),
+    name="Menzil (km)"
+))
+fig_curve.add_vline(
+    x=ref_pressure,
+    line_dash="dot",
+    line_color=ref_line_col,
+    annotation_text=f"İdeal ({ref_pressure:g} {unit})",
+    annotation_position="top left"
+)
+fig_curve.add_trace(go.Scatter(
+    x=[current_pressure],
+    y=[range_val],
+    mode="markers",
+    marker=dict(size=11, color=text_primary, line=dict(width=2.5, color=accent)),
+    name="Seçili Basınç"
+))
+fig_curve.update_layout(
+    title=f"Lastik Basıncına Göre Tahmini Menzil ({speed_kmh} km/s)",
+    xaxis_title=f"Basınç ({unit})",
+    yaxis_title="Menzil (km)",
+    xaxis=dict(gridcolor=grid_col),
+    yaxis=dict(gridcolor=grid_col),
+    template=plotly_tpl,
+    paper_bgcolor=surface_bg,
+    plot_bgcolor=surface_bg,
+    height=360,
+    margin=dict(l=16, r=16, t=46, b=16),
+    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+)
+st.plotly_chart(fig_curve, use_container_width=True)
 
-    fig_curve = go.Figure()
-    fig_curve.add_trace(go.Scatter(
-        x=p_range,
-        y=curve_res["range_km"],
-        mode="lines",
-        line=dict(color=accent, width=4),
-        fill="tozeroy",
-        fillcolor="rgba(56, 189, 248, 0.16)",
-        name="Menzil Eğrisi"
-    ))
-    fig_curve.add_vline(
-        x=ref_pressure,
-        line_dash="dash",
-        line_color="#10b981",
-        annotation_text="İdeal Basınç",
-        annotation_position="top left"
-    )
-    fig_curve.add_trace(go.Scatter(
-        x=[current_pressure],
-        y=[range_val],
-        mode="markers+text",
-        marker=dict(size=14, color=accent2, line=dict(width=2.5, color="white")),
-        text=[f"{range_val:.0f} km"],
-        textposition="top center",
-        name="Mevcut Durum"
-    ))
-    fig_curve.update_layout(
-        title=f"📈 Lastik Basıncına Göre Menzil Eğrisi ({speed_kmh} km/s)",
-        xaxis_title=f"Lastik Basıncı ({unit})",
-        yaxis_title="Tahmini Menzil (km)",
-        template=plotly_template,
-        paper_bgcolor=chart_paper_bg,
-        plot_bgcolor="rgba(0,0,0,0)",
-        height=390,
-        margin=dict(l=20, r=20, t=50, b=20),
-        showlegend=False
-    )
-    st.plotly_chart(fig_curve, use_container_width=True)
+# --- Alt İkili Panel: Güç Bileşenleri ve Hız Karşılaştırması ---
+left_col, right_col = st.columns(2)
 
-with col_right:
-    max_gauge = max(round(ideal_range_val * 1.2, -1), 100)
-    fig_gauge = go.Figure(go.Indicator(
-        mode="gauge+number+delta",
-        value=round(range_val),
-        delta={"reference": round(ideal_range_val), "suffix": " km"},
-        number={"suffix": " km", "font": {"size": 36}},
-        title={"text": f"🎯 {selected_car} Menzil", "font": {"size": 16}},
-        gauge={
-            "axis": {"range": [0, max_gauge]},
-            "bar": {"color": accent},
-            "steps": [
-                {"range": [0, max_gauge * 0.5], "color": "rgba(244, 63, 94, 0.22)"},
-                {"range": [max_gauge * 0.5, max_gauge * 0.8], "color": "rgba(245, 158, 11, 0.22)"},
-                {"range": [max_gauge * 0.8, max_gauge], "color": "rgba(16, 185, 129, 0.22)"}
-            ],
-            "threshold": {
-                "line": {"color": "#10b981", "width": 4},
-                "thickness": 0.75,
-                "value": ideal_range_val
-            }
-        }
-    ))
-    fig_gauge.update_layout(
-        template=plotly_template,
-        paper_bgcolor=chart_paper_bg,
-        height=390,
-        margin=dict(l=20, r=20, t=55, b=20)
-    )
-    st.plotly_chart(fig_gauge, use_container_width=True)
-
-# --- Alt Grafikler ---
-col_b1, col_b2 = st.columns(2)
-
-with col_b1:
-    labels = ["Yuvarlanma Direnci", "Hava Sürtünmesi (Aero)", "Klima & Sistemler"]
-    values = [max(p_rr_val, 0.0), max(p_aero_val, 0.0), max(float(aux_kw), 0.0)]
+with left_col:
+    comp_labels = ["Yuvarlanma", "Aerodinamik", "Kabin / Klima"]
+    comp_vals = [max(p_rr_val, 0.0), max(p_aero_val, 0.0), max(float(aux_kw), 0.0)]
     if p_grade_val > 0:
-        labels.append("Yokuş Tırmanma")
-        values.append(p_grade_val)
+        comp_labels.append("Eğim")
+        comp_vals.append(p_grade_val)
 
-    fig_pie = go.Figure(data=[go.Pie(
-        labels=labels,
-        values=values,
-        hole=0.55,
-        marker=dict(colors=[accent, accent2, "#f59e0b", "#f43f5e"])
-    )])
-    fig_pie.update_layout(
-        title="🍩 Enerji Tüketim Dağılımı (kW)",
-        template=plotly_template,
-        paper_bgcolor=chart_paper_bg,
-        height=340,
-        margin=dict(l=20, r=20, t=50, b=20)
+    fig_comp = go.Figure(go.Bar(
+        x=comp_vals,
+        y=comp_labels,
+        orientation="h",
+        marker_color=accent
+    ))
+    fig_comp.update_layout(
+        title="Güç Bileşenleri (kW)",
+        xaxis_title="Güç (kW)",
+        xaxis=dict(gridcolor=grid_col),
+        yaxis=dict(gridcolor=grid_col),
+        template=plotly_tpl,
+        paper_bgcolor=surface_bg,
+        plot_bgcolor=surface_bg,
+        height=310,
+        margin=dict(l=16, r=16, t=44, b=16)
     )
-    st.plotly_chart(fig_pie, use_container_width=True)
+    st.plotly_chart(fig_comp, use_container_width=True)
 
-with col_b2:
-    speeds = [50, 70, 90, 110, 130, 150]
-    r_curr_speeds = [
+with right_col:
+    speeds = [50, 70, 90, 110, 130]
+    r_curr_s = [
         float(simulate_ev(current_pressure, ref_pressure, s, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["range_km"])
         for s in speeds
     ]
-    r_ideal_speeds = [
+    r_ideal_s = [
         float(simulate_ev(ref_pressure, ref_pressure, s, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["range_km"])
         for s in speeds
     ]
 
-    fig_bar = go.Figure()
-    fig_bar.add_trace(go.Bar(x=[f"{s} km/s" for s in speeds], y=r_ideal_speeds, name="İdeal Basınçta Menzil", marker_color="#10b981"))
-    fig_bar.add_trace(go.Bar(x=[f"{s} km/s" for s in speeds], y=r_curr_speeds, name="Seçili Basınçta Menzil", marker_color=accent))
-    fig_bar.update_layout(
-        title="📊 Hıza Göre İdeal vs. Mevcut Basınç Menzili",
+    fig_spd = go.Figure()
+    fig_spd.add_trace(go.Bar(
+        x=[f"{s}" for s in speeds],
+        y=r_ideal_s,
+        name="İdeal Basınç",
+        marker_color=ideal_bar_col
+    ))
+    fig_spd.add_trace(go.Bar(
+        x=[f"{s}" for s in speeds],
+        y=r_curr_s,
+        name="Mevcut Basınç",
+        marker_color=accent
+    ))
+    fig_spd.update_layout(
+        title="Hıza Göre Menzil (km/s)",
+        xaxis_title="Hız (km/s)",
         yaxis_title="Menzil (km)",
         barmode="group",
-        template=plotly_template,
-        paper_bgcolor=chart_paper_bg,
-        plot_bgcolor="rgba(0,0,0,0)",
-        height=340,
-        margin=dict(l=20, r=20, t=50, b=20)
+        xaxis=dict(gridcolor=grid_col),
+        yaxis=dict(gridcolor=grid_col),
+        template=plotly_tpl,
+        paper_bgcolor=surface_bg,
+        plot_bgcolor=surface_bg,
+        height=310,
+        margin=dict(l=16, r=16, t=44, b=16),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
     )
-    st.plotly_chart(fig_bar, use_container_width=True)
+    st.plotly_chart(fig_spd, use_container_width=True)
