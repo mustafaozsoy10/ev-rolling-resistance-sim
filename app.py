@@ -1,105 +1,185 @@
 import streamlit as st
 import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
 st.set_page_config(
-    page_title="EV Yuvarlanma Direnci Simülasyonu",
-    page_icon="🚗",
+    page_title="EV Lastik Basıncı & Menzil Simülasyonu",
+    page_icon="🛞",
     layout="wide"
 )
 
-st.title("🚗 Elektrikli Araç Yuvarlanma Direnci Simülasyonu")
+st.title("🛞 Lastik Basıncına Göre EV Yuvarlanma Direnci ve Menzil Simülasyonu")
 st.markdown(
-    "Hız, araç kütlesi, yuvarlanma direnci katsayısı ($C_{rr}$) ve yol eğimine göre "
-    "**yuvarlanma direnci kuvvetini ($F_{rr}$)** ve **gerekli gücü ($P_{rr}$)** inceleyebilirsiniz."
+    "Lastik basıncı, araç kütlesi, batarya kapasitesi ve hıza göre **yuvarlanma direncini**, "
+    "**enerji tüketimini (kWh/100 km)** ve **tahmini menzili (km)** inceleyebilirsiniz."
 )
 
-# --- Kenar Çubuğu (Parametreler) ---
-st.sidebar.header("⚙️ Simülasyon Parametreleri")
+# --- Kenar Çubuğu Parametreleri ---
+st.sidebar.header("⚙️ Araç ve Lastik Parametreleri")
 
-mass = st.sidebar.number_input(
-    "Araç Kütlesi (kg)", min_value=500, max_value=5000, value=1800, step=50
-)
-c_rr = st.sidebar.slider(
-    "Yuvarlanma Direnci Katsayısı (C_rr)",
-    min_value=0.004,
-    max_value=0.030,
+pressure_unit = st.sidebar.radio("Basınç Birimi", ["bar", "PSI"], horizontal=True)
+
+if pressure_unit == "bar":
+    ref_pressure = st.sidebar.number_input(
+        "Referans / İdeal Basınç (bar)", min_value=1.5, max_value=4.5, value=2.5, step=0.1
+    )
+    current_pressure = st.sidebar.slider(
+        "Mevcut Lastik Basıncı (bar)", min_value=1.2, max_value=4.5, value=2.5, step=0.1
+    )
+else:
+    ref_pressure = st.sidebar.number_input(
+        "Referans / İdeal Basınç (PSI)", min_value=22.0, max_value=65.0, value=36.0, step=1.0
+    )
+    current_pressure = st.sidebar.slider(
+        "Mevcut Lastik Basıncı (PSI)", min_value=18.0, max_value=65.0, value=36.0, step=1.0
+    )
+
+c_rr_ref = st.sidebar.slider(
+    "İdeal Basınçta C_rr Katsayısı",
+    min_value=0.005,
+    max_value=0.025,
     value=0.010,
     step=0.001,
-    format="%.3f",
-    help="Asfalt/EV lastikleri için genellikle ~0.008 - 0.015 aralığındadır."
+    format="%.3f"
+)
+pressure_exp = st.sidebar.slider(
+    "Basınç Hassasiyet Üssü (α)",
+    min_value=0.4,
+    max_value=1.2,
+    value=0.8,
+    step=0.1,
+    help="Basınç değişiminin yuvarlanma direncine etkisini belirler (tipik ~0.7 - 0.9)."
+)
+
+mass = st.sidebar.number_input(
+    "Araç Kütlesi (kg)", min_value=800, max_value=4500, value=1850, step=50
+)
+battery_kwh = st.sidebar.number_input(
+    "Kullanılabilir Batarya Kapasitesi (kWh)", min_value=20.0, max_value=150.0, value=75.0, step=5.0
+)
+speed_kmh = st.sidebar.slider(
+    "Sabit Seyir Hızı (km/s)", min_value=20, max_value=160, value=90, step=5
 )
 slope_deg = st.sidebar.slider(
     "Yol Eğimi (derece)", min_value=-10.0, max_value=15.0, value=0.0, step=0.5
 )
-max_speed_kmh = st.sidebar.slider(
-    "Maksimum Hız (km/s)", min_value=30, max_value=220, value=130, step=10
-)
-selected_speed_kmh = st.sidebar.slider(
-    "İncelenecek Sabit Hız (km/s)",
-    min_value=1,
-    max_value=max_speed_kmh,
-    value=min(100, max_speed_kmh),
-    step=1
+aux_kw = st.sidebar.slider(
+    "Klima / Yardımcı Sistem Gücü (kW)", min_value=0.0, max_value=8.0, value=1.0, step=0.2
 )
 
-g = 9.81  # Yerçekimi ivmesi (m/s^2)
+# --- Fizik ve Menzil Hesaplamaları ---
+g = 9.81
 theta = np.radians(slope_deg)
+speed_ms = speed_kmh / 3.6
 
-# --- Anlık Değer Hesaplama ---
-v_selected_ms = selected_speed_kmh / 3.6
-f_rr_selected = c_rr * mass * g * np.cos(theta)  # N
-p_rr_selected_kw = (f_rr_selected * v_selected_ms) / 1000.0  # kW
-energy_per_100km_kwh = (p_rr_selected_kw / max(selected_speed_kmh, 1e-6)) * 100.0  # kWh / 100 km
+# Basınca göre etkin C_rr
+effective_c_rr = c_rr_ref * ((ref_pressure / max(current_pressure, 0.1)) ** pressure_exp)
 
-col1, col2, col3 = st.columns(3)
-col1.metric("Yuvarlanma Direnci Kuvveti (F_rr)", f"{f_rr_selected:.1f} N")
-col2.metric("Gerekli Güç (P_rr)", f"{p_rr_selected_kw:.2f} kW")
-col3.metric("100 km'de Enerji Tüketimi", f"{energy_per_100km_kwh:.2f} kWh/100km")
+# Yuvarlanma kuvveti (N) ve gücü (kW)
+f_rr = effective_c_rr * mass * g * np.cos(theta)
+p_rr_kw = (f_rr * speed_ms) / 1000.0
 
-# --- Hız Aralığı İçin Grafik ---
-speeds_kmh = np.linspace(0, max_speed_kmh, 200)
-speeds_ms = speeds_kmh / 3.6
+# Toplam güç (yuvarlanma + sabit yardımcı yük; eğim varsa gravite bileşeni)
+f_grade = mass * g * np.sin(theta)
+p_grade_kw = (f_grade * speed_ms) / 1000.0
+total_power_kw = max(p_rr_kw + p_grade_kw + aux_kw, 0.5)
 
-f_rr_curve = np.full_like(speeds_kmh, f_rr_selected)
-p_rr_curve_kw = (f_rr_selected * speeds_ms) / 1000.0
+consumption_kwh_per_100km = (total_power_kw / speed_kmh) * 100.0
+estimated_range_km = (battery_kwh / consumption_kwh_per_100km) * 100.0
 
-st.subheader("📈 Hıza Göre Güç ve Kuvvet Grafiği")
+# İdeal basınçtaki menzil farkı
+ideal_c_rr = c_rr_ref
+ideal_f_rr = ideal_c_rr * mass * g * np.cos(theta)
+ideal_power_kw = max(((ideal_f_rr * speed_ms) / 1000.0) + p_grade_kw + aux_kw, 0.5)
+ideal_consumption = (ideal_power_kw / speed_kmh) * 100.0
+ideal_range_km = (battery_kwh / ideal_consumption) * 100.0
+range_diff_km = estimated_range_km - ideal_range_km
 
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
+# --- Metrik Kartları ---
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("Tahmini Menzil", f"{estimated_range_km:.0f} km", delta=f"{range_diff_km:+.0f} km (ideale göre)")
+m2.metric("Enerji Tüketimi", f"{consumption_kwh_per_100km:.1f} kWh/100km")
+m3.metric("Etkin C_rr Katsayısı", f"{effective_c_rr:.4f}")
+m4.metric("Yuvarlanma Gücü", f"{p_rr_kw:.2f} kW", delta=f"{f_rr:.0f} N")
 
-# 1. Grafik: Güç (kW) vs Hız (km/s)
-ax1.plot(speeds_kmh, p_rr_curve_kw, linewidth=2, label="Gerekli Güç (kW)")
-ax1.scatter([selected_speed_kmh], [p_rr_selected_kw], zorder=5, label=f"{selected_speed_kmh} km/s")
-ax1.set_title("Hıza Göre Yuvarlanma Gücü")
-ax1.set_xlabel("Hız (km/s)")
-ax1.set_ylabel("Güç (kW)")
-ax1.grid(True, linestyle="--", alpha=0.5)
-ax1.legend()
+# --- Basınca Göre Menzil ve Tüketim Grafiği ---
+if pressure_unit == "bar":
+    p_min, p_max = 1.4, 4.2
+else:
+    p_min, p_max = 20.0, 60.0
 
-# 2. Grafik: Kuvvet (N) vs Hız (km/s)
-ax2.plot(speeds_kmh, f_rr_curve, linewidth=2, label="Yuvarlanma Kuvveti (N)")
-ax2.scatter([selected_speed_kmh], [f_rr_selected], zorder=5, label=f"{selected_speed_kmh} km/s")
-ax2.set_title("Hıza Göre Yuvarlanma Direnci Kuvveti")
-ax2.set_xlabel("Hız (km/s)")
-ax2.set_ylabel("Kuvvet (N)")
-ax2.grid(True, linestyle="--", alpha=0.5)
-ax2.legend()
+p_values = np.linspace(p_min, p_max, 100)
+c_rr_curve = c_rr_ref * ((ref_pressure / p_values) ** pressure_exp)
+f_rr_curve = c_rr_curve * mass * g * np.cos(theta)
+p_rr_curve_kw = (f_rr_curve * speed_ms) / 1000.0
+total_p_curve_kw = np.maximum(p_rr_curve_kw + p_grade_kw + aux_kw, 0.5)
+cons_curve = (total_p_curve_kw / speed_kmh) * 100.0
+range_curve_km = (battery_kwh / cons_curve) * 100.0
 
-plt.tight_layout()
-st.pyplot(fig)
+fig = make_subplots(
+    rows=1,
+    cols=2,
+    subplot_titles=(f"Basınca Göre Tahmini Menzil ({speed_kmh} km/s)", f"Basınca Göre Tüketim (kWh/100 km)")
+)
 
-# --- Özet Tablo ---
-with st.expander("📋 Örnek Hız Değerleri Tablosu"):
-    sample_speeds = np.array([30, 50, 70, 90, 110, 130])
-    sample_speeds = sample_speeds[sample_speeds <= max_speed_kmh]
-    df = pd.DataFrame({
-        "Hız (km/s)": sample_speeds,
-        "Kuvvet (N)": np.round(np.full_like(sample_speeds, f_rr_selected, dtype=float), 1),
-        "Güç (kW)": np.round((f_rr_selected * (sample_speeds / 3.6)) / 1000.0, 2),
-        "Tüketim (kWh/100km)": np.round(
-            ((f_rr_selected * (sample_speeds / 3.6)) / 1000.0 / np.maximum(sample_speeds, 1)) * 100.0, 2
-        )
+fig.add_trace(
+    go.Scatter(x=p_values, y=range_curve_km, mode="lines", name="Tahmini Menzil (km)"),
+    row=1, col=1
+)
+fig.add_trace(
+    go.Scatter(
+        x=[current_pressure],
+        y=[estimated_range_km],
+        mode="markers",
+        marker=dict(size=11, color="red"),
+        name="Mevcut Basınç"
+    ),
+    row=1, col=1
+)
+
+fig.add_trace(
+    go.Scatter(x=p_values, y=cons_curve, mode="lines", name="Tüketim (kWh/100km)"),
+    row=1, col=2
+)
+fig.add_trace(
+    go.Scatter(
+        x=[current_pressure],
+        y=[consumption_kwh_per_100km],
+        mode="markers",
+        marker=dict(size=11, color="red"),
+        name="Mevcut Tüketim"
+    ),
+    row=1, col=2
+)
+
+fig.update_xaxes(title_text=f"Lastik Basıncı ({pressure_unit})", row=1, col=1)
+fig.update_xaxes(title_text=f"Lastik Basıncı ({pressure_unit})", row=1, col=2)
+fig.update_yaxes(title_text="Menzil (km)", row=1, col=1)
+fig.update_yaxes(title_text="kWh / 100 km", row=1, col=2)
+fig.update_layout(height=420, showlegend=True)
+
+st.plotly_chart(fig, use_container_width=True)
+
+# --- Senaryo Karşılaştırma Tablosu ---
+st.subheader("📊 Farklı Lastik Basınçlarında Özet")
+if pressure_unit == "bar":
+    sample_pressures = [1.8, 2.2, 2.5, 2.8, 3.2]
+else:
+    sample_pressures = [26.0, 32.0, 36.0, 41.0, 46.0]
+
+rows = []
+for p in sample_pressures:
+    c_val = c_rr_ref * ((ref_pressure / p) ** pressure_exp)
+    f_val = c_val * mass * g * np.cos(theta)
+    p_val_kw = max(((f_val * speed_ms) / 1000.0) + p_grade_kw + aux_kw, 0.5)
+    cons_val = (p_val_kw / speed_kmh) * 100.0
+    rng_val = (battery_kwh / cons_val) * 100.0
+    rows.append({
+        f"Basınç ({pressure_unit})": p,
+        "C_rr": round(float(c_val), 4),
+        "Tüketim (kWh/100km)": round(float(cons_val), 1),
+        "Tahmini Menzil (km)": round(float(rng_val), 0)
     })
-    st.dataframe(df, use_container_width=True)
+
+st.dataframe(rows, use_container_width=True)
