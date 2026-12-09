@@ -3,8 +3,8 @@ import numpy as np
 import plotly.graph_objects as go
 
 st.set_page_config(
-    page_title="EV Cockpit • Batarya, Rota & Lastik Telemetrisi",
-    page_icon="⚡",
+    page_title="EV Telemetri • Batarya, Rota & Lastik Analizi",
+    page_icon="◈",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -12,7 +12,7 @@ st.set_page_config(
 # --- Araç & Batarya Veritabanı ---
 EV_PROFILES = {
     "Togg T10F V2 Uzun Menzil (RWD)": {
-        "segment": "C-Fastback Sedan • RWD",
+        "segment": "C-Fastback • RWD",
         "mass": 2090,
         "battery": 88.5,
         "cd": 0.24,
@@ -22,9 +22,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0095,
         "wltp_km": 623,
         "tire": "235/45 R19",
-        "accent": "#06b6d4",
-        "accent_alt": "#f59e0b",
-        "fill_rgba": "rgba(6, 182, 212, 0.14)",
         "bat_model": {
             "pack_name": "Siro / Farasis 88.5 kWh Yüksek Enerji Paketi",
             "chemistry": "NMC (Nikel Manganez Kobalt)",
@@ -39,7 +36,7 @@ EV_PROFILES = {
         }
     },
     "Togg T10F V2 4More (AWD)": {
-        "segment": "C-Fastback Sedan • AWD (435 hp)",
+        "segment": "C-Fastback • AWD",
         "mass": 2219,
         "battery": 88.5,
         "cd": 0.24,
@@ -49,9 +46,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0098,
         "wltp_km": 523,
         "tire": "235/45 R19",
-        "accent": "#38bdf8",
-        "accent_alt": "#fbbf24",
-        "fill_rgba": "rgba(56, 189, 248, 0.14)",
         "bat_model": {
             "pack_name": "Siro / Farasis 88.5 kWh Çift Motor Performans Paketi",
             "chemistry": "NMC (Nikel Manganez Kobalt)",
@@ -76,9 +70,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0105,
         "wltp_km": 523,
         "tire": "235/50 R19",
-        "accent": "#22d3ee",
-        "accent_alt": "#f59e0b",
-        "fill_rgba": "rgba(34, 211, 238, 0.14)",
         "bat_model": {
             "pack_name": "Siro / Farasis Yüksek Enerji Paketi",
             "chemistry": "NMC (Nikel Manganez Kobalt)",
@@ -103,9 +94,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0102,
         "wltp_km": 337,
         "tire": "195/55 R16 • Tam yük arka: 3.1 bar / 45 PSI",
-        "accent": "#fbbf24",
-        "accent_alt": "#38bdf8",
-        "fill_rgba": "rgba(251, 191, 36, 0.14)",
         "bat_model": {
             "pack_name": "Stellantis e-CMP 50 kWh (Brüt) / 46.3 kWh (Net)",
             "chemistry": "NCM 523 Lityum-İyon",
@@ -130,9 +118,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0095,
         "wltp_km": 507,
         "tire": "235/55 R19",
-        "accent": "#a78bfa",
-        "accent_alt": "#22d3ee",
-        "fill_rgba": "rgba(167, 139, 250, 0.14)",
         "bat_model": {
             "pack_name": "Hyundai E-GMP 800V Modüler Paket",
             "chemistry": "NCM (SK On / LGES)",
@@ -157,9 +142,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0085,
         "wltp_km": 629,
         "tire": "235/45 R18",
-        "accent": "#fb7185",
-        "accent_alt": "#22d3ee",
-        "fill_rgba": "rgba(251, 113, 133, 0.14)",
         "bat_model": {
             "pack_name": "Tesla 2170 Silindirik Uzun Menzil Paketi",
             "chemistry": "NMC / NCA Yüksek Nikel",
@@ -184,9 +166,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0090,
         "wltp_km": 520,
         "tire": "235/45 R19",
-        "accent": "#2dd4bf",
-        "accent_alt": "#f59e0b",
-        "fill_rgba": "rgba(45, 212, 191, 0.14)",
         "bat_model": {
             "pack_name": "BYD Blade CTB (Cell-to-Body) Paketi",
             "chemistry": "LFP (Lityum Demir Fosfat)",
@@ -211,9 +190,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0100,
         "wltp_km": 503,
         "tire": "245/45 R20",
-        "accent": "#f59e0b",
-        "accent_alt": "#38bdf8",
-        "fill_rgba": "rgba(245, 158, 11, 0.14)",
         "bat_model": {
             "pack_name": "Porsche J1 Performance Battery Plus (93.4 kWh Brüt)",
             "chemistry": "NMC 721",
@@ -238,9 +214,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0095,
         "wltp_km": 528,
         "tire": "235/55 R19",
-        "accent": "#60a5fa",
-        "accent_alt": "#f59e0b",
-        "fill_rgba": "rgba(96, 165, 250, 0.14)",
         "bat_model": {
             "pack_name": "Kia E-GMP 800V Yüksek Yoğunluklu Paket",
             "chemistry": "NCM (Nikel Kobalt Manganez)",
@@ -265,9 +238,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0098,
         "wltp_km": 476,
         "tire": "225/55 R18",
-        "accent": "#38bdf8",
-        "accent_alt": "#fbbf24",
-        "fill_rgba": "rgba(56, 189, 248, 0.14)",
         "bat_model": {
             "pack_name": "Geely SEA2 Extended Range 69 kWh (Brüt) / 64 kWh (Net)",
             "chemistry": "NMC (Nikel Manganez Kobalt)",
@@ -292,9 +262,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0098,
         "wltp_km": 450,
         "tire": "195/60 R18",
-        "accent": "#facc15",
-        "accent_alt": "#22d3ee",
-        "fill_rgba": "rgba(250, 204, 21, 0.14)",
         "bat_model": {
             "pack_name": "AmpR Medium (CMF-EV) 110 mm Ultra İnce Paket",
             "chemistry": "NMC (LG Energy Solution)",
@@ -319,9 +286,6 @@ EV_PROFILES = {
         "c_rr_ref": 0.0100,
         "wltp_km": 480,
         "tire": "Standart EV Lastiği",
-        "accent": "#c084fc",
-        "accent_alt": "#22d3ee",
-        "fill_rgba": "rgba(192, 132, 252, 0.14)",
         "bat_model": {
             "pack_name": "Kullanıcı Tanımlı EV Batarya Paketi",
             "chemistry": "NMC / LFP Seçilebilir Mimari",
@@ -351,26 +315,31 @@ CITY_ROUTES = {
     "Özel Mesafe Gir (Manuel)": 250
 }
 
-# --- Telemetry Cockpit Renk Paleti ---
-bg_main = "#07090e"
-bg_sidebar = "#0b0e16"
-bg_card = "#0e131f"
-bg_elev = "#141b2c"
-line_col = "#1f293d"
-fg_main = "#f8fafc"
-fg_sub = "#94a3b8"
-grid_col = "#192234"
+# --- Sade, Tek Vurgulu Monokrom-Çelik Palet ---
+bg_main = "#090b0f"
+bg_sidebar = "#0d1016"
+bg_card = "#11151d"
+bg_elev = "#171c26"
+line_col = "#222936"
+fg_main = "#f1f5f9"
+fg_sub = "#8b95a5"
+grid_col = "#1a202c"
 tpl = "plotly_dark"
-pos_col = "#10b981"
-neg_col = "#ef4444"
-warn_col = "#f59e0b"
-band_rgba = "rgba(16, 185, 129, 0.12)"
-warn_box_bg = "rgba(245, 158, 11, 0.08)"
-crit_box_bg = "rgba(239, 68, 68, 0.10)"
+
+accent = "#38bdf8"       # Tek ana teknik vurgu (buz mavisi)
+accent_dim = "#64748b"   # İkincil çelik gri
+fill_rgba = "rgba(56, 189, 248, 0.10)"
+band_rgba = "rgba(148, 163, 184, 0.10)"
+
+pos_col = "#34d399"
+neg_col = "#f87171"
+warn_col = "#fbbf24"
+warn_box_bg = "rgba(251, 191, 36, 0.06)"
+crit_box_bg = "rgba(248, 113, 113, 0.08)"
 
 # --- Kenar Çubuğu ---
-st.sidebar.markdown("## ⚡ COCKPIT KONTROL")
-st.sidebar.caption("Sürüş, basınç ve tarife parametrelerini anlık değiştir.")
+st.sidebar.markdown("### KONTROL PANELİ")
+st.sidebar.caption("Sürüş, basınç ve tarife parametreleri")
 st.sidebar.divider()
 
 unit = st.sidebar.radio("Basınç Birimi", ["PSI", "bar"], horizontal=True)
@@ -383,14 +352,14 @@ car = EV_PROFILES[selected_car]
 
 if unit == "PSI":
     ref_pressure = float(car["ref_psi"])
-    st.sidebar.caption(f"Fabrika referansı: **{ref_pressure:g} PSI** ({car['ref_bar']} bar)")
+    st.sidebar.caption(f"Referans: **{ref_pressure:g} PSI** ({car['ref_bar']} bar)")
     current_pressure = st.sidebar.slider(
         "Lastik Basıncı (PSI)",
         min_value=24.0, max_value=46.0, value=ref_pressure, step=0.5
     )
 else:
     ref_pressure = float(car["ref_bar"])
-    st.sidebar.caption(f"Fabrika referansı: **{ref_pressure:g} bar** ({car['ref_psi']:g} PSI)")
+    st.sidebar.caption(f"Referans: **{ref_pressure:g} bar** ({car['ref_psi']:g} PSI)")
     current_pressure = st.sidebar.slider(
         "Lastik Basıncı (bar)",
         min_value=1.6, max_value=3.2, value=ref_pressure, step=0.05
@@ -493,18 +462,15 @@ def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grad
         "eff_bat_kwh": effective_bat_kwh
     }
 
-# --- Üst Araç Seçim & HUD Başlık Şeridi ---
+# --- Üst Araç Seçim & Durum Şeridi ---
 h_col1, h_col2 = st.columns([2.3, 1], vertical_alignment="bottom")
 with h_col1:
     chosen = st.selectbox(
-        "AKTİF ARAÇ PROFİLİ",
+        "ARAÇ MODELİ",
         list(EV_PROFILES.keys()),
         key="selected_car"
     )
 car = EV_PROFILES[chosen]
-accent = car["accent"]
-accent_alt = car["accent_alt"]
-fill_rgba = car["fill_rgba"]
 bat = car["bat_model"]
 
 if not is_custom:
@@ -547,7 +513,7 @@ diff_base_pct = (diff_base_km / max(base_km, 1.0)) * 100.0
 p_diff_pct = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
 
 if abs(p_diff_pct) <= 3.0:
-    status_label = "İDEAL BASINÇ"
+    status_label = "BASINÇ NORMAL"
     status_col = pos_col
 elif p_diff_pct < -3.0:
     status_label = f"DÜŞÜK BASINÇ ({p_diff_pct:+.1f}%)"
@@ -559,15 +525,15 @@ else:
 with h_col2:
     st.markdown(f"""
     <div style="text-align:right;padding-bottom:0.4rem;">
-        <span style="display:inline-block;padding:0.28rem 0.8rem;border-radius:6px;
-        border:1px solid {status_col};color:{status_col};background:rgba(20,27,44,0.85);
-        font-size:0.75rem;font-weight:700;letter-spacing:0.06em;">
-            {car['segment']} • {status_label}
+        <span style="display:inline-block;padding:0.26rem 0.75rem;border-radius:6px;
+        border:1px solid {line_col};color:{fg_sub};background:{bg_card};
+        font-size:0.74rem;font-weight:600;letter-spacing:0.04em;">
+            {car['segment']} &nbsp;|&nbsp; <span style="color:{status_col};">{status_label}</span>
         </span>
     </div>
     """, unsafe_allow_html=True)
 
-# --- Özel Telemetry HUD CSS ---
+# --- Sade Monokrom-Çelik CSS ---
 st.markdown(f"""
 <style>
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
@@ -587,22 +553,22 @@ st.markdown(f"""
     [data-testid="stExpander"] {{
         background-color: {bg_elev} !important;
         border: 1px solid {line_col} !important;
-        border-radius: 10px !important;
+        border-radius: 8px !important;
     }}
     [data-baseweb="tab-list"] {{
-        gap: 0.5rem;
+        gap: 0.4rem;
         background-color: {bg_card};
-        padding: 0.35rem 0.5rem;
-        border-radius: 10px;
+        padding: 0.3rem 0.45rem;
+        border-radius: 8px;
         border: 1px solid {line_col};
         margin-bottom: 1.1rem;
     }}
     [data-baseweb="tab"] {{
-        border-radius: 7px !important;
-        padding: 0.45rem 1rem !important;
+        border-radius: 6px !important;
+        padding: 0.42rem 0.95rem !important;
         color: {fg_sub} !important;
-        font-weight: 700 !important;
-        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        font-size: 0.84rem !important;
     }}
     [aria-selected="true"] {{
         background-color: {bg_elev} !important;
@@ -623,29 +589,25 @@ st.markdown(f"""
     .hud-tile {{
         background: {bg_card};
         border: 1px solid {line_col};
-        border-bottom: 3px solid {accent};
-        border-radius: 10px;
-        padding: 0.95rem 1.1rem;
-    }}
-    .hud-tile-alt {{
-        border-bottom-color: {accent_alt};
+        border-radius: 8px;
+        padding: 0.9rem 1.05rem;
     }}
     .hud-lbl {{
         font-size: 0.68rem;
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: {fg_sub};
     }}
     .hud-num {{
-        font-size: 1.65rem;
-        font-weight: 800;
+        font-size: 1.6rem;
+        font-weight: 700;
         color: {fg_main};
         margin-top: 0.25rem;
         font-variant-numeric: tabular-nums;
     }}
     .hud-sub {{
-        font-size: 0.78rem;
+        font-size: 0.77rem;
         color: {fg_sub};
         margin-top: 0.3rem;
         font-variant-numeric: tabular-nums;
@@ -653,7 +615,7 @@ st.markdown(f"""
     .hud-panel {{
         background: {bg_card};
         border: 1px solid {line_col};
-        border-radius: 10px;
+        border-radius: 8px;
         padding: 1.1rem 1.25rem;
         margin-bottom: 1rem;
     }}
@@ -668,17 +630,16 @@ st.markdown(f"""
         border-bottom: 1px solid {line_col};
     }}
     .hud-panel-title {{
-        font-size: 1rem;
-        font-weight: 800;
+        font-size: 0.96rem;
+        font-weight: 700;
         color: {fg_main};
-        letter-spacing: 0.02em;
     }}
     .spec-line {{
         display: flex;
         justify-content: space-between;
-        padding: 0.45rem 0;
-        border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
-        font-size: 0.85rem;
+        padding: 0.44rem 0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+        font-size: 0.84rem;
     }}
     .spec-line:last-child {{
         border-bottom: none;
@@ -688,18 +649,18 @@ st.markdown(f"""
     }}
     .spec-v {{
         color: {fg_main};
-        font-weight: 700;
+        font-weight: 600;
         text-align: right;
     }}
     .over-alert-box {{
-        border-radius: 10px;
-        padding: 1rem 1.2rem;
+        border-radius: 8px;
+        padding: 0.95rem 1.15rem;
         margin-bottom: 1.1rem;
     }}
     .over-alert-title {{
-        font-size: 0.94rem;
-        font-weight: 800;
-        margin-bottom: 0.65rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        margin-bottom: 0.6rem;
     }}
     .over-grid {{
         display: grid;
@@ -719,26 +680,26 @@ st.markdown(f"""
     .over-item {{
         background-color: {bg_elev};
         border: 1px solid {line_col};
-        border-radius: 8px;
+        border-radius: 7px;
         padding: 0.65rem 0.8rem;
     }}
     .over-item-title {{
-        font-size: 0.82rem;
+        font-size: 0.81rem;
         font-weight: 700;
         color: {fg_main};
         margin-bottom: 0.2rem;
     }}
     .over-item-desc {{
-        font-size: 0.77rem;
+        font-size: 0.76rem;
         color: {fg_sub};
         line-height: 1.38;
     }}
     .route-row-card {{
         background: {bg_card};
         border: 1px solid {line_col};
-        border-radius: 10px;
-        padding: 0.85rem 1.1rem;
-        margin-bottom: 0.65rem;
+        border-radius: 8px;
+        padding: 0.82rem 1.05rem;
+        margin-bottom: 0.6rem;
     }}
     .route-top {{
         display: flex;
@@ -746,22 +707,22 @@ st.markdown(f"""
         align-items: center;
         flex-wrap: wrap;
         gap: 0.5rem;
-        margin-bottom: 0.45rem;
+        margin-bottom: 0.42rem;
     }}
     .route-name {{
-        font-weight: 700;
-        font-size: 0.92rem;
+        font-weight: 600;
+        font-size: 0.9rem;
         color: {fg_main};
     }}
     .route-price {{
-        font-weight: 800;
-        font-size: 0.95rem;
+        font-weight: 700;
+        font-size: 0.92rem;
         color: {accent};
         font-variant-numeric: tabular-nums;
     }}
     .route-bar-bg {{
         width: 100%;
-        height: 6px;
+        height: 5px;
         background: {bg_elev};
         border-radius: 999px;
         overflow: hidden;
@@ -776,14 +737,14 @@ st.markdown(f"""
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 0.4rem;
-        font-size: 0.77rem;
+        font-size: 0.76rem;
         color: {fg_sub};
     }}
     .dual-card {{
         background: {bg_card};
         border: 1px solid {line_col};
-        border-radius: 12px;
-        padding: 1.15rem 1.3rem;
+        border-radius: 8px;
+        padding: 1.1rem 1.25rem;
     }}
     .win-banner {{
         display: grid;
@@ -797,48 +758,49 @@ st.markdown(f"""
         }}
     }}
     .win-box {{
-        background: {bg_elev};
+        background: {bg_card};
         border: 1px solid {line_col};
-        border-radius: 10px;
+        border-radius: 8px;
         padding: 0.8rem 1rem;
     }}
     .win-k {{
         font-size: 0.68rem;
-        font-weight: 700;
+        font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.07em;
         color: {fg_sub};
     }}
     .win-v {{
-        font-size: 0.96rem;
-        font-weight: 800;
+        font-size: 0.94rem;
+        font-weight: 700;
         color: {fg_main};
         margin-top: 0.25rem;
     }}
     .win-d {{
-        font-size: 0.78rem;
-        font-weight: 700;
+        font-size: 0.77rem;
+        font-weight: 600;
+        color: {accent};
         margin-top: 0.15rem;
     }}
     .tug-card {{
         background: {bg_card};
         border: 1px solid {line_col};
-        border-radius: 10px;
-        padding: 0.85rem 1.1rem;
-        margin-bottom: 0.6rem;
+        border-radius: 8px;
+        padding: 0.8rem 1.05rem;
+        margin-bottom: 0.55rem;
     }}
     .tug-head {{
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-size: 0.84rem;
-        margin-bottom: 0.45rem;
+        font-size: 0.82rem;
+        margin-bottom: 0.42rem;
         font-variant-numeric: tabular-nums;
     }}
     .tug-bar-wrap {{
         display: flex;
         width: 100%;
-        height: 8px;
+        height: 6px;
         background: {bg_elev};
         border-radius: 999px;
         overflow: hidden;
@@ -847,17 +809,17 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
-chart_font = dict(family="JetBrains Mono, Inter, sans-serif", color=fg_main, size=12)
+chart_font = dict(family="Inter, system-ui, sans-serif", color=fg_main, size=12)
 
 # --- 3 SEKME ---
 tab_hud, tab_city, tab_vs = st.tabs([
-    "⚡ Telemetri & Batarya HUD",
-    "🏙️ Şehir Maliyet Rehberi",
-    "🆚 İki Araç Kıyaslama"
+    "[01] TELEMETRİ & BATARYA",
+    "[02] ŞEHİR MALİYET REHBERİ",
+    "[03] İKİ ARAÇ KIYASLAMA"
 ])
 
 # ==============================================================================
-# SEKME 1: TELEMETRİ & BATARYA HUD
+# SEKME 1: TELEMETRİ & BATARYA
 # ==============================================================================
 with tab_hud:
     if p_diff_pct > 3.0:
@@ -869,25 +831,25 @@ with tab_hud:
         comfort_loss_est = min((p_diff_pct - 3.0) * 1.15, 38.0)
 
         st.markdown(f"""
-        <div class="over-alert-box" style="background-color:{box_bg}; border:1px solid {box_border}; border-left:4px solid {box_border};">
+        <div class="over-alert-box" style="background-color:{box_bg}; border:1px solid {box_border}; border-left:3px solid {box_border};">
             <div class="over-alert-title" style="color:{box_border};">
-                ⚠️ {sev_text} — Mevcut: {current_pressure:g} {unit} (Referansa göre {p_diff_pct:+.1f}%)
+                {sev_text} — Mevcut: {current_pressure:g} {unit} (Referansa göre {p_diff_pct:+.1f}%)
             </div>
             <div class="over-grid">
                 <div class="over-item">
-                    <div class="over-item-title">1. Orta Sırt Aşınması</div>
+                    <div class="over-item-title">01 / Orta Sırt Aşınması</div>
                     <div class="over-item-desc">Lastik sırtının orta bölgesi zemine daha çok baskı yapar; merkez dişler yanaklara göre daha hızlı erir.</div>
                 </div>
                 <div class="over-item">
-                    <div class="over-item-title">2. Tutunma & Fren Kaybı (~%{grip_loss_est:.0f})</div>
+                    <div class="over-item-title">02 / Tutunma & Fren (~%{grip_loss_est:.0f})</div>
                     <div class="over-item-desc">Temas alanı küçülür; ıslak veya kaygan yolda yanal tutunma düşer ve fren mesafesi uzayabilir.</div>
                 </div>
                 <div class="over-item">
-                    <div class="over-item-title">3. Sert Süspansiyon & Darbe (~%{comfort_loss_est:.0f} sertlik)</div>
+                    <div class="over-item-title">03 / Sert Süspansiyon (~%{comfort_loss_est:.0f})</div>
                     <div class="over-item-desc">Esneklik azaldığı için kasis ve çukur darbeleri süspansiyon ile janta daha sert iletilir.</div>
                 </div>
                 <div class="over-item">
-                    <div class="over-item-title">4. Isı & Basınç Artışı Riski</div>
+                    <div class="over-item-title">04 / Isı & Basınç Artışı</div>
                     <div class="over-item-desc">Uzun yol, yüksek hız ({speed_kmh} km/s) veya sıcak havada ({temp_c}°C) lastik içi basınç daha da yükselir.</div>
                 </div>
             </div>
@@ -898,22 +860,22 @@ with tab_hud:
     <div class="hud-strip">
         <div class="hud-tile">
             <div class="hud-lbl">TAHMİNİ MENZİL</div>
-            <div class="hud-num">{range_km:.0f} <span style="font-size:0.95rem;color:{fg_sub};">km</span></div>
+            <div class="hud-num">{range_km:.0f} <span style="font-size:0.9rem;color:{fg_sub};">km</span></div>
             <div class="hud-sub">Baz koşula göre: <strong style="color:{pos_col if diff_base_km >= 0 else neg_col};">{diff_base_km:+.0f} km</strong> ({diff_base_pct:+.1f}%)</div>
         </div>
-        <div class="hud-tile hud-tile-alt">
+        <div class="hud-tile">
             <div class="hud-lbl">TÜKETİM & MALİYET</div>
-            <div class="hud-num">{cons_kwh:.1f} <span style="font-size:0.9rem;color:{fg_sub};">kWh/100</span></div>
-            <div class="hud-sub">100 km bedeli: <strong style="color:{accent_alt};">{(cons_kwh * kwh_price):.1f} TL</strong> ({total_kw:.1f} kW)</div>
+            <div class="hud-num">{cons_kwh:.1f} <span style="font-size:0.88rem;color:{fg_sub};">kWh/100</span></div>
+            <div class="hud-sub">100 km bedeli: <strong style="color:{accent};">{(cons_kwh * kwh_price):.1f} TL</strong> ({total_kw:.1f} kW)</div>
         </div>
         <div class="hud-tile">
             <div class="hud-lbl">LASTİK BASINCI & C_RR</div>
-            <div class="hud-num">{current_pressure:g} <span style="font-size:0.9rem;color:{fg_sub};">{unit}</span></div>
+            <div class="hud-num">{current_pressure:g} <span style="font-size:0.88rem;color:{fg_sub};">{unit}</span></div>
             <div class="hud-sub">C_rr: <strong>{c_rr_now:.4f}</strong> • Ref: {ref_pressure:g} {unit}</div>
         </div>
-        <div class="hud-tile hud-tile-alt">
+        <div class="hud-tile">
             <div class="hud-lbl">AERO & YUVARLANMA YÜKÜ</div>
-            <div class="hud-num">{(p_aero_now + p_rr_now):.1f} <span style="font-size:0.9rem;color:{fg_sub};">kW</span></div>
+            <div class="hud-num">{(p_aero_now + p_rr_now):.1f} <span style="font-size:0.88rem;color:{fg_sub};">kW</span></div>
             <div class="hud-sub">Aero: {p_aero_now:.1f} kW • Yuvarlanma: {p_rr_now:.1f} kW</div>
         </div>
     </div>
@@ -925,8 +887,8 @@ with tab_hud:
         st.markdown(f"""
         <div class="hud-panel">
             <div class="hud-panel-head">
-                <div class="hud-panel-title">🔋 {bat['pack_name']}</div>
-                <span style="color:{accent};font-weight:700;font-size:0.8rem;">{bat['architecture']} • {battery_kwh:.1f} kWh</span>
+                <div class="hud-panel-title">{bat['pack_name']}</div>
+                <span style="color:{accent};font-weight:600;font-size:0.8rem;">{bat['architecture']} • {battery_kwh:.1f} kWh</span>
             </div>
             <div class="spec-line"><span class="spec-k">Hücre Kimyası</span><span class="spec-v">{bat['chemistry']}</span></div>
             <div class="spec-line"><span class="spec-k">Nominal Voltaj</span><span class="spec-v">{bat['nominal_v']}</span></div>
@@ -934,7 +896,7 @@ with tab_hud:
             <div class="spec-line"><span class="spec-k">Paket Topolojisi</span><span class="spec-v">{bat['topology']}</span></div>
             <div class="spec-line"><span class="spec-k">Maks. DC Hızlı Şarj</span><span class="spec-v">{bat['dc_max']}</span></div>
             <div class="spec-line"><span class="spec-k">Sıcaklıkta Aktif Kapasite ({temp_c}°C)</span><span class="spec-v">{eff_bat_now:.1f} kWh</span></div>
-            <div style="margin-top:0.7rem;font-size:0.8rem;color:{fg_sub};">{bat['note']}</div>
+            <div style="margin-top:0.7rem;font-size:0.79rem;color:{fg_sub};">{bat['note']}</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -953,7 +915,7 @@ with tab_hud:
                     x0=c + 0.08, x1=c + 0.92,
                     y0=rows - r - 0.88, y1=rows - r - 0.12,
                     fillcolor=accent,
-                    opacity=0.85,
+                    opacity=0.72,
                     line=dict(color=bg_card, width=1.5)
                 )
                 fig_pack.add_trace(go.Scatter(
@@ -961,7 +923,7 @@ with tab_hud:
                     y=[rows - r - 0.5],
                     mode="text",
                     text=[f"M{idx}" if cols <= 8 else f"B{idx}"],
-                    textfont=dict(color="#07090e", size=10 if cols <= 8 else 8),
+                    textfont=dict(color="#090b0f", size=10 if cols <= 8 else 8),
                     hovertemplate=(
                         f"{'Modül' if cols <= 8 else 'Blade Grubu'} #{idx}<br>"
                         f"Enerji: {mod_kwh:.2f} kWh<br>"
@@ -972,7 +934,7 @@ with tab_hud:
 
         fig_pack.update_layout(
             title=dict(
-                text=f"Paket Hücre/Modül Haritası ({rows * cols} Birim • {c_rate:.2f}C)",
+                text=f"Paket Modül Dizilimi ({rows * cols} Birim • {c_rate:.2f}C)",
                 font=dict(size=13, color=fg_main)
             ),
             xaxis=dict(range=[0, cols], showgrid=False, zeroline=False, showticklabels=False),
@@ -998,20 +960,20 @@ with tab_hud:
         x1=ref_pressure * 1.03,
         fillcolor=band_rgba,
         line_width=0,
-        annotation_text="İdeal Bant",
+        annotation_text="Referans Bant",
         annotation_position="top left",
-        annotation_font=dict(size=11, color=pos_col)
+        annotation_font=dict(size=11, color=fg_sub)
     )
-    fig_line.add_vline(x=ref_pressure, line_dash="dash", line_width=1.5, line_color=pos_col)
+    fig_line.add_vline(x=ref_pressure, line_dash="dash", line_width=1.4, line_color=accent_dim)
     fig_line.add_trace(go.Scatter(
         x=p_axis, y=y_vals, mode="lines",
-        line=dict(color=accent, width=3, shape="spline"),
+        line=dict(color=accent, width=2.5, shape="spline"),
         fill="tozeroy", fillcolor=fill_rgba,
         name="Menzil Eğrisi"
     ))
     fig_line.add_trace(go.Scatter(
         x=[current_pressure], y=[range_km], mode="markers",
-        marker=dict(size=12, color=accent_alt, line=dict(color=bg_card, width=2)),
+        marker=dict(size=10, color=fg_main, line=dict(color=accent, width=2)),
         name="Mevcut Nokta"
     ))
     fig_line.update_layout(
@@ -1022,7 +984,7 @@ with tab_hud:
             range=[float(np.min(y_vals)) - y_pad, float(np.max(y_vals)) + y_pad]
         ),
         font=chart_font, template=tpl, paper_bgcolor=bg_card, plot_bgcolor=bg_card,
-        height=340, margin=dict(l=16, r=16, t=48, b=16),
+        height=330, margin=dict(l=16, r=16, t=46, b=16),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
     )
     st.plotly_chart(fig_line, use_container_width=True)
@@ -1031,21 +993,21 @@ with tab_hud:
 # SEKME 2: ŞEHİR MALİYET REHBERİ
 # ==============================================================================
 with tab_city:
-    st.markdown(f"### 🏙️ {chosen} — Şehirler Arası Maliyet & Menzil Rehberi")
+    st.markdown(f"### {chosen} — Şehirler Arası Maliyet & Menzil")
     st.caption(
-        f"Aktif araç: **{chosen}** • Hız: **{speed_kmh} km/s** • Basınç: **{current_pressure:g} {unit}** • "
-        f"Tarife: **{kwh_price:.2f} TL/kWh** • Tahmini Menzil: **{range_km:.0f} km**"
+        f"Araç: **{chosen}** • Hız: **{speed_kmh} km/s** • Basınç: **{current_pressure:g} {unit}** • "
+        f"Tarife: **{kwh_price:.2f} TL/kWh** • Menzil: **{range_km:.0f} km**"
     )
 
     rc_left, rc_right = st.columns([1.4, 1], gap="large")
     with rc_left:
-        selected_route = st.selectbox("Güzergah Seçin", list(CITY_ROUTES.keys()), index=2)
+        selected_route = st.selectbox("Güzergah", list(CITY_ROUTES.keys()), index=2)
     with rc_right:
         if selected_route == "Özel Mesafe Gir (Manuel)":
             route_km = st.number_input("Özel Mesafe (km)", min_value=20, max_value=2000, value=250, step=10)
         else:
             route_km = CITY_ROUTES[selected_route]
-            st.markdown(f"<div style='padding-top:1.65rem;font-weight:700;color:{accent};'>Seçili Rota: {route_km} km</div>", unsafe_allow_html=True)
+            st.markdown(f"<div style='padding-top:1.65rem;font-weight:600;color:{accent};'>Mesafe: {route_km} km</div>", unsafe_allow_html=True)
 
     trip_kwh = (cons_kwh / 100.0) * route_km
     trip_cost_tl = trip_kwh * kwh_price
@@ -1056,29 +1018,28 @@ with tab_city:
     st.markdown(f"""
     <div class="hud-strip">
         <div class="hud-tile">
-            <div class="hud-lbl">SEÇİLİ ROTA TUTARI</div>
-            <div class="hud-num">{trip_cost_tl:,.0f} <span style="font-size:0.9rem;color:{fg_sub};">TL</span></div>
-            <div class="hud-sub">{route_km} km • {trip_kwh:.1f} kWh enerji</div>
-        </div>
-        <div class="hud-tile hud-tile-alt">
-            <div class="hud-lbl">KM BAŞI MALİYET</div>
-            <div class="hud-num">{(trip_cost_tl / max(route_km, 1)):.2f} <span style="font-size:0.9rem;color:{fg_sub};">TL/km</span></div>
-            <div class="hud-sub">Birim elektrik: {kwh_price:.2f} TL/kWh</div>
+            <div class="hud-lbl">ROTA TUTARI</div>
+            <div class="hud-num">{trip_cost_tl:,.0f} <span style="font-size:0.88rem;color:{fg_sub};">TL</span></div>
+            <div class="hud-sub">{route_km} km • {trip_kwh:.1f} kWh</div>
         </div>
         <div class="hud-tile">
-            <div class="hud-lbl">ŞARJ MOLA DURUMU</div>
-            <div class="hud-num" style="font-size:1.25rem;">{"TEK ŞARJLA VARIR" if route_km <= safe_single_charge_km else f"{int(np.ceil((route_km - safe_single_charge_km) / max(range_km * 0.70, 50.0)))} MOLA GEREKLİ"}</div>
-            <div class="hud-sub">Güvenli tek şarj sınırı: {safe_single_charge_km:.0f} km</div>
+            <div class="hud-lbl">KM BAŞI MALİYET</div>
+            <div class="hud-num">{(trip_cost_tl / max(route_km, 1)):.2f} <span style="font-size:0.88rem;color:{fg_sub};">TL/km</span></div>
+            <div class="hud-sub">Birim tarife: {kwh_price:.2f} TL/kWh</div>
         </div>
-        <div class="hud-tile hud-tile-alt">
-            <div class="hud-lbl">BASINÇ MALİYET FARKI</div>
-            <div class="hud-num" style="color:{neg_col if cost_diff_tl > 1 else (pos_col if cost_diff_tl < -1 else fg_main)};">{cost_diff_tl:+.1f} <span style="font-size:0.9rem;color:{fg_sub};">TL</span></div>
-            <div class="hud-sub">İdeal basınçta: {ideal_trip_cost_tl:,.0f} TL</div>
+        <div class="hud-tile">
+            <div class="hud-lbl">ŞARJ DURUMU</div>
+            <div class="hud-num" style="font-size:1.2rem;">{"TEK ŞARJ" if route_km <= safe_single_charge_km else f"~{int(np.ceil((route_km - safe_single_charge_km) / max(range_km * 0.70, 50.0)))} ŞARJ MOLA"}</div>
+            <div class="hud-sub">Güvenli tek şarj: {safe_single_charge_km:.0f} km</div>
+        </div>
+        <div class="hud-tile">
+            <div class="hud-lbl">BASINÇ FARKI</div>
+            <div class="hud-num" style="color:{neg_col if cost_diff_tl > 1 else (pos_col if cost_diff_tl < -1 else fg_main)};">{cost_diff_tl:+.1f} <span style="font-size:0.88rem;color:{fg_sub};">TL</span></div>
+            <div class="hud-sub">Referans basınçta: {ideal_trip_cost_tl:,.0f} TL</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("#### 📍 Tüm Şehir Rotaları (Görsel Menzil ve Tutar Şeritleri)")
     max_city_cost = max(((cons_kwh / 100.0) * d * kwh_price) for k, d in CITY_ROUTES.items() if k != "Özel Mesafe Gir (Manuel)")
 
     for r_name, dist in CITY_ROUTES.items():
@@ -1089,7 +1050,7 @@ with tab_city:
         pct_bar = float(np.clip((cost_r / max(max_city_cost, 1.0)) * 100.0, 8.0, 100.0))
 
         if dist <= safe_single_charge_km:
-            badge_txt = "Tek şarjla direkt varış"
+            badge_txt = "Tek şarjla varış"
             badge_col = pos_col
         else:
             mola_r = int(np.ceil((dist - safe_single_charge_km) / max(range_km * 0.70, 50.0)))
@@ -1099,7 +1060,7 @@ with tab_city:
         st.markdown(f"""
         <div class="route-row-card">
             <div class="route-top">
-                <span class="route-name">{r_name} <span style="color:{fg_sub};font-weight:500;">({dist} km)</span></span>
+                <span class="route-name">{r_name} <span style="color:{fg_sub};font-weight:400;">({dist} km)</span></span>
                 <span class="route-price">{cost_r:,.0f} TL</span>
             </div>
             <div class="route-bar-bg">
@@ -1107,19 +1068,19 @@ with tab_city:
             </div>
             <div class="route-meta">
                 <span>Enerji: <strong>{kwh_r:.1f} kWh</strong> • {(cost_r / dist):.2f} TL/km</span>
-                <span style="color:{badge_col};font-weight:700;">{badge_txt}</span>
+                <span style="color:{badge_col};font-weight:600;">{badge_txt}</span>
             </div>
         </div>
         """, unsafe_allow_html=True)
 
 # ==============================================================================
-# SEKME 3: GELİŞMİŞ İKİ ARAÇ KIYASLAMA (EN ALTTA)
+# SEKME 3: İKİ ARAÇ KIYASLAMA (EN ALTTA)
 # ==============================================================================
 with tab_vs:
-    st.markdown("### 🆚 Gelişmiş İki Araç Kıyaslama Stüdyosu")
+    st.markdown("### İki Araç Kıyaslama")
     st.caption(
-        f"Ortak koşullar: **{speed_kmh} km/s** hız • **{temp_c}°C** sıcaklık • **{slope_deg:+.1f}°** eğim • "
-        f"**{kwh_price:.2f} TL/kWh** tarife • Seçili rota: **{selected_route} ({route_km} km)**"
+        f"Ortak koşullar: **{speed_kmh} km/s** • **{temp_c}°C** • **{slope_deg:+.1f}°** eğim • "
+        f"**{kwh_price:.2f} TL/kWh** • Rota: **{selected_route} ({route_km} km)**"
     )
 
     all_cars = list(EV_PROFILES.keys())
@@ -1129,32 +1090,32 @@ with tab_vs:
     sel_col_a, sel_col_b = st.columns(2, gap="large")
 
     with sel_col_a:
-        car_a_name = st.selectbox("1. Araç (Araç A)", all_cars, index=idx_a, key="vs_car_a")
+        car_a_name = st.selectbox("Araç A", all_cars, index=idx_a, key="vs_car_a")
         car_a = EV_PROFILES[car_a_name]
         ref_a = float(car_a["ref_psi"] if unit == "PSI" else car_a["ref_bar"])
         if unit == "PSI":
             p_a = st.slider(
-                f"Araç A Lastik Basıncı (Ref: {ref_a:g} PSI)",
+                f"Araç A Basınç (Ref: {ref_a:g} PSI)",
                 min_value=24.0, max_value=46.0, value=ref_a, step=0.5, key="vs_p_a_psi"
             )
         else:
             p_a = st.slider(
-                f"Araç A Lastik Basıncı (Ref: {ref_a:g} bar)",
+                f"Araç A Basınç (Ref: {ref_a:g} bar)",
                 min_value=1.6, max_value=3.2, value=ref_a, step=0.05, key="vs_p_a_bar"
             )
 
     with sel_col_b:
-        car_b_name = st.selectbox("2. Araç (Araç B)", all_cars, index=idx_b, key="vs_car_b")
+        car_b_name = st.selectbox("Araç B", all_cars, index=idx_b, key="vs_car_b")
         car_b = EV_PROFILES[car_b_name]
         ref_b = float(car_b["ref_psi"] if unit == "PSI" else car_b["ref_bar"])
         if unit == "PSI":
             p_b = st.slider(
-                f"Araç B Lastik Basıncı (Ref: {ref_b:g} PSI)",
+                f"Araç B Basınç (Ref: {ref_b:g} PSI)",
                 min_value=24.0, max_value=46.0, value=ref_b, step=0.5, key="vs_p_b_psi"
             )
         else:
             p_b = st.slider(
-                f"Araç B Lastik Basıncı (Ref: {ref_b:g} bar)",
+                f"Araç B Basınç (Ref: {ref_b:g} bar)",
                 min_value=1.6, max_value=3.2, value=ref_b, step=0.05, key="vs_p_b_bar"
             )
 
@@ -1175,56 +1136,53 @@ with tab_vs:
     cost_b = ((c_b / 100.0) * route_km) * kwh_price
     bat_a, bat_b = car_a["bat_model"], car_b["bat_model"]
 
-    # Kazanan Özeti Rozetleri
     if abs(r_a - r_b) < 1.0:
-        win_range_title, win_range_sub = "Eşit Menzil", "Aynı menzil performansı"
+        win_range_title, win_range_sub = "Eşit Menzil", "Fark yok"
     elif r_a > r_b:
-        win_range_title, win_range_sub = f"🏆 {car_a_name}", f"+{r_a - r_b:.0f} km daha uzun menzil"
+        win_range_title, win_range_sub = car_a_name, f"+{r_a - r_b:.0f} km daha fazla menzil"
     else:
-        win_range_title, win_range_sub = f"🏆 {car_b_name}", f"+{r_b - r_a:.0f} km daha uzun menzil"
+        win_range_title, win_range_sub = car_b_name, f"+{r_b - r_a:.0f} km daha fazla menzil"
 
     if abs(c_a - c_b) < 0.05:
-        win_eff_title, win_eff_sub = "Eşit Tüketim", "Aynı enerji verimliliği"
+        win_eff_title, win_eff_sub = "Eşit Tüketim", "Fark yok"
     elif c_a < c_b:
-        win_eff_title, win_eff_sub = f"⚡ {car_a_name}", f"{c_b - c_a:.1f} kWh/100km daha tasarruflu"
+        win_eff_title, win_eff_sub = car_a_name, f"{c_b - c_a:.1f} kWh/100km daha düşük"
     else:
-        win_eff_title, win_eff_sub = f"⚡ {car_b_name}", f"{c_a - c_b:.1f} kWh/100km daha tasarruflu"
+        win_eff_title, win_eff_sub = car_b_name, f"{c_a - c_b:.1f} kWh/100km daha düşük"
 
     if abs(cost_a - cost_b) < 1.0:
-        win_cost_title, win_cost_sub = "Eşit Yol Maliyeti", f"{route_km} km rotada aynı tutar"
+        win_cost_title, win_cost_sub = "Eşit Tutar", f"{route_km} km rotada aynı"
     elif cost_a < cost_b:
-        win_cost_title, win_cost_sub = f"💰 {car_a_name}", f"{route_km} km'de {cost_b - cost_a:,.0f} TL daha ucuz"
+        win_cost_title, win_cost_sub = car_a_name, f"{route_km} km'de {cost_b - cost_a:,.0f} TL daha az"
     else:
-        win_cost_title, win_cost_sub = f"💰 {car_b_name}", f"{route_km} km'de {cost_a - cost_b:,.0f} TL daha ucuz"
+        win_cost_title, win_cost_sub = car_b_name, f"{route_km} km'de {cost_a - cost_b:,.0f} TL daha az"
 
     st.markdown(f"""
     <div class="win-banner">
-        <div class="win-box" style="border-left:3px solid {pos_col};">
-            <div class="win-k">MENZİL LİDERİ</div>
+        <div class="win-box">
+            <div class="win-k">MENZİL ÜSTÜNLÜĞÜ</div>
             <div class="win-v">{win_range_title}</div>
-            <div class="win-d" style="color:{pos_col};">{win_range_sub}</div>
+            <div class="win-d">{win_range_sub}</div>
         </div>
-        <div class="win-box" style="border-left:3px solid {accent};">
-            <div class="win-k">VERİMLİLİK LİDERİ</div>
+        <div class="win-box">
+            <div class="win-k">TÜKETİM ÜSTÜNLÜĞÜ</div>
             <div class="win-v">{win_eff_title}</div>
-            <div class="win-d" style="color:{accent};">{win_eff_sub}</div>
+            <div class="win-d">{win_eff_sub}</div>
         </div>
-        <div class="win-box" style="border-left:3px solid {warn_col};">
-            <div class="win-k">ROTA MALİYET LİDERİ ({route_km} KM)</div>
+        <div class="win-box">
+            <div class="win-k">ROTA MALİYETİ ({route_km} KM)</div>
             <div class="win-v">{win_cost_title}</div>
-            <div class="win-d" style="color:{warn_col};">{win_cost_sub}</div>
+            <div class="win-d">{win_cost_sub}</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-    # Karşılaştırma Çubukları (Orta Eksenli Kıyaslama)
-    st.markdown("#### 📊 Kriter Bazlı Başa Baş Performans Çubukları")
     tug_metrics = [
         ("Tahmini Menzil", r_a, r_b, f"{r_a:.0f} km", f"{r_b:.0f} km"),
-        ("Enerji Tüketimi (Düşük olan iyi)", c_a, c_b, f"{c_a:.1f} kWh/100km", f"{c_b:.1f} kWh/100km"),
-        (f"{route_km} km Yolculuk Maliyeti (Düşük olan iyi)", cost_a, cost_b, f"{cost_a:,.0f} TL", f"{cost_b:,.0f} TL"),
+        ("Enerji Tüketimi", c_a, c_b, f"{c_a:.1f} kWh/100km", f"{c_b:.1f} kWh/100km"),
+        (f"{route_km} km Rota Tutarı", cost_a, cost_b, f"{cost_a:,.0f} TL", f"{cost_b:,.0f} TL"),
         ("Net Batarya Kapasitesi", float(car_a["battery"]), float(car_b["battery"]), f"{float(car_a['battery']):.1f} kWh", f"{float(car_b['battery']):.1f} kWh"),
-        ("Aerodinamik Sürtünme Alanı (Cd × m²)", float(car_a["cd"]) * float(car_a["area"]), float(car_b["cd"]) * float(car_b["area"]), f"{float(car_a['cd']) * float(car_a['area']):.3f} m²", f"{float(car_b['cd']) * float(car_b['area']):.3f} m²"),
+        ("Sürtünme Alanı (Cd × m²)", float(car_a["cd"]) * float(car_a["area"]), float(car_b["cd"]) * float(car_b["area"]), f"{float(car_a['cd']) * float(car_a['area']):.3f} m²", f"{float(car_b['cd']) * float(car_b['area']):.3f} m²"),
     ]
 
     for m_title, val_a, val_b, lbl_a, lbl_b in tug_metrics:
@@ -1234,32 +1192,31 @@ with tab_vs:
         st.markdown(f"""
         <div class="tug-card">
             <div class="tug-head">
-                <span style="color:{car_a['accent']};font-weight:800;">{lbl_a}</span>
-                <span style="color:{fg_sub};font-weight:700;">{m_title}</span>
-                <span style="color:{car_b['accent']};font-weight:800;">{lbl_b}</span>
+                <span style="color:{accent};font-weight:700;">A: {lbl_a}</span>
+                <span style="color:{fg_sub};font-weight:600;">{m_title}</span>
+                <span style="color:{fg_main};font-weight:700;">B: {lbl_b}</span>
             </div>
             <div class="tug-bar-wrap">
-                <div style="width:{pct_a:.1f}%;background:{car_a['accent']};border-radius:999px;"></div>
-                <div style="width:{pct_b:.1f}%;background:{car_b['accent']};border-radius:999px;"></div>
+                <div style="width:{pct_a:.1f}%;background:{accent};border-radius:999px;"></div>
+                <div style="width:{pct_b:.1f}%;background:{accent_dim};border-radius:999px;"></div>
             </div>
         </div>
         """, unsafe_allow_html=True)
 
     st.write("")
 
-    # Yan Yana Detaylı Teknik Kartlar
     vs_a, vs_b = st.columns(2, gap="large")
 
     with vs_a:
         safe_a = r_a * 0.90
         mola_a = "Tek şarjla varır" if route_km <= safe_a else f"~{int(np.ceil((route_km - safe_a) / max(r_a * 0.70, 50.0)))} şarj molası"
         st.markdown(f"""
-        <div class="dual-card" style="border-top:4px solid {car_a['accent']};">
-            <div style="font-size:1.05rem;font-weight:800;color:{fg_main};">ARAÇ A: {car_a_name}</div>
-            <div style="font-size:0.8rem;color:{fg_sub};margin-bottom:0.85rem;">{car_a['segment']} • {bat_a['architecture']} • {bat_a['chemistry']}</div>
-            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{car_a['accent']};">{r_a:.0f} km / {car_a['wltp_km']} km</span></div>
+        <div class="dual-card" style="border-top:2px solid {accent};">
+            <div style="font-size:1rem;font-weight:700;color:{fg_main};">ARAÇ A — {car_a_name}</div>
+            <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_a['segment']} • {bat_a['architecture']} • {bat_a['chemistry']}</div>
+            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{accent};">{r_a:.0f} km / {car_a['wltp_km']} km</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_a:.1f} kWh / 100 km</span></div>
-            <div class="spec-line"><span class="spec-k">{route_km} km Rota Maliyeti</span><span class="spec-v">{cost_a:,.0f} TL ({mola_a})</span></div>
+            <div class="spec-line"><span class="spec-k">{route_km} km Rota Tutarı</span><span class="spec-v">{cost_a:,.0f} TL ({mola_a})</span></div>
             <div class="spec-line"><span class="spec-k">Basınç / C_rr</span><span class="spec-v">{p_a:g} {unit} • {float(sim_a['c_rr']):.4f}</span></div>
             <div class="spec-line"><span class="spec-k">Net Batarya / Kütle</span><span class="spec-v">{float(car_a['battery']):.1f} kWh / {int(car_a['mass'])} kg</span></div>
             <div class="spec-line"><span class="spec-k">Cd / Ön Alan</span><span class="spec-v">{float(car_a['cd']):.3f} / {float(car_a['area']):.2f} m²</span></div>
@@ -1271,12 +1228,12 @@ with tab_vs:
         safe_b = r_b * 0.90
         mola_b = "Tek şarjla varır" if route_km <= safe_b else f"~{int(np.ceil((route_km - safe_b) / max(r_b * 0.70, 50.0)))} şarj molası"
         st.markdown(f"""
-        <div class="dual-card" style="border-top:4px solid {car_b['accent']};">
-            <div style="font-size:1.05rem;font-weight:800;color:{fg_main};">ARAÇ B: {car_b_name}</div>
-            <div style="font-size:0.8rem;color:{fg_sub};margin-bottom:0.85rem;">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
-            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{car_b['accent']};">{r_b:.0f} km ({r_b - r_a:+.0f} km) / {car_b['wltp_km']} km</span></div>
+        <div class="dual-card" style="border-top:2px solid {accent_dim};">
+            <div style="font-size:1rem;font-weight:700;color:{fg_main};">ARAÇ B — {car_b_name}</div>
+            <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
+            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v">{r_b:.0f} km ({r_b - r_a:+.0f} km) / {car_b['wltp_km']} km</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_b:.1f} kWh / 100 km ({c_b - c_a:+.1f})</span></div>
-            <div class="spec-line"><span class="spec-k">{route_km} km Rota Maliyeti</span><span class="spec-v">{cost_b:,.0f} TL ({cost_b - cost_a:+.0f} TL • {mola_b})</span></div>
+            <div class="spec-line"><span class="spec-k">{route_km} km Rota Tutarı</span><span class="spec-v">{cost_b:,.0f} TL ({cost_b - cost_a:+.0f} TL • {mola_b})</span></div>
             <div class="spec-line"><span class="spec-k">Basınç / C_rr</span><span class="spec-v">{p_b:g} {unit} • {float(sim_b['c_rr']):.4f}</span></div>
             <div class="spec-line"><span class="spec-k">Net Batarya / Kütle</span><span class="spec-v">{float(car_b['battery']):.1f} kWh / {int(car_b['mass'])} kg</span></div>
             <div class="spec-line"><span class="spec-k">Cd / Ön Alan</span><span class="spec-v">{float(car_b['cd']):.3f} / {float(car_b['area']):.2f} m²</span></div>
@@ -1285,7 +1242,7 @@ with tab_vs:
         """, unsafe_allow_html=True)
 
     st.write("")
-    st.markdown(f"#### 🛣️ Tüm Şehir Rotalarında {car_a_name} vs. {car_b_name} Tutar Karşılaştırması")
+    st.markdown(f"#### Şehir Rotalarında Tutar Karşılaştırması ({car_a_name} vs. {car_b_name})")
 
     for r_name, dist in CITY_ROUTES.items():
         if r_name == "Özel Mesafe Gir (Manuel)":
@@ -1293,18 +1250,18 @@ with tab_vs:
         ca_city = ((c_a / 100.0) * dist) * kwh_price
         cb_city = ((c_b / 100.0) * dist) * kwh_price
         diff_city = cb_city - ca_city
-        cheaper_txt = f"{car_a_name} {abs(diff_city):,.0f} TL daha ucuz" if diff_city > 1 else (
-            f"{car_b_name} {abs(diff_city):,.0f} TL daha ucuz" if diff_city < -1 else "Aynı tutar"
+        cheaper_txt = f"{car_a_name}: {abs(diff_city):,.0f} TL daha az" if diff_city > 1 else (
+            f"{car_b_name}: {abs(diff_city):,.0f} TL daha az" if diff_city < -1 else "Eşit tutar"
         )
         st.markdown(f"""
-        <div class="route-row-card" style="padding:0.7rem 1rem;">
+        <div class="route-row-card" style="padding:0.68rem 1rem;">
             <div class="route-top" style="margin-bottom:0.2rem;">
-                <span class="route-name">{r_name} <span style="color:{fg_sub};font-weight:500;">({dist} km)</span></span>
-                <span style="font-size:0.82rem;font-weight:700;color:{pos_col};">{cheaper_txt}</span>
+                <span class="route-name">{r_name} <span style="color:{fg_sub};font-weight:400;">({dist} km)</span></span>
+                <span style="font-size:0.8rem;font-weight:600;color:{accent};">{cheaper_txt}</span>
             </div>
             <div class="route-meta">
-                <span><strong style="color:{car_a['accent']};">{car_a_name}:</strong> {ca_city:,.0f} TL</span>
-                <span><strong style="color:{car_b['accent']};">{car_b_name}:</strong> {cb_city:,.0f} TL</span>
+                <span><strong>A ({car_a_name}):</strong> {ca_city:,.0f} TL</span>
+                <span><strong>B ({car_b_name}):</strong> {cb_city:,.0f} TL</span>
             </div>
         </div>
         """, unsafe_allow_html=True)
