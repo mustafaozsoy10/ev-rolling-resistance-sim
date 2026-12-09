@@ -11,6 +11,60 @@ st.set_page_config(
 
 # --- Araç & Batarya Veritabanı ---
 EV_PROFILES = {
+    "Togg T10F V2 Uzun Menzil (RWD)": {
+        "segment": "C-Fastback Sedan • RWD",
+        "mass": 2090,
+        "battery": 88.5,
+        "cd": 0.24,
+        "area": 2.38,
+        "ref_bar": 2.5,
+        "ref_psi": 36.0,
+        "c_rr_ref": 0.0095,
+        "wltp_km": 623,
+        "tire": "235/45 R19",
+        "accent": "#06b6d4",
+        "accent_alt": "#f59e0b",
+        "fill_rgba": "rgba(6, 182, 212, 0.14)",
+        "bat_model": {
+            "pack_name": "Siro / Farasis 88.5 kWh Yüksek Enerji Paketi",
+            "chemistry": "NMC (Nikel Manganez Kobalt)",
+            "architecture": "400 V",
+            "nominal_v": "360–400 V",
+            "form_factor": "Pouch (Kese Tipi)",
+            "topology": "8 Modül • Sıvı Soğutmalı Zemin Paketi",
+            "rows": 2,
+            "cols": 4,
+            "dc_max": "180 kW DC (%20-80 ~26.5-28 dk)",
+            "note": "0.24 Cd fastback gövde ve 88.5 kWh Siro batarya ile 623 km'ye varan WLTP menzil sunar."
+        }
+    },
+    "Togg T10F V2 4More (AWD)": {
+        "segment": "C-Fastback Sedan • AWD (435 hp)",
+        "mass": 2219,
+        "battery": 88.5,
+        "cd": 0.24,
+        "area": 2.38,
+        "ref_bar": 2.6,
+        "ref_psi": 38.0,
+        "c_rr_ref": 0.0098,
+        "wltp_km": 523,
+        "tire": "235/45 R19",
+        "accent": "#38bdf8",
+        "accent_alt": "#fbbf24",
+        "fill_rgba": "rgba(56, 189, 248, 0.14)",
+        "bat_model": {
+            "pack_name": "Siro / Farasis 88.5 kWh Çift Motor Performans Paketi",
+            "chemistry": "NMC (Nikel Manganez Kobalt)",
+            "architecture": "400 V",
+            "nominal_v": "360–400 V",
+            "form_factor": "Pouch (Kese Tipi)",
+            "topology": "8 Modül • Yüksek Deşarj Kapasiteli Paket",
+            "rows": 2,
+            "cols": 4,
+            "dc_max": "180 kW DC (%20-80 ~28 dk)",
+            "note": "320 kW (435 bg) ve 700 Nm tork üreten çift motorlu 4More versiyon; 0-100 km/s 4.1 sn."
+        }
+    },
     "Togg T10X V2 Uzun Menzil": {
         "segment": "C-SUV • RWD",
         "mass": 2126,
@@ -747,7 +801,6 @@ tab_hud, tab_city, tab_vs = st.tabs([
 # SEKME 1: TELEMETRİ & BATARYA HUD
 # ==============================================================================
 with tab_hud:
-    # Yüksek Basınç Uyarı Paneli
     if p_diff_pct > 3.0:
         is_high_risk = p_diff_pct >= 15.0
         box_bg = crit_box_bg if is_high_risk else warn_box_bg
@@ -782,7 +835,6 @@ with tab_hud:
         </div>
         """, unsafe_allow_html=True)
 
-    # 4 HUD Göstergesi
     st.markdown(f"""
     <div class="hud-strip">
         <div class="hud-tile">
@@ -808,7 +860,6 @@ with tab_hud:
     </div>
     """, unsafe_allow_html=True)
 
-    # Batarya Mimarisi ve Modül Dizilimi (Alt Alta / Dengeli İki Kolon)
     bat_c1, bat_c2 = st.columns([1.2, 1], gap="large")
 
     with bat_c1:
@@ -874,7 +925,6 @@ with tab_hud:
         )
         st.plotly_chart(fig_pack, use_container_width=True)
 
-    # Basınç - Menzil Eğrisi
     p_axis = np.linspace(24.0, 46.0, 180) if unit == "PSI" else np.linspace(1.6, 3.2, 180)
     curve = simulate_ev(
         p_axis, ref_pressure, speed_kmh, mass, battery_kwh,
@@ -919,7 +969,7 @@ with tab_hud:
     st.plotly_chart(fig_line, use_container_width=True)
 
 # ==============================================================================
-# SEKME 2: ŞEHİR MALİYET REHBERİ (HANGİ ARABA KAÇ PARAYA HANGİ ŞEHRE GİDER)
+# SEKME 2: ŞEHİR MALİYET REHBERİ
 # ==============================================================================
 with tab_city:
     st.markdown(f"### 🏙️ {chosen} — Şehirler Arası Maliyet & Menzil Rehberi")
@@ -1014,7 +1064,7 @@ with tab_vs:
     )
 
     all_cars = list(EV_PROFILES.keys())
-    default_b_idx = 4 if all_cars[0] != "BYD Seal Excellence AWD" else 2
+    default_b_idx = 2 if all_cars[0] != "Togg T10X V2 Uzun Menzil" else 5
     compare_car_name = st.selectbox(
         "Kıyaslanacak İkinci Araç (Araç B)",
         all_cars,
