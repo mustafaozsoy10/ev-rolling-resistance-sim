@@ -363,7 +363,7 @@ CITY_ROUTES = {
     "Özel Mesafe Gir (Manuel)": 250
 }
 
-# --- Sabit İki Renkli Sade Kurumsal Palet ---
+# --- Sabit İki Renkli Palet: Soğuk Mavi & Kırmızı ---
 bg_main = "#0b0e13"
 bg_sidebar = "#0f131a"
 bg_card = "#131822"
@@ -374,18 +374,17 @@ fg_sub = "#94a3b8"
 grid_col = "#1e2636"
 tpl = "plotly_dark"
 
-# Sabit 2 ana renk (cırtlak olmayan, net ayırt edilen)
-col_primary = "#60a5fa"     # Sakin çelik mavisi
-col_secondary = "#e0a96d"   # Sakin sıcak bakır / altın
+col_primary = "#38bdf8"     # Soğuk mavi
+col_secondary = "#ef4444"   # Kırmızı
 
-fill_primary = "rgba(96, 165, 250, 0.12)"
+fill_primary = "rgba(56, 189, 248, 0.12)"
 band_rgba = "rgba(148, 163, 184, 0.10)"
 
-pos_col = "#34d399"
-neg_col = "#f87171"
-warn_col = "#fbbf24"
-warn_box_bg = "rgba(251, 191, 36, 0.06)"
-crit_box_bg = "rgba(248, 113, 113, 0.08)"
+pos_col = "#38bdf8"
+neg_col = "#ef4444"
+warn_col = "#ef4444"
+warn_box_bg = "rgba(239, 68, 68, 0.06)"
+crit_box_bg = "rgba(239, 68, 68, 0.09)"
 
 # --- Kenar Çubuğu ---
 st.sidebar.markdown("## Parametreler")
@@ -564,13 +563,13 @@ p_diff_pct = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
 
 if abs(p_diff_pct) <= 3.0:
     status_label = "Referans Aralıkta"
-    status_col = pos_col
+    status_col = col_primary
 elif p_diff_pct < -3.0:
     status_label = f"Düşük Basınç ({p_diff_pct:+.1f}%)"
-    status_col = neg_col if p_diff_pct <= -15.0 else warn_col
+    status_col = col_secondary
 else:
     status_label = f"Yüksek Basınç ({p_diff_pct:+.1f}%)"
-    status_col = neg_col if p_diff_pct >= 15.0 else warn_col
+    status_col = col_secondary
 
 with h_col2:
     st.markdown(f"""
@@ -905,8 +904,8 @@ st.markdown(f"""
     <div class="tab-zone-header">
         <span>Modüller</span>
         <span>
-            <span style="color:{col_primary};">■</span> Birincil &nbsp;&nbsp;
-            <span style="color:{col_secondary};">■</span> Maliyet / Araç B
+            <span style="color:{col_primary};">■</span> Soğuk Mavi &nbsp;&nbsp;
+            <span style="color:{col_secondary};">■</span> Kırmızı
         </span>
     </div>
 </div>
@@ -925,7 +924,7 @@ with tab_hud:
     if p_diff_pct > 3.0:
         is_high_risk = p_diff_pct >= 15.0
         box_bg = crit_box_bg if is_high_risk else warn_box_bg
-        box_border = neg_col if is_high_risk else warn_col
+        box_border = col_secondary
         sev_text = "Kritik Fazla Basınç Uyarısı" if is_high_risk else "Yüksek Lastik Basıncı Riskleri"
         grip_loss_est = min((p_diff_pct - 3.0) * 0.65, 22.0)
         comfort_loss_est = min((p_diff_pct - 3.0) * 1.15, 38.0)
@@ -961,7 +960,7 @@ with tab_hud:
         <div class="hud-tile">
             <div class="hud-lbl">Tahmini Menzil</div>
             <div class="hud-num">{range_km:.0f} <span style="font-size:0.9rem;color:{fg_sub};">km</span></div>
-            <div class="hud-sub">Baz koşula göre: <strong style="color:{pos_col if diff_base_km >= 0 else neg_col};">{diff_base_km:+.0f} km</strong> ({diff_base_pct:+.1f}%)</div>
+            <div class="hud-sub">Baz koşula göre: <strong style="color:{col_primary if diff_base_km >= 0 else col_secondary};">{diff_base_km:+.0f} km</strong> ({diff_base_pct:+.1f}%)</div>
         </div>
         <div class="hud-tile">
             <div class="hud-lbl">Enerji Tüketimi & Maliyet</div>
@@ -1134,7 +1133,7 @@ with tab_city:
         </div>
         <div class="hud-tile">
             <div class="hud-lbl">Basınç Maliyet Farkı</div>
-            <div class="hud-num" style="color:{neg_col if cost_diff_tl > 1 else (pos_col if cost_diff_tl < -1 else fg_main)};">{cost_diff_tl:+.1f} <span style="font-size:0.88rem;color:{fg_sub};">TL</span></div>
+            <div class="hud-num" style="color:{col_secondary if cost_diff_tl > 1 else (col_primary if cost_diff_tl < -1 else fg_main)};">{cost_diff_tl:+.1f} <span style="font-size:0.88rem;color:{fg_sub};">TL</span></div>
             <div class="hud-sub">Referans basınçta: {ideal_trip_cost_tl:,.0f} TL</div>
         </div>
     </div>
@@ -1151,11 +1150,11 @@ with tab_city:
 
         if dist <= safe_single_charge_km:
             badge_txt = "Tek şarjla varış"
-            badge_col = pos_col
+            badge_col = col_primary
         else:
             mola_r = int(np.ceil((dist - safe_single_charge_km) / max(range_km * 0.70, 50.0)))
             badge_txt = f"~{mola_r} şarj molası"
-            badge_col = warn_col
+            badge_col = col_secondary
 
         st.markdown(f"""
         <div class="route-row-card">
@@ -1190,7 +1189,7 @@ with tab_vs:
     sel_col_a, sel_col_b = st.columns(2, gap="large")
 
     with sel_col_a:
-        car_a_name = st.selectbox("Araç A (Birincil)", all_cars, index=idx_a, key="vs_car_a")
+        car_a_name = st.selectbox("Araç A (Soğuk Mavi)", all_cars, index=idx_a, key="vs_car_a")
         car_a = EV_PROFILES[car_a_name]
         ref_a = float(car_a["ref_psi"] if unit == "PSI" else car_a["ref_bar"])
         if unit == "PSI":
@@ -1205,7 +1204,7 @@ with tab_vs:
             )
 
     with sel_col_b:
-        car_b_name = st.selectbox("Araç B (İkincil)", all_cars, index=idx_b, key="vs_car_b")
+        car_b_name = st.selectbox("Araç B (Kırmızı)", all_cars, index=idx_b, key="vs_car_b")
         car_b = EV_PROFILES[car_b_name]
         ref_b = float(car_b["ref_psi"] if unit == "PSI" else car_b["ref_bar"])
         if unit == "PSI":
