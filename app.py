@@ -738,22 +738,37 @@ CITY_ROUTES = {
     "Özel Mesafe Gir (Manuel)": 250
 }
 
-def estimate_charge_times(bat_kwh, dc_max_kw, ac_max_kw, min_20_80, temp_celsius):
+STATION_POWER_OPTIONS = {
+    "7.4 kW (Ev / Yavaş AC)": (7.4, "AC"),
+    "11 kW (Standart AC)": (11.0, "AC"),
+    "22 kW (Hızlı AC)": (22.0, "AC"),
+    "150 kW (Hızlı DC)": (150.0, "DC"),
+    "250 kW (Ultra Hızlı DC)": (250.0, "DC"),
+}
+
+def estimate_charge_times(bat_kwh, station_kw, station_type, ac_max_kw, dc_max_kw, min_20_80, temp_celsius):
     cold_factor = 1.0 + max(15.0 - temp_celsius, 0.0) * 0.015
-    t_20_80 = min_20_80 * cold_factor
-    # DC %10-%100: %80 sonrası güç düşüşü (tapering) hesaba katılır
-    avg_dc_kw = max(dc_max_kw * 0.58, 25.0)
-    t_dc_10_100 = ((bat_kwh * 0.90) / avg_dc_kw) * 60.0 * cold_factor
-    # AC %0-%100: yerleşik şarj cihazı + %92 şarj verimi
-    t_ac_0_100 = (bat_kwh / max(ac_max_kw * 0.92, 3.0)) * 60.0
-    return int(round(t_20_80)), int(round(t_dc_10_100)), int(round(t_ac_0_100))
+    if station_type == "DC":
+        eff_kw = min(float(station_kw), float(dc_max_kw))
+        # İstasyon hızı aracın referans DC hızından düşükse süre orantılı uzar
+        speed_ratio = max(float(dc_max_kw) / max(eff_kw, 10.0), 1.0)
+        t_20_80 = min_20_80 * speed_ratio * cold_factor
+        avg_dc_kw = max(eff_kw * 0.58, 15.0)
+        t_full = ((bat_kwh * 0.90) / avg_dc_kw) * 60.0 * cold_factor
+    else:
+        eff_kw = min(float(station_kw), float(ac_max_kw))
+        net_ac_kw = max(eff_kw * 0.92, 2.0)
+        t_20_80 = ((bat_kwh * 0.60) / net_ac_kw) * 60.0
+        t_full = (bat_kwh / net_ac_kw) * 60.0
+    return int(round(t_20_80)), int(round(t_full)), eff_kw
 
 def format_mins(mins):
+    mins = int(round(mins))
     if mins < 60:
-        return f"~{mins} dk"
+        return f"{mins} dk"
     saat = mins // 60
     dk = mins % 60
-    return f"~{saat} sa {dk} dk" if dk > 0 else f"~{saat} sa"
+    return f"{saat} sa {dk} dk" if dk > 0 else f"{saat} sa"
 
 # --- Sabit İki Renkli Palet: Soğuk Mavi & Kırmızı ---
 bg_main = "#0b0e13"
@@ -780,7 +795,7 @@ crit_box_bg = "rgba(239, 68, 68, 0.09)"
 
 # --- Kenar Çubuğu ---
 st.sidebar.markdown("## Parametreler")
-st.sidebar.caption("Sürüş, basınç ve enerji tarifesi girdileri.")
+st.sidebar.caption("Sürüş, basınç, şarj gücü ve tarife girdileri.")
 st.sidebar.divider()
 
 unit = st.sidebar.radio("Basınç Birimi", ["PSI", "bar"], horizontal=True)
@@ -820,6 +835,14 @@ temp_c = st.sidebar.slider("Sıcaklık (°C)", min_value=-10, max_value=40, valu
 aux_kw = st.sidebar.slider("Kabin / Klima (kW)", min_value=0.0, max_value=5.0, value=0.8, step=0.2)
 
 st.sidebar.divider()
+
+station_choice = st.sidebar.selectbox(
+    "İstasyon Gücü",
+    list(STATION_POWER_OPTIONS.keys()),
+    index=3
+)
+station_kw, station_type = STATION_POWER_OPTIONS[station_choice]
+
 tariff_mode = st.sidebar.selectbox(
     "Elektrik Tarifesi",
     [
@@ -968,8 +991,9 @@ f_rr_now = float(curr["f_rr"])
 p_rr_now = float(curr["p_rr_kw"])
 p_aero_now = float(curr["p_aero_kw"])
 
-t20_80_curr, t_dc_100_curr, t_ac_100_curr = estimate_charge_times(
-    battery_kwh, float(var_data["dc_kw"]), float(var_data["ac_kw"]),
+t20_80_curr, t_full_curr, eff_charger_curr = estimate_charge_times(
+    battery_kwh, station_kw, station_type,
+    float(var_data["ac_kw"]), float(var_data["dc_kw"]),
     int(var_data["charge_20_80_min"]), temp_c
 )
 
@@ -1382,9 +1406,9 @@ with tab_hud:
             <div class="hud-sub">100 km maliyeti: <strong style="color:{col_secondary};">{(cons_kwh * kwh_price):.1f} TL</strong> ({total_kw:.1f} kW)</div>
         </div>
         <div class="hud-tile">
-            <div class="hud-lbl">%100 Tam Şarj Süresi</div>
-            <div class="hud-num">{format_mins(t_dc_100_curr)} <span style="font-size:0.82rem;color:{fg_sub};">DC</span></div>
-            <div class="hud-sub">AC ({int(var_data['ac_kw'])} kW): <strong>{format_mins(t_ac_100_curr)}</strong> • %20–80: {t20_80_curr} dk</div>
+            <div class="hud-lbl">%100 Tam Şarj ({station_type})</div>
+            <div class="hud-num">{format_mins(t_full_curr)}</div>
+            <div class="hud-sub">Aktif: <strong>{eff_charger_curr:g} kW</strong> • Araç mola (%20–80): {t20_80_curr} dk</div>
         </div>
         <div class="hud-tile">
             <div class="hud-lbl">Lastik Basıncı & C_rr</div>
@@ -1403,10 +1427,10 @@ with tab_hud:
                 <div class="hud-panel-title">{bat['pack_name']}</div>
                 <span style="color:{col_primary};font-weight:600;font-size:0.8rem;">{bat['architecture']} • {battery_kwh:.1f} kWh</span>
             </div>
-            <div class="spec-line"><span class="spec-k">Seçili Paket</span><span class="spec-v">{chosen_variant} ({mass} kg)</span></div>
-            <div class="spec-line"><span class="spec-k">%100 Tam Şarj (DC %10–%100)</span><span class="spec-v" style="color:{col_primary};">{format_mins(t_dc_100_curr)} ({int(var_data['dc_kw'])} kW maks.)</span></div>
-            <div class="spec-line"><span class="spec-k">%100 Tam Şarj (AC %0–%100)</span><span class="spec-v">{format_mins(t_ac_100_curr)} ({var_data['ac_kw']:g} kW AC)</span></div>
-            <div class="spec-line"><span class="spec-k">Hızlı Şarj (%20–%80 DC)</span><span class="spec-v">{t20_80_curr} dk</span></div>
+            <div class="spec-line"><span class="spec-k">Seçili İstasyon</span><span class="spec-v">{station_choice} (Aktif: {eff_charger_curr:g} kW)</span></div>
+            <div class="spec-line"><span class="spec-k">%100 Tam Şarj Süresi</span><span class="spec-v" style="color:{col_primary};">{format_mins(t_full_curr)}</span></div>
+            <div class="spec-line"><span class="spec-k">Araç Mola Süresi (%20–%80)</span><span class="spec-v">{t20_80_curr} dk</span></div>
+            <div class="spec-line"><span class="spec-k">Araç Limiti (DC / AC)</span><span class="spec-v">{int(var_data['dc_kw'])} kW DC / {var_data['ac_kw']:g} kW AC</span></div>
             <div class="spec-line"><span class="spec-k">Hücre Kimyası</span><span class="spec-v">{bat['chemistry']}</span></div>
             <div class="spec-line"><span class="spec-k">Sıcaklıkta Aktif Kapasite ({temp_c}°C)</span><span class="spec-v">{eff_bat_now:.1f} kWh</span></div>
             <div style="margin-top:0.7rem;font-size:0.79rem;color:{fg_sub};">{bat['note']}</div>
@@ -1508,8 +1532,8 @@ with tab_hud:
 with tab_city:
     st.markdown(f"### {chosen} ({chosen_variant}) — Şehirler Arası Maliyet ve Menzil Rehberi")
     st.caption(
-        f"Araç: **{chosen} — {chosen_variant}** • Hız: **{speed_kmh} km/s** • Basınç: **{current_pressure:g} {unit}** • "
-        f"Tarife: **{kwh_price:.2f} TL/kWh** • Menzil: **{range_km:.0f} km** • %100 DC: **{format_mins(t_dc_100_curr)}**"
+        f"Araç: **{chosen} — {chosen_variant}** • İstasyon: **{eff_charger_curr:g} kW ({station_type})** • "
+        f"Tarife: **{kwh_price:.2f} TL/kWh** • Menzil: **{range_km:.0f} km** • %100: **{format_mins(t_full_curr)}**"
     )
 
     rc_left, rc_right = st.columns([1.4, 1], gap="large")
@@ -1531,11 +1555,11 @@ with tab_city:
     if route_km <= safe_single_charge_km:
         mola_count_sel = 0
         mola_header_txt = "Tek Şarjla Varır"
-        mola_sub_txt = f"%100 DC dolum: {format_mins(t_dc_100_curr)}"
+        mola_sub_txt = f"%100 dolum: {format_mins(t_full_curr)}"
     else:
         mola_count_sel = int(np.ceil((route_km - safe_single_charge_km) / max(range_km * 0.70, 50.0)))
         mola_header_txt = f"~{mola_count_sel} Şarj Molası"
-        mola_sub_txt = f"Tahmini DC mola: {format_mins(mola_count_sel * t20_80_curr)}"
+        mola_sub_txt = f"Tahmini mola: {format_mins(mola_count_sel * t20_80_curr)}"
 
     st.markdown(f"""
     <div class="hud-strip">
@@ -1572,12 +1596,12 @@ with tab_city:
         pct_bar = float(np.clip((cost_r / max(max_city_cost, 1.0)) * 100.0, 8.0, 100.0))
 
         if dist <= safe_single_charge_km:
-            badge_txt = f"Tek şarjla varış • %100 DC {format_mins(t_dc_100_curr)}"
+            badge_txt = f"Tek şarjla varış • %100 {format_mins(t_full_curr)}"
             badge_col = col_primary
         else:
             mola_r = int(np.ceil((dist - safe_single_charge_km) / max(range_km * 0.70, 50.0)))
             mola_sure_r = format_mins(mola_r * t20_80_curr)
-            badge_txt = f"~{mola_r} şarj molası ({mola_sure_r} DC)"
+            badge_txt = f"~{mola_r} şarj molası ({mola_sure_r})"
             badge_col = col_secondary
 
         st.markdown(f"""
@@ -1602,7 +1626,7 @@ with tab_city:
 with tab_vs:
     st.markdown("### İki Araç Kıyaslama")
     st.caption(
-        f"Ortak koşullar: **{speed_kmh} km/s** • **{temp_c}°C** • **{slope_deg:+.1f}°** eğim • "
+        f"Ortak koşullar: **{speed_kmh} km/s** • **{station_choice}** • "
         f"**{kwh_price:.2f} TL/kWh** • Rota: **{selected_route} ({route_km} km)**"
     )
 
@@ -1682,12 +1706,14 @@ with tab_vs:
     cost_b = ((c_b / 100.0) * route_km) * kwh_price
     bat_a, bat_b = var_a["bat_model"], var_b["bat_model"]
 
-    t20_80_a, t_dc_100_a, t_ac_100_a = estimate_charge_times(
-        float(var_a["battery"]), float(var_a["dc_kw"]), float(var_a["ac_kw"]),
+    t20_80_a, t_full_a, eff_a = estimate_charge_times(
+        float(var_a["battery"]), station_kw, station_type,
+        float(var_a["ac_kw"]), float(var_a["dc_kw"]),
         int(var_a["charge_20_80_min"]), temp_c
     )
-    t20_80_b, t_dc_100_b, t_ac_100_b = estimate_charge_times(
-        float(var_b["battery"]), float(var_b["dc_kw"]), float(var_b["ac_kw"]),
+    t20_80_b, t_full_b, eff_b = estimate_charge_times(
+        float(var_b["battery"]), station_kw, station_type,
+        float(var_b["ac_kw"]), float(var_b["dc_kw"]),
         int(var_b["charge_20_80_min"]), temp_c
     )
 
@@ -1698,12 +1724,12 @@ with tab_vs:
     else:
         win_range_title, win_range_sub, win_range_col = label_b, f"+{r_b - r_a:.0f} km daha fazla menzil", col_secondary
 
-    if abs(t_dc_100_a - t_dc_100_b) <= 2:
-        win_chg_title, win_chg_sub, win_chg_col = "Benzer %100 DC Süresi", "Tam dolum süreleri yakın", fg_sub
-    elif t_dc_100_a < t_dc_100_b:
-        win_chg_title, win_chg_sub, win_chg_col = label_a, f"%100 DC'de {format_mins(t_dc_100_b - t_dc_100_a)} daha hızlı", col_primary
+    if abs(t_full_a - t_full_b) <= 2:
+        win_chg_title, win_chg_sub, win_chg_col = "Benzer %100 Süresi", "Tam dolum süreleri yakın", fg_sub
+    elif t_full_a < t_full_b:
+        win_chg_title, win_chg_sub, win_chg_col = label_a, f"%100 dolumda {format_mins(t_full_b - t_full_a)} daha hızlı", col_primary
     else:
-        win_chg_title, win_chg_sub, win_chg_col = label_b, f"%100 DC'de {format_mins(t_dc_100_a - t_dc_100_b)} daha hızlı", col_secondary
+        win_chg_title, win_chg_sub, win_chg_col = label_b, f"%100 dolumda {format_mins(t_full_a - t_full_b)} daha hızlı", col_secondary
 
     if abs(cost_a - cost_b) < 1.0:
         win_cost_title, win_cost_sub, win_cost_col = "Eşit Tutar", f"{route_km} km rotada aynı", fg_sub
@@ -1720,7 +1746,7 @@ with tab_vs:
             <div class="win-d" style="color:{win_range_col};">{win_range_sub}</div>
         </div>
         <div class="win-box">
-            <div class="win-k">%100 Tam Şarj Süresi (DC)</div>
+            <div class="win-k">%100 Tam Şarj ({eff_a:g} / {eff_b:g} kW)</div>
             <div class="win-v">{win_chg_title}</div>
             <div class="win-d" style="color:{win_chg_col};">{win_chg_sub}</div>
         </div>
@@ -1737,7 +1763,7 @@ with tab_vs:
         ("Enerji Tüketimi", c_a, c_b, f"{c_a:.1f} kWh/100km", f"{c_b:.1f} kWh/100km"),
         (f"{route_km} km Rota Tutarı", cost_a, cost_b, f"{cost_a:,.0f} TL", f"{cost_b:,.0f} TL"),
         ("Net Batarya Kapasitesi", float(var_a["battery"]), float(var_b["battery"]), f"{float(var_a['battery']):.1f} kWh", f"{float(var_b['battery']):.1f} kWh"),
-        ("Maks. DC Şarj Gücü", float(var_a["dc_kw"]), float(var_b["dc_kw"]), f"{int(var_a['dc_kw'])} kW", f"{int(var_b['dc_kw'])} kW"),
+        ("Aktif Şarj Gücü", eff_a, eff_b, f"{eff_a:g} kW", f"{eff_b:g} kW"),
     ]
 
     for m_title, val_a, val_b, lbl_a, lbl_b in tug_metrics:
@@ -1770,8 +1796,8 @@ with tab_vs:
             <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç A — {label_a}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_a['segment']} • {bat_a['architecture']} • {bat_a['chemistry']}</div>
             <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{col_primary};">{r_a:.0f} km / {var_a['wltp_km']} km</span></div>
-            <div class="spec-line"><span class="spec-k">%100 Tam Şarj (DC / AC)</span><span class="spec-v" style="color:{col_primary};">{format_mins(t_dc_100_a)} / {format_mins(t_ac_100_a)}</span></div>
-            <div class="spec-line"><span class="spec-k">Hızlı Şarj (%20–%80 DC)</span><span class="spec-v">{t20_80_a} dk</span></div>
+            <div class="spec-line"><span class="spec-k">%100 Tam Şarj ({eff_a:g} kW)</span><span class="spec-v" style="color:{col_primary};">{format_mins(t_full_a)}</span></div>
+            <div class="spec-line"><span class="spec-k">Mola Süresi (%20–%80)</span><span class="spec-v">{t20_80_a} dk</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_a:.1f} kWh / 100 km</span></div>
             <div class="spec-line"><span class="spec-k">{route_km} km Rota Tutarı</span><span class="spec-v">{cost_a:,.0f} TL ({mola_a})</span></div>
             <div class="spec-line"><span class="spec-k">Basınç / C_rr</span><span class="spec-v">{p_a:g} {unit} • {float(sim_a['c_rr']):.4f}</span></div>
@@ -1787,8 +1813,8 @@ with tab_vs:
             <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç B — {label_b}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
             <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{col_secondary};">{r_b:.0f} km ({r_b - r_a:+.0f} km) / {var_b['wltp_km']} km</span></div>
-            <div class="spec-line"><span class="spec-k">%100 Tam Şarj (DC / AC)</span><span class="spec-v" style="color:{col_secondary};">{format_mins(t_dc_100_b)} / {format_mins(t_ac_100_b)}</span></div>
-            <div class="spec-line"><span class="spec-k">Hızlı Şarj (%20–%80 DC)</span><span class="spec-v">{t20_80_b} dk</span></div>
+            <div class="spec-line"><span class="spec-k">%100 Tam Şarj ({eff_b:g} kW)</span><span class="spec-v" style="color:{col_secondary};">{format_mins(t_full_b)}</span></div>
+            <div class="spec-line"><span class="spec-k">Mola Süresi (%20–%80)</span><span class="spec-v">{t20_80_b} dk</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_b:.1f} kWh / 100 km ({c_b - c_a:+.1f})</span></div>
             <div class="spec-line"><span class="spec-k">{route_km} km Rota Tutarı</span><span class="spec-v">{cost_b:,.0f} TL ({cost_b - cost_a:+.0f} TL • {mola_b})</span></div>
             <div class="spec-line"><span class="spec-k">Basınç / C_rr</span><span class="spec-v">{p_b:g} {unit} • {float(sim_b['c_rr']):.4f}</span></div>
@@ -1819,8 +1845,8 @@ with tab_vs:
                 <span style="font-size:0.8rem;font-weight:600;color:{cheaper_col};">{cheaper_txt}</span>
             </div>
             <div class="route-meta">
-                <span><strong style="color:{col_primary};">A ({label_a}):</strong> {ca_city:,.0f} TL (%100 DC: {format_mins(t_dc_100_a)})</span>
-                <span><strong style="color:{col_secondary};">B ({label_b}):</strong> {cb_city:,.0f} TL (%100 DC: {format_mins(t_dc_100_b)})</span>
+                <span><strong style="color:{col_primary};">A ({label_a}):</strong> {ca_city:,.0f} TL (%100: {format_mins(t_full_a)})</span>
+                <span><strong style="color:{col_secondary};">B ({label_b}):</strong> {cb_city:,.0f} TL (%100: {format_mins(t_full_b)})</span>
             </div>
         </div>
         """, unsafe_allow_html=True)
