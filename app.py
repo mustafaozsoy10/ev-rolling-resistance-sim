@@ -356,6 +356,8 @@ if is_dark:
     warn_col = "#fbbf24"
     band_rgba = "rgba(52, 211, 153, 0.12)"
     pill_bg = "rgba(255, 255, 255, 0.04)"
+    warn_box_bg = "rgba(251, 191, 36, 0.08)"
+    crit_box_bg = "rgba(248, 113, 113, 0.10)"
 else:
     bg_main = "#f4f6fa"
     bg_sidebar = "#ffffff"
@@ -371,6 +373,8 @@ else:
     warn_col = "#d97706"
     band_rgba = "rgba(5, 150, 105, 0.11)"
     pill_bg = "rgba(15, 23, 42, 0.03)"
+    warn_box_bg = "rgba(217, 119, 6, 0.08)"
+    crit_box_bg = "rgba(220, 38, 38, 0.08)"
 
 # --- EN ÜSTTE ARAÇ SEÇİMİ ---
 top_sel_col, top_badge_col = st.columns([2.2, 1], vertical_alignment="bottom")
@@ -478,6 +482,48 @@ st.markdown(f"""
         font-size: 0.82rem;
         color: {fg_sub};
         line-height: 1.4;
+    }}
+    .over-alert-box {{
+        border-radius: 14px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.15rem;
+    }}
+    .over-alert-title {{
+        font-size: 0.96rem;
+        font-weight: 700;
+        margin-bottom: 0.6rem;
+    }}
+    .over-grid {{
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.65rem;
+    }}
+    @media (max-width: 900px) {{
+        .over-grid {{
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }}
+    }}
+    @media (max-width: 560px) {{
+        .over-grid {{
+            grid-template-columns: 1fr;
+        }}
+    }}
+    .over-item {{
+        background-color: {bg_card};
+        border: 1px solid {line_col};
+        border-radius: 10px;
+        padding: 0.65rem 0.8rem;
+    }}
+    .over-item-title {{
+        font-size: 0.83rem;
+        font-weight: 700;
+        color: {fg_main};
+        margin-bottom: 0.2rem;
+    }}
+    .over-item-desc {{
+        font-size: 0.78rem;
+        color: {fg_sub};
+        line-height: 1.38;
     }}
     .stat-card {{
         background-color: {bg_card};
@@ -626,12 +672,10 @@ curr = simulate_ev(
     current_pressure, ref_pressure, speed_kmh, mass, battery_kwh,
     cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
 )
-# 1) Sadece mevcut sürüş/klima/sıcaklık koşullarında ideal lastik basıncı menzili
 ideal_p = simulate_ev(
     ref_pressure, ref_pressure, speed_kmh, mass, battery_kwh,
     cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
 )
-# 2) Standart baz koşul (ideal basınç, 90 km/s, 0° eğim, 20°C, 0.8 kW baz kabin/klima)
 base_cond = simulate_ev(
     ref_pressure, ref_pressure, 90.0, mass, battery_kwh,
     cd, frontal_area, c_rr_ref, 0.0, 20.0, 0.8, drivetrain_eff
@@ -665,9 +709,8 @@ elif p_diff_pct < -3.0:
     status_col = neg_col if p_diff_pct <= -15.0 else warn_col
 else:
     status_label = f"Yüksek Basınç ({p_diff_pct:+.1f}%)"
-    status_col = warn_col
+    status_col = neg_col if p_diff_pct >= 15.0 else warn_col
 
-# Klima / hız / sıcaklık / eğim dahil toplam fark öncelikli gösterilir; eşitse basınç farkı gösterilir
 if round(diff_base_km) != 0:
     main_diff_text = f"{diff_base_km:+.0f} km vs. baz koşul ({base_km:.0f} km • {diff_base_pct:+.1f}%)"
     main_diff_col = neg_col if diff_base_km < 0 else pos_col
@@ -772,6 +815,42 @@ with b_right:
     )
     st.plotly_chart(fig_pack, use_container_width=True)
 
+# --- YÜKSEK LASTİK BASINCI SORUNLARI UYARI PANELİ ---
+if p_diff_pct > 3.0:
+    is_high_risk = p_diff_pct >= 15.0
+    box_bg = crit_box_bg if is_high_risk else warn_box_bg
+    box_border = neg_col if is_high_risk else warn_col
+    sev_text = "Yüksek Riskli Fazla Basınç Uyarısı" if is_high_risk else "Fazla Basınç Sorunları ve Riskleri"
+
+    grip_loss_est = min((p_diff_pct - 3.0) * 0.65, 22.0)
+    comfort_loss_est = min((p_diff_pct - 3.0) * 1.15, 38.0)
+
+    st.markdown(f"""
+    <div class="over-alert-box" style="background-color:{box_bg}; border:1px solid {box_border}; border-left:4px solid {box_border};">
+        <div class="over-alert-title" style="color:{box_border};">
+            ⚠️ {sev_text} ({current_pressure:g} {unit} • Referansa göre {p_diff_pct:+.1f}%)
+        </div>
+        <div class="over-grid">
+            <div class="over-item">
+                <div class="over-item-title">1. Orta Sırt Aşınması</div>
+                <div class="over-item-desc">Lastik sırtının orta kısmı zemine daha çok basar; merkez dişler yanaklara göre daha hızlı erir.</div>
+            </div>
+            <div class="over-item">
+                <div class="over-item-title">2. Tutunma & Fren Kaybı (~%{grip_loss_est:.0f})</div>
+                <div class="over-item-desc">Zemin temas alanı küçülür; ıslak/kaygan yolda yanal tutunma azalır ve fren mesafesi uzayabilir.</div>
+            </div>
+            <div class="over-item">
+                <div class="over-item-title">3. Sert Süspansiyon & Darbe (~%{comfort_loss_est:.0f} sertlik)</div>
+                <div class="over-item-desc">Esneklik azaldığı için kasis ve çukur darbeleri süspansiyon ile janta daha sert iletilir.</div>
+            </div>
+            <div class="over-item">
+                <div class="over-item-title">4. Isı / Basınç Artışı Riski</div>
+                <div class="over-item-desc">Uzun yol, yüksek hız ({speed_kmh} km/s) veya sıcak havada ({temp_c}°C) iç basınç daha da yükselir.</div>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
 # --- İnce Basınç Sapma Çubuğu ---
 p_min_bar, p_max_bar = (24.0, 46.0) if unit == "PSI" else (1.6, 3.2)
 bar_fill_pct = float(np.clip(((current_pressure - p_min_bar) / (p_max_bar - p_min_bar)) * 100.0, 4.0, 100.0))
@@ -797,6 +876,13 @@ st.markdown(f"""
 c1, c2, c3, c4 = st.columns(4)
 rr_share = (p_rr_now / max(p_rr_now + p_aero_now, 0.01)) * 100.0
 
+if p_diff_pct > 3.0:
+    rr_foot = f"{f_rr_now:.0f} N • Yüksek basınçta sırt ortası aşınır"
+    rr_foot_col = box_border
+else:
+    rr_foot = f"{f_rr_now:.0f} N • {p_rr_now:.2f} kW (%{rr_share:.0f} pay)"
+    rr_foot_col = fg_sub
+
 with c1:
     st.markdown(f"""
     <div class="stat-card">
@@ -820,7 +906,7 @@ with c3:
     <div class="stat-card">
         <div class="stat-label">Yuvarlanma Direnci</div>
         <div class="stat-val">{c_rr_now:.4f} <span style="font-size:0.95rem;font-weight:500;color:{fg_sub};">C_rr</span></div>
-        <div class="stat-foot" style="color:{fg_sub};">{f_rr_now:.0f} N &nbsp;•&nbsp; {p_rr_now:.2f} kW (%{rr_share:.0f} pay)</div>
+        <div class="stat-foot" style="color:{rr_foot_col};">{rr_foot}</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -990,7 +1076,7 @@ st.dataframe(summary_rows, use_container_width=True, hide_index=True)
 st.write("")
 
 # --- Net ve Ferah Terimler Rehberi ---
-st.markdown("### Teknik Terimler")
+st.markdown("### Teknik Terimler & Basınç Etkileri")
 t_left, t_right = st.columns(2, gap="large")
 
 with t_left:
@@ -1007,7 +1093,7 @@ with t_left:
             <div class="info-term">İdeal C_rr ({c_rr_ref:.4f})</div>
             <div class="info-desc">
                 Lastiğin ideal basınçtayken zeminde yuvarlanırken gösterdiği direnç katsayısıdır.
-                Basınç düştüğünde lastik daha fazla esner ve bu direnç artar.
+                Basınç düştüğünde lastik daha fazla esner; aşırı arttığında ise orta sırt aşınır ve tutunma azalır.
             </div>
         </div>
     </div>
@@ -1024,10 +1110,9 @@ with t_right:
             </div>
         </div>
         <div class="info-item">
-            <div class="info-term">400V / 800V Mimari & C Değeri</div>
+            <div class="info-term">Fazla Basınçta Konfor & Güvenlik</div>
             <div class="info-desc">
-                800V sistemler aynı gücü yarı akımla aktararak kablo ısınmasını azaltır ve yüksek DC şarj hızı sunar.
-                C değeri ise bataryanın kapasitesine oranla anlık kaç kat güç çekildiğini gösterir.
+                Referansın %3'ten fazla üzerine çıkıldığında temas alanı daralır, süspansiyon sertleşir ve bozuk yollarda darbe/aşınma riski artar.
             </div>
         </div>
     </div>
