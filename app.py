@@ -9,8 +9,22 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --- Gerçekçi Elektrikli Araç Veritabanı (Sabit Fabrika Basınçları) ---
+# --- Gerçekçi Elektrikli Araç Veritabanı (Sabit Fabrika Verileri) ---
 EV_PROFILES = {
+    "Opel Corsa-e (50 kWh / 136 hp)": {
+        "segment": "B-Hatchback • Önden Çekiş",
+        "mass": 1530,          # EU boş ağırlık (sürücü dahil 1530 kg, sürücüsüz 1455 kg)
+        "battery": 45.0,       # 50 kWh brüt / 45.0 kWh kullanılabilir net batarya
+        "cd": 0.29,            # Resmi Cd: 0.29
+        "area": 2.13,          # Resmi ön alan: 2.13 m²
+        "ref_bar": 2.5,        # Fabrika ideal (yüksüz): Ön/Arka 2.5 bar
+        "ref_psi": 36.0,       # Fabrika ideal (yüksüz): Ön/Arka 36 PSI (Tam yük arka: 45 PSI)
+        "c_rr_ref": 0.0102,    # Michelin Primacy 4 / e-Primacy 195/55 R16
+        "wltp_km": 337,
+        "tire": "195/55 R16 (Tam yük arka: 3.1 bar / 45 PSI)",
+        "accent": "#eab308",
+        "accent2": "#f97316"
+    },
     "Togg T10X V2 Uzun Menzil": {
         "segment": "C-SUV • Arkadan İtiş",
         "mass": 2126,
@@ -20,22 +34,10 @@ EV_PROFILES = {
         "ref_bar": 2.5,
         "ref_psi": 36.0,
         "c_rr_ref": 0.0105,
+        "wltp_km": 523,
         "tire": "235/50 R19",
         "accent": "#00b4d8",
         "accent2": "#3b82f6"
-    },
-    "Opel Corsa-e (50 kWh)": {
-        "segment": "B-Hatchback • Önden Çekiş",
-        "mass": 1530,
-        "battery": 46.3,
-        "cd": 0.29,
-        "area": 2.13,
-        "ref_bar": 2.5,
-        "ref_psi": 36.0,
-        "c_rr_ref": 0.0095,
-        "tire": "195/55 R16",
-        "accent": "#eab308",
-        "accent2": "#f97316"
     },
     "Hyundai Ioniq 5 Long Range": {
         "segment": "C-Crossover • Arkadan İtiş",
@@ -46,6 +48,7 @@ EV_PROFILES = {
         "ref_bar": 2.4,
         "ref_psi": 35.0,
         "c_rr_ref": 0.0095,
+        "wltp_km": 507,
         "tire": "235/55 R19",
         "accent": "#a855f7",
         "accent2": "#ec4899"
@@ -59,6 +62,7 @@ EV_PROFILES = {
         "ref_bar": 2.9,
         "ref_psi": 42.0,
         "c_rr_ref": 0.0085,
+        "wltp_km": 629,
         "tire": "235/45 R18",
         "accent": "#f43f5e",
         "accent2": "#fb7185"
@@ -72,6 +76,7 @@ EV_PROFILES = {
         "ref_bar": 2.7,
         "ref_psi": 39.0,
         "c_rr_ref": 0.0090,
+        "wltp_km": 520,
         "tire": "235/45 R19",
         "accent": "#10b981",
         "accent2": "#06b6d4"
@@ -85,6 +90,7 @@ EV_PROFILES = {
         "ref_bar": 2.7,
         "ref_psi": 39.0,
         "c_rr_ref": 0.0100,
+        "wltp_km": 503,
         "tire": "245/45 R20",
         "accent": "#f59e0b",
         "accent2": "#ef4444"
@@ -98,6 +104,7 @@ EV_PROFILES = {
         "ref_bar": 2.5,
         "ref_psi": 36.0,
         "c_rr_ref": 0.0100,
+        "wltp_km": 480,
         "tire": "Standart EV Lastiği",
         "accent": "#6366f1",
         "accent2": "#14b8a6"
@@ -122,8 +129,10 @@ selected_car = st.sidebar.selectbox(
 car = EV_PROFILES[selected_car]
 accent = car["accent"]
 accent2 = car["accent2"]
+is_custom = selected_car == "Özel Araç (Manuel Ayar)"
 
-st.sidebar.caption(f"📌 {car['segment']} | Lastik: {car['tire']}")
+st.sidebar.caption(f"📌 {car['segment']}")
+st.sidebar.caption(f"🛞 Lastik: {car['tire']}")
 st.sidebar.divider()
 
 st.sidebar.subheader("🛞 Lastik Basıncı (Soğuk)")
@@ -131,14 +140,14 @@ unit = st.sidebar.radio("Birim", ["PSI", "bar"], horizontal=True)
 
 if unit == "PSI":
     ref_pressure = float(car["ref_psi"])
-    st.sidebar.info(f"🏭 Fabrika İdeal Basıncı (Sabit): **{ref_pressure:g} PSI** ({car['ref_bar']} bar)")
+    st.sidebar.info(f"🏭 Fabrika İdeal Basıncı: **{ref_pressure:g} PSI** ({car['ref_bar']} bar)")
     current_pressure = st.sidebar.slider(
         "Mevcut Lastik Basıncı (PSI)",
         min_value=24.0, max_value=46.0, value=ref_pressure, step=0.5
     )
 else:
     ref_pressure = float(car["ref_bar"])
-    st.sidebar.info(f"🏭 Fabrika İdeal Basıncı (Sabit): **{ref_pressure:g} bar** ({car['ref_psi']:g} PSI)")
+    st.sidebar.info(f"🏭 Fabrika İdeal Basıncı: **{ref_pressure:g} bar** ({car['ref_psi']:g} PSI)")
     current_pressure = st.sidebar.slider(
         "Mevcut Lastik Basıncı (bar)",
         min_value=1.6, max_value=3.2, value=ref_pressure, step=0.05
@@ -152,13 +161,28 @@ slope_deg = st.sidebar.slider("Yol Eğimi (derece)", min_value=-5.0, max_value=8
 temp_c = st.sidebar.slider("Ortam Sıcaklığı (°C)", min_value=-10, max_value=40, value=20, step=5)
 aux_kw = st.sidebar.slider("Klima / Multimedya Gücü (kW)", min_value=0.0, max_value=5.0, value=0.8, step=0.2)
 
-with st.sidebar.expander("🔧 Gelişmiş Araç Teknik Verileri"):
-    mass = st.number_input("Araç Kütlesi (kg)", min_value=1000, max_value=3500, value=int(car["mass"]), step=25)
-    battery_kwh = st.number_input("Batarya Kapasitesi (kWh)", min_value=20.0, max_value=140.0, value=float(car["battery"]), step=1.0)
-    cd = st.number_input("Hava Sürtünme Katsayısı (Cd)", min_value=0.18, max_value=0.45, value=float(car["cd"]), step=0.005, format="%.3f")
-    frontal_area = st.number_input("Ön Kesit Alanı (m²)", min_value=1.80, max_value=3.50, value=float(car["area"]), step=0.05)
-    c_rr_ref = st.number_input("İdeal Basınçta C_rr", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
-    drivetrain_eff = st.slider("Aktarma Organı Verimi (%)", min_value=82, max_value=95, value=90) / 100.0
+with st.sidebar.expander("📋 Fabrika Teknik Verileri (Sabit)"):
+    if is_custom:
+        mass = st.number_input("Araç Kütlesi (kg)", min_value=1000, max_value=3500, value=int(car["mass"]), step=25)
+        battery_kwh = st.number_input("Net Batarya Kapasitesi (kWh)", min_value=20.0, max_value=140.0, value=float(car["battery"]), step=1.0)
+        cd = st.number_input("Hava Sürtünme Katsayısı (Cd)", min_value=0.18, max_value=0.45, value=float(car["cd"]), step=0.005, format="%.3f")
+        frontal_area = st.number_input("Ön Kesit Alanı (m²)", min_value=1.80, max_value=3.50, value=float(car["area"]), step=0.05)
+        c_rr_ref = st.number_input("İdeal Basınçta C_rr", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
+    else:
+        mass = int(car["mass"])
+        battery_kwh = float(car["battery"])
+        cd = float(car["cd"])
+        frontal_area = float(car["area"])
+        c_rr_ref = float(car["c_rr_ref"])
+        st.markdown(f"""
+        - **Boş Ağırlık (EU):** `{mass} kg`
+        - **Kullanılabilir Batarya:** `{battery_kwh:.1f} kWh`
+        - **Sürtünme Katsayısı (Cd):** `{cd:.3f}`
+        - **Ön Kesit Alanı:** `{frontal_area:.2f} m²`
+        - **İdeal C_rr:** `{c_rr_ref:.4f}`
+        - **WLTP Karma Menzil:** `{car['wltp_km']} km`
+        """)
+    drivetrain_eff = 0.89
 
 # --- Dinamik Renkli CSS ---
 if is_dark:
@@ -200,7 +224,7 @@ st.markdown(f"""
     }}
     .main-header p {{
         margin: 0.45rem 0 0 0;
-        color: rgba(255, 255, 255, 0.9);
+        color: rgba(255, 255, 255, 0.92);
         font-size: 0.95rem;
     }}
     .car-badge {{
@@ -224,7 +248,6 @@ st.markdown(f"""
         padding: 1.05rem 1.15rem;
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
         min-height: 122px;
-        transition: transform 0.2s ease;
     }}
     .metric-card-2 {{ border-top-color: {accent2}; }}
     .metric-card-3 {{ border-top-color: #10b981; }}
@@ -279,9 +302,13 @@ def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grad
     mech_power_kw = p_rr_kw + p_aero_kw + p_grade_kw
     bat_drive_kw = np.where(mech_power_kw >= 0, mech_power_kw / eff_adj, mech_power_kw * 0.65)
 
+    # Soğuk havada batarya iç direnç / termal verim kaybı
+    cold_loss = np.where(temp_celsius < 15, (15 - temp_celsius) * 0.004, 0.0)
+    effective_bat_kwh = bat_kwh * (1.0 - cold_loss)
+
     total_bat_kw = np.maximum(bat_drive_kw + aux_power_kw, 1.0)
     cons_100km = (total_bat_kw / v_kmh) * 100.0
-    range_km = (bat_kwh / cons_100km) * 100.0
+    range_km = (effective_bat_kwh / cons_100km) * 100.0
 
     return {
         "c_rr": c_rr,
@@ -322,7 +349,7 @@ st.markdown(f"""
 <div class="main-header">
     <div class="car-badge">⚡ {selected_car} • {car['segment']}</div>
     <h1>Lastik Basıncı ve Menzil Simülatörü</h1>
-    <p>Batarya: <b>{battery_kwh:.1f} kWh</b> &nbsp;•&nbsp; Kütle: <b>{mass} kg</b> &nbsp;•&nbsp; Cd: <b>{cd:.3f}</b> &nbsp;•&nbsp; Fabrika İdeal Basıncı: <b>{ref_pressure:g} {unit}</b></p>
+    <p>Net Batarya: <b>{battery_kwh:.1f} kWh</b> &nbsp;•&nbsp; Ağırlık: <b>{mass} kg</b> &nbsp;•&nbsp; Cd: <b>{cd:.3f}</b> &nbsp;•&nbsp; WLTP: <b>{car['wltp_km']} km</b> &nbsp;•&nbsp; Fabrika Basıncı: <b>{ref_pressure:g} {unit}</b></p>
 </div>
 """, unsafe_allow_html=True)
 
