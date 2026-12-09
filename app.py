@@ -349,11 +349,59 @@ with st.sidebar.expander("Teknik Spesifikasyonlar"):
         )
     drivetrain_eff = 0.89
 
+# --- Fizik ve Batarya Yük Simülasyonu ---
+def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grade_deg, temp_celsius, aux_power_kw, eff):
+    g = 9.81
+    rho = 1.293 * (273.15 / (273.15 + temp_celsius))
+    theta = np.radians(grade_deg)
+    v_ms = v_kmh / 3.6
+
+    p_arr = np.asarray(p_curr, dtype=float)
+    ratio = np.maximum(p_arr, 0.1) / max(p_ref, 0.1)
+
+    over_ratio = np.maximum(ratio - 1.0, 0.0)
+    c_rr_base = crr0 * (ratio ** (-0.55))
+    overinflation_penalty = 1.0 + (over_ratio ** 2) * 1.35
+    c_rr = c_rr_base * overinflation_penalty
+
+    f_rr = c_rr * m_kg * g * np.cos(theta)
+    f_aero = 0.5 * rho * cd_val * area_m2 * (v_ms ** 2)
+    f_grade = m_kg * g * np.sin(theta)
+
+    p_rr_kw = (f_rr * v_ms) / 1000.0
+    p_aero_kw = (f_aero * v_ms) / 1000.0
+    p_grade_kw = (f_grade * v_ms) / 1000.0
+
+    eff_adj = np.maximum(eff * (1.0 - (over_ratio ** 2) * 0.18), 0.72)
+
+    mech_power_kw = p_rr_kw + p_aero_kw + p_grade_kw
+    bat_drive_kw = np.where(mech_power_kw >= 0, mech_power_kw / eff_adj, mech_power_kw * 0.65)
+
+    cold_loss = np.where(temp_celsius < 15, (15 - temp_celsius) * 0.004, 0.0)
+    effective_bat_kwh = bat_kwh * (1.0 - cold_loss)
+
+    total_bat_kw = np.maximum(bat_drive_kw + aux_power_kw, 1.0)
+    cons_100km = (total_bat_kw / v_kmh) * 100.0
+    range_km = (effective_bat_kwh / cons_100km) * 100.0
+
+    return {
+        "c_rr": c_rr,
+        "f_rr": f_rr,
+        "f_aero": f_aero,
+        "p_rr_kw": p_rr_kw,
+        "p_aero_kw": p_aero_kw,
+        "p_grade_kw": p_grade_kw,
+        "total_kw": total_bat_kw,
+        "cons_100km": cons_100km,
+        "range_km": range_km,
+        "eff_bat_kwh": effective_bat_kwh
+    }
+
 # --- EN ÜSTTE ARAÇ SEÇİMİ ---
 top_sel_col, top_badge_col = st.columns([2.2, 1], vertical_alignment="bottom")
 with top_sel_col:
     chosen = st.selectbox(
-        "Araç Modeli Seçin (Batarya Modellemesi ve Telemetri)",
+        "Araç Modeli Seçin (Araç A — Kıyaslama, Batarya Modellemesi ve Telemetri)",
         list(EV_PROFILES.keys()),
         key="selected_car"
     )
@@ -369,6 +417,67 @@ if not is_custom:
     frontal_area = float(car["area"])
     c_rr_ref = float(car["c_rr_ref"])
     ref_pressure = float(car["ref_psi"] if unit == "PSI" else car["ref_bar"])
+
+curr = simulate_ev(
+    current_pressure, ref_pressure, speed_kmh, mass, battery_kwh,
+    cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
+)
+ideal_p = simulate_ev(
+    ref_pressure, ref_pressure, speed_kmh, mass, battery_kwh,
+    cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
+)
+base_cond = simulate_ev(
+    ref_pressure, ref_pressure, 90.0, mass, battery_kwh,
+    cd, frontal_area, c_rr_ref, 0.0, 20.0, 0.8, drivetrain_eff
+)
+
+range_km = float(curr["range_km"])
+ideal_p_km = float(ideal_p["range_km"])
+base_km = float(base_cond["range_km"])
+
+cons_kwh = float(curr["cons_100km"])
+total_kw = float(curr["total_kw"])
+eff_bat_now = float(curr["eff_bat_kwh"])
+c_rr_now = float(curr["c_rr"])
+f_rr_now = float(curr["f_rr"])
+p_rr_now = float(curr["p_rr_kw"])
+p_aero_now = float(curr["p_aero_kw"])
+
+diff_p_km = range_km - ideal_p_km
+diff_p_pct = (diff_p_km / max(ideal_p_km, 1.0)) * 100.0
+
+diff_base_km = range_km - base_km
+diff_base_pct = (diff_base_km / max(base_km, 1.0)) * 100.0
+
+p_diff_pct = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
+
+if abs(p_diff_pct) <= 3.0:
+    status_label = "İdeal Basınç"
+    status_col = pos_col
+elif p_diff_pct < -3.0:
+    status_label = f"Düşük Basınç ({p_diff_pct:+.1f}%)"
+    status_col = neg_col if p_diff_pct <= -15.0 else warn_col
+else:
+    status_label = f"Yüksek Basınç ({p_diff_pct:+.1f}%)"
+    status_col = neg_col if p_diff_pct >= 15.0 else warn_col
+
+if round(diff_base_km) != 0:
+    main_diff_text = f"{diff_base_km:+.0f} km vs. baz koşul ({base_km:.0f} km • {diff_base_pct:+.1f}%)"
+    main_diff_col = neg_col if diff_base_km < 0 else pos_col
+elif round(diff_p_km) != 0:
+    main_diff_text = f"{diff_p_km:+.0f} km vs. ideal basınç ({ideal_p_km:.0f} km)"
+    main_diff_col = neg_col if diff_p_km < 0 else pos_col
+else:
+    main_diff_text = f"0 km fark (Baz koşul: {base_km:.0f} km)"
+    main_diff_col = fg_sub
+
+with top_badge_col:
+    st.markdown(
+        f"<div style='text-align:right;padding-bottom:0.45rem;'>"
+        f"<span class='bat-tag'>{car['segment']} &nbsp;•&nbsp; {status_label}</span>"
+        f"</div>",
+        unsafe_allow_html=True
+    )
 
 st.markdown(f"""
 <style>
@@ -390,6 +499,47 @@ st.markdown(f"""
         background-color: {bg_elev} !important;
         border: 1px solid {line_col} !important;
         border-radius: 12px !important;
+    }}
+    .cmp-card {{
+        background-color: {bg_card};
+        border: 1px solid {line_col};
+        border-radius: 14px;
+        padding: 1.1rem 1.25rem;
+    }}
+    .cmp-title {{
+        font-size: 1rem;
+        font-weight: 700;
+        color: {fg_main};
+        margin-bottom: 0.25rem;
+    }}
+    .cmp-sub {{
+        font-size: 0.8rem;
+        color: {fg_sub};
+        margin-bottom: 0.85rem;
+    }}
+    .cmp-metrics {{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }}
+    .cmp-box {{
+        background-color: {bg_elev};
+        border: 1px solid {line_col};
+        border-radius: 10px;
+        padding: 0.6rem 0.75rem;
+    }}
+    .cmp-k {{
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: {fg_sub};
+    }}
+    .cmp-v {{
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: {fg_main};
+        margin-top: 0.15rem;
+        font-variant-numeric: tabular-nums;
     }}
     .bat-panel {{
         background: linear-gradient(135deg, {bg_card} 0%, {bg_elev} 100%);
@@ -566,47 +716,6 @@ st.markdown(f"""
         border-radius: 999px;
         transition: width 0.2s ease;
     }}
-    .cmp-card {{
-        background-color: {bg_card};
-        border: 1px solid {line_col};
-        border-radius: 14px;
-        padding: 1.1rem 1.25rem;
-    }}
-    .cmp-title {{
-        font-size: 1rem;
-        font-weight: 700;
-        color: {fg_main};
-        margin-bottom: 0.25rem;
-    }}
-    .cmp-sub {{
-        font-size: 0.8rem;
-        color: {fg_sub};
-        margin-bottom: 0.85rem;
-    }}
-    .cmp-metrics {{
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.6rem;
-    }}
-    .cmp-box {{
-        background-color: {bg_elev};
-        border: 1px solid {line_col};
-        border-radius: 10px;
-        padding: 0.6rem 0.75rem;
-    }}
-    .cmp-k {{
-        font-size: 0.68rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: {fg_sub};
-    }}
-    .cmp-v {{
-        font-size: 1.02rem;
-        font-weight: 700;
-        color: {fg_main};
-        margin-top: 0.15rem;
-        font-variant-numeric: tabular-nums;
-    }}
     .info-card {{
         background-color: {bg_card};
         border: 1px solid {line_col};
@@ -634,116 +743,136 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
-# --- Fizik ve Batarya Yük Simülasyonu ---
-def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grade_deg, temp_celsius, aux_power_kw, eff):
-    g = 9.81
-    rho = 1.293 * (273.15 / (273.15 + temp_celsius))
-    theta = np.radians(grade_deg)
-    v_ms = v_kmh / 3.6
+chart_font = dict(family="Inter, -apple-system, BlinkMacSystemFont, sans-serif", color=fg_main, size=12)
 
-    p_arr = np.asarray(p_curr, dtype=float)
-    ratio = np.maximum(p_arr, 0.1) / max(p_ref, 0.1)
-
-    over_ratio = np.maximum(ratio - 1.0, 0.0)
-    c_rr_base = crr0 * (ratio ** (-0.55))
-    overinflation_penalty = 1.0 + (over_ratio ** 2) * 1.35
-    c_rr = c_rr_base * overinflation_penalty
-
-    f_rr = c_rr * m_kg * g * np.cos(theta)
-    f_aero = 0.5 * rho * cd_val * area_m2 * (v_ms ** 2)
-    f_grade = m_kg * g * np.sin(theta)
-
-    p_rr_kw = (f_rr * v_ms) / 1000.0
-    p_aero_kw = (f_aero * v_ms) / 1000.0
-    p_grade_kw = (f_grade * v_ms) / 1000.0
-
-    eff_adj = np.maximum(eff * (1.0 - (over_ratio ** 2) * 0.18), 0.72)
-
-    mech_power_kw = p_rr_kw + p_aero_kw + p_grade_kw
-    bat_drive_kw = np.where(mech_power_kw >= 0, mech_power_kw / eff_adj, mech_power_kw * 0.65)
-
-    cold_loss = np.where(temp_celsius < 15, (15 - temp_celsius) * 0.004, 0.0)
-    effective_bat_kwh = bat_kwh * (1.0 - cold_loss)
-
-    total_bat_kw = np.maximum(bat_drive_kw + aux_power_kw, 1.0)
-    cons_100km = (total_bat_kw / v_kmh) * 100.0
-    range_km = (effective_bat_kwh / cons_100km) * 100.0
-
-    return {
-        "c_rr": c_rr,
-        "f_rr": f_rr,
-        "f_aero": f_aero,
-        "p_rr_kw": p_rr_kw,
-        "p_aero_kw": p_aero_kw,
-        "p_grade_kw": p_grade_kw,
-        "total_kw": total_bat_kw,
-        "cons_100km": cons_100km,
-        "range_km": range_km,
-        "eff_bat_kwh": effective_bat_kwh
-    }
-
-curr = simulate_ev(
-    current_pressure, ref_pressure, speed_kmh, mass, battery_kwh,
-    cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
+# --- EN ÜSTTE: İKİ ARAÇ YAN YANA KIYASLAMA ---
+st.markdown("### ⚖️ İki Araç Yan Yana Kıyaslama")
+all_cars = list(EV_PROFILES.keys())
+default_b_idx = 4 if all_cars[0] != "BYD Seal Excellence AWD" else 2
+compare_car_name = st.selectbox(
+    "Karşılaştırılacak İkinci Aracı Seçin (Aynı Hız, Eğim, Sıcaklık ve Klima Koşullarında)",
+    all_cars,
+    index=default_b_idx,
+    key="compare_car_select"
 )
-ideal_p = simulate_ev(
-    ref_pressure, ref_pressure, speed_kmh, mass, battery_kwh,
-    cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
+car_b = EV_PROFILES[compare_car_name]
+bat_b = car_b["bat_model"]
+
+ref_p_b = float(car_b["ref_psi"] if unit == "PSI" else car_b["ref_bar"])
+sim_b = simulate_ev(
+    ref_p_b, ref_p_b, speed_kmh, int(car_b["mass"]), float(car_b["battery"]),
+    float(car_b["cd"]), float(car_b["area"]), float(car_b["c_rr_ref"]),
+    slope_deg, temp_c, aux_kw, drivetrain_eff
 )
-base_cond = simulate_ev(
-    ref_pressure, ref_pressure, 90.0, mass, battery_kwh,
-    cd, frontal_area, c_rr_ref, 0.0, 20.0, 0.8, drivetrain_eff
-)
+range_b = float(sim_b["range_km"])
+cons_b = float(sim_b["cons_100km"])
+kw_b = float(sim_b["total_kw"])
 
-range_km = float(curr["range_km"])
-ideal_p_km = float(ideal_p["range_km"])
-base_km = float(base_cond["range_km"])
+cmp_col_a, cmp_col_b = st.columns(2, gap="large")
 
-cons_kwh = float(curr["cons_100km"])
-total_kw = float(curr["total_kw"])
-eff_bat_now = float(curr["eff_bat_kwh"])
-c_rr_now = float(curr["c_rr"])
-f_rr_now = float(curr["f_rr"])
-p_rr_now = float(curr["p_rr_kw"])
-p_aero_now = float(curr["p_aero_kw"])
+with cmp_col_a:
+    st.markdown(f"""
+    <div class="cmp-card" style="border-left:4px solid {accent};">
+        <div class="cmp-title">Araç A: {chosen}</div>
+        <div class="cmp-sub">{car['segment']} • {bat['architecture']} • {bat['chemistry']}</div>
+        <div class="cmp-metrics">
+            <div class="cmp-box">
+                <div class="cmp-k">Tahmini Menzil</div>
+                <div class="cmp-v">{range_km:.0f} km</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Enerji Tüketimi</div>
+                <div class="cmp-v">{cons_kwh:.1f} kWh/100km</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Batarya / Yük</div>
+                <div class="cmp-v">{battery_kwh:.1f} kWh • {total_kw:.1f} kW</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Maks. DC Şarj</div>
+                <div class="cmp-v">{bat['dc_max'].split(' ')[0]} {bat['dc_max'].split(' ')[1]}</div>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-diff_p_km = range_km - ideal_p_km
-diff_p_pct = (diff_p_km / max(ideal_p_km, 1.0)) * 100.0
+with cmp_col_b:
+    st.markdown(f"""
+    <div class="cmp-card" style="border-left:4px solid {car_b['accent']};">
+        <div class="cmp-title">Araç B: {compare_car_name}</div>
+        <div class="cmp-sub">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
+        <div class="cmp-metrics">
+            <div class="cmp-box">
+                <div class="cmp-k">Tahmini Menzil</div>
+                <div class="cmp-v">{range_b:.0f} km ({range_b - range_km:+.0f} km)</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Enerji Tüketimi</div>
+                <div class="cmp-v">{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Batarya / Yük</div>
+                <div class="cmp-v">{float(car_b['battery']):.1f} kWh • {kw_b:.1f} kW</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Maks. DC Şarj</div>
+                <div class="cmp-v">{bat_b['dc_max'].split(' ')[0]} {bat_b['dc_max'].split(' ')[1]}</div>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-diff_base_km = range_km - base_km
-diff_base_pct = (diff_base_km / max(base_km, 1.0)) * 100.0
+st.write("")
 
-p_diff_pct = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
-
-if abs(p_diff_pct) <= 3.0:
-    status_label = "İdeal Basınç"
-    status_col = pos_col
-elif p_diff_pct < -3.0:
-    status_label = f"Düşük Basınç ({p_diff_pct:+.1f}%)"
-    status_col = neg_col if p_diff_pct <= -15.0 else warn_col
-else:
-    status_label = f"Yüksek Basınç ({p_diff_pct:+.1f}%)"
-    status_col = neg_col if p_diff_pct >= 15.0 else warn_col
-
-if round(diff_base_km) != 0:
-    main_diff_text = f"{diff_base_km:+.0f} km vs. baz koşul ({base_km:.0f} km • {diff_base_pct:+.1f}%)"
-    main_diff_col = neg_col if diff_base_km < 0 else pos_col
-elif round(diff_p_km) != 0:
-    main_diff_text = f"{diff_p_km:+.0f} km vs. ideal basınç ({ideal_p_km:.0f} km)"
-    main_diff_col = neg_col if diff_p_km < 0 else pos_col
-else:
-    main_diff_text = f"0 km fark (Baz koşul: {base_km:.0f} km)"
-    main_diff_col = fg_sub
-
-with top_badge_col:
-    st.markdown(
-        f"<div style='text-align:right;padding-bottom:0.45rem;'>"
-        f"<span class='bat-tag'>{car['segment']} &nbsp;•&nbsp; {status_label}</span>"
-        f"</div>",
-        unsafe_allow_html=True
+cmp_g1, cmp_g2 = st.columns([1.15, 1.35], gap="large")
+with cmp_g1:
+    fig_cmp = go.Figure()
+    fig_cmp.add_trace(go.Bar(
+        name=chosen,
+        x=["Tahmini Menzil (km)", "Tüketim (kWh/100km)"],
+        y=[range_km, cons_kwh],
+        marker_color=accent,
+        text=[f"{range_km:.0f} km", f"{cons_kwh:.1f}"],
+        textposition="outside"
+    ))
+    fig_cmp.add_trace(go.Bar(
+        name=compare_car_name,
+        x=["Tahmini Menzil (km)", "Tüketim (kWh/100km)"],
+        y=[range_b, cons_b],
+        marker_color=car_b["accent"],
+        text=[f"{range_b:.0f} km", f"{cons_b:.1f}"],
+        textposition="outside"
+    ))
+    fig_cmp.update_layout(
+        barmode="group",
+        title=dict(text="Menzil & Tüketim Karşılaştırması", font=dict(size=14, color=fg_main)),
+        yaxis=dict(gridcolor=grid_col, zeroline=False, range=[0, max(range_km, range_b) * 1.22]),
+        xaxis=dict(gridcolor="rgba(0,0,0,0)", zeroline=False, showline=True, linecolor=line_col),
+        font=chart_font,
+        template=tpl,
+        paper_bgcolor=bg_card,
+        plot_bgcolor=bg_card,
+        height=310,
+        margin=dict(l=14, r=14, t=46, b=14),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
     )
+    st.plotly_chart(fig_cmp, use_container_width=True)
 
-# --- EN ÜST BATARYA SİSTEMİ & MODÜL MODELLEME PANELİ ---
+with cmp_g2:
+    cmp_rows = [
+        {"Kriter": "Batarya Kimyası", "Araç A": bat["chemistry"], "Araç B": bat_b["chemistry"]},
+        {"Kriter": "Voltaj Mimarisi", "Araç A": f"{bat['architecture']} ({bat['nominal_v']})", "Araç B": f"{bat_b['architecture']} ({bat_b['nominal_v']})"},
+        {"Kriter": "Paket Topolojisi", "Araç A": bat["topology"], "Araç B": bat_b["topology"]},
+        {"Kriter": "Net Batarya / Kütle", "Araç A": f"{battery_kwh:.1f} kWh / {mass} kg", "Araç B": f"{float(car_b['battery']):.1f} kWh / {int(car_b['mass'])} kg"},
+        {"Kriter": "Cd / Ön Alan", "Araç A": f"{cd:.3f} / {frontal_area:.2f} m²", "Araç B": f"{float(car_b['cd']):.3f} / {float(car_b['area']):.2f} m²"},
+        {"Kriter": "Tahmini Menzil", "Araç A": f"{range_km:.0f} km", "Araç B": f"{range_b:.0f} km ({range_b - range_km:+.0f} km)"},
+        {"Kriter": "Enerji Tüketimi", "Araç A": f"{cons_kwh:.1f} kWh/100km", "Araç B": f"{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})"},
+    ]
+    st.dataframe(cmp_rows, use_container_width=True, hide_index=True)
+
+st.divider()
+
+# --- BATARYA SİSTEMİ & MODÜL MODELLEME PANELİ ---
 b_left, b_right = st.columns([1.45, 1], gap="large")
 
 with b_left:
@@ -938,7 +1067,6 @@ st.write("")
 
 # --- İstatistik Grafikleri ---
 g_left, g_right = st.columns([1.35, 1], gap="large")
-chart_font = dict(family="Inter, -apple-system, BlinkMacSystemFont, sans-serif", color=fg_main, size=12)
 
 with g_left:
     p_axis = np.linspace(24.0, 46.0, 180) if unit == "PSI" else np.linspace(1.6, 3.2, 180)
@@ -1086,135 +1214,6 @@ for label_s, p_val in table_scenarios:
     })
 
 st.dataframe(summary_rows, use_container_width=True, hide_index=True)
-
-st.write("")
-
-# --- İKİ ARAÇ YAN YANA KIYASLAMA ---
-st.markdown("### ⚖️ İki Araç Yan Yana Kıyaslama")
-all_cars = list(EV_PROFILES.keys())
-default_b_idx = 4 if all_cars[0] != "BYD Seal Excellence AWD" else 2
-compare_car_name = st.selectbox(
-    "Karşılaştırılacak İkinci Aracı Seçin (Aynı Hız, Eğim, Sıcaklık ve Klima Koşullarında)",
-    all_cars,
-    index=default_b_idx,
-    key="compare_car_select"
-)
-car_b = EV_PROFILES[compare_car_name]
-bat_b = car_b["bat_model"]
-
-ref_p_b = float(car_b["ref_psi"] if unit == "PSI" else car_b["ref_bar"])
-# Araç B aynı yüzde basınç sapması veya kendi referansı ile kıyaslanır; burada her aracın kendi fabrika referansı baz alınır
-sim_b = simulate_ev(
-    ref_p_b, ref_p_b, speed_kmh, int(car_b["mass"]), float(car_b["battery"]),
-    float(car_b["cd"]), float(car_b["area"]), float(car_b["c_rr_ref"]),
-    slope_deg, temp_c, aux_kw, drivetrain_eff
-)
-range_b = float(sim_b["range_km"])
-cons_b = float(sim_b["cons_100km"])
-kw_b = float(sim_b["total_kw"])
-crr_b = float(sim_b["c_rr"])
-
-cmp_col_a, cmp_col_b = st.columns(2, gap="large")
-
-with cmp_col_a:
-    st.markdown(f"""
-    <div class="cmp-card" style="border-left:4px solid {accent};">
-        <div class="cmp-title">Araç A: {chosen}</div>
-        <div class="cmp-sub">{car['segment']} • {bat['architecture']} • {bat['chemistry']}</div>
-        <div class="cmp-metrics">
-            <div class="cmp-box">
-                <div class="cmp-k">Tahmini Menzil</div>
-                <div class="cmp-v">{range_km:.0f} km</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Enerji Tüketimi</div>
-                <div class="cmp-v">{cons_kwh:.1f} kWh/100km</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Batarya / Yük</div>
-                <div class="cmp-v">{battery_kwh:.1f} kWh • {total_kw:.1f} kW</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Maks. DC Şarj</div>
-                <div class="cmp-v">{bat['dc_max'].split(' ')[0]} {bat['dc_max'].split(' ')[1]}</div>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with cmp_col_b:
-    st.markdown(f"""
-    <div class="cmp-card" style="border-left:4px solid {car_b['accent']};">
-        <div class="cmp-title">Araç B: {compare_car_name}</div>
-        <div class="cmp-sub">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
-        <div class="cmp-metrics">
-            <div class="cmp-box">
-                <div class="cmp-k">Tahmini Menzil</div>
-                <div class="cmp-v">{range_b:.0f} km ({range_b - range_km:+.0f} km)</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Enerji Tüketimi</div>
-                <div class="cmp-v">{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Batarya / Yük</div>
-                <div class="cmp-v">{float(car_b['battery']):.1f} kWh • {kw_b:.1f} kW</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Maks. DC Şarj</div>
-                <div class="cmp-v">{bat_b['dc_max'].split(' ')[0]} {bat_b['dc_max'].split(' ')[1]}</div>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-st.write("")
-
-cmp_g1, cmp_g2 = st.columns([1.15, 1.35], gap="large")
-with cmp_g1:
-    fig_cmp = go.Figure()
-    fig_cmp.add_trace(go.Bar(
-        name=chosen,
-        x=["Tahmini Menzil (km)", "Tüketim (kWh/100km)"],
-        y=[range_km, cons_kwh],
-        marker_color=accent,
-        text=[f"{range_km:.0f} km", f"{cons_kwh:.1f}"],
-        textposition="outside"
-    ))
-    fig_cmp.add_trace(go.Bar(
-        name=compare_car_name,
-        x=["Tahmini Menzil (km)", "Tüketim (kWh/100km)"],
-        y=[range_b, cons_b],
-        marker_color=car_b["accent"],
-        text=[f"{range_b:.0f} km", f"{cons_b:.1f}"],
-        textposition="outside"
-    ))
-    fig_cmp.update_layout(
-        barmode="group",
-        title=dict(text="Menzil & Tüketim Karşılaştırması", font=dict(size=14, color=fg_main)),
-        yaxis=dict(gridcolor=grid_col, zeroline=False, range=[0, max(range_km, range_b) * 1.22]),
-        xaxis=dict(gridcolor="rgba(0,0,0,0)", zeroline=False, showline=True, linecolor=line_col),
-        font=chart_font,
-        template=tpl,
-        paper_bgcolor=bg_card,
-        plot_bgcolor=bg_card,
-        height=310,
-        margin=dict(l=14, r=14, t=46, b=14),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
-    )
-    st.plotly_chart(fig_cmp, use_container_width=True)
-
-with cmp_g2:
-    cmp_rows = [
-        {"Kriter": "Batarya Kimyası", "Araç A": bat["chemistry"], "Araç B": bat_b["chemistry"]},
-        {"Kriter": "Voltaj Mimarisi", "Araç A": f"{bat['architecture']} ({bat['nominal_v']})", "Araç B": f"{bat_b['architecture']} ({bat_b['nominal_v']})"},
-        {"Kriter": "Paket Topolojisi", "Araç A": bat["topology"], "Araç B": bat_b["topology"]},
-        {"Kriter": "Net Batarya / Kütle", "Araç A": f"{battery_kwh:.1f} kWh / {mass} kg", "Araç B": f"{float(car_b['battery']):.1f} kWh / {int(car_b['mass'])} kg"},
-        {"Kriter": "Cd / Ön Alan", "Araç A": f"{cd:.3f} / {frontal_area:.2f} m²", "Araç B": f"{float(car_b['cd']):.3f} / {float(car_b['area']):.2f} m²"},
-        {"Kriter": "Tahmini Menzil", "Araç A": f"{range_km:.0f} km", "Araç B": f"{range_b:.0f} km ({range_b - range_km:+.0f} km)"},
-        {"Kriter": "Enerji Tüketimi", "Araç A": f"{cons_kwh:.1f} kWh/100km", "Araç B": f"{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})"},
-    ]
-    st.dataframe(cmp_rows, use_container_width=True, hide_index=True)
 
 st.write("")
 
