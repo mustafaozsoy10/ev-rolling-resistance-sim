@@ -155,9 +155,9 @@ with st.sidebar.expander("Teknik Spesifikasyonlar"):
     if is_custom:
         mass = st.number_input("Kütle (kg)", min_value=1000, max_value=3500, value=int(car["mass"]), step=25)
         battery_kwh = st.number_input("Net Batarya (kWh)", min_value=20.0, max_value=140.0, value=float(car["battery"]), step=1.0)
-        cd = st.number_input("Cd (Hava Sürtünme Katsayısı)", min_value=0.18, max_value=0.45, value=float(car["cd"]), step=0.005, format="%.3f")
+        cd = st.number_input("Cd", min_value=0.18, max_value=0.45, value=float(car["cd"]), step=0.005, format="%.3f")
         frontal_area = st.number_input("Ön Alan (m²)", min_value=1.80, max_value=3.50, value=float(car["area"]), step=0.05)
-        c_rr_ref = st.number_input("İdeal C_rr (Yuvarlanma Direnci)", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
+        c_rr_ref = st.number_input("İdeal C_rr", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
     else:
         mass = int(car["mass"])
         battery_kwh = float(car["battery"])
@@ -165,11 +165,11 @@ with st.sidebar.expander("Teknik Spesifikasyonlar"):
         frontal_area = float(car["area"])
         c_rr_ref = float(car["c_rr_ref"])
         st.markdown(
-            f"- **Kütle:** `{mass} kg` *(araç + sürücü)*\n"
-            f"- **Net Batarya:** `{battery_kwh:.1f} kWh` *(kullanılabilir enerji)*\n"
-            f"- **Cd / Ön Alan:** `{cd:.3f} / {frontal_area:.2f} m²` *(hava sürtünmesi ve rüzgara çarpan yüzey)*\n"
-            f"- **İdeal C_rr:** `{c_rr_ref:.4f}` *(ideal basınçta lastik yuvarlanma direnci)*\n"
-            f"- **WLTP:** `{car['wltp_km']} km` *(standart fabrika karma menzili)*"
+            f"- **Kütle:** `{mass} kg`\n"
+            f"- **Net Batarya:** `{battery_kwh:.1f} kWh`\n"
+            f"- **Cd / Ön Alan:** `{cd:.3f}` / `{frontal_area:.2f} m²`\n"
+            f"- **İdeal C_rr:** `{c_rr_ref:.4f}`\n"
+            f"- **WLTP:** `{car['wltp_km']} km`"
         )
     drivetrain_eff = 0.89
 
@@ -209,11 +209,11 @@ st.markdown(f"""
         background: linear-gradient(90deg, {bg_card} 0%, {bg_elev} 100%);
         border: 1px solid {line_col};
         border-radius: 14px;
-        padding: 1.15rem 1.4rem;
-        margin-bottom: 1rem;
+        padding: 1.2rem 1.45rem;
+        margin-bottom: 1.15rem;
         display: flex;
         flex-direction: column;
-        gap: 0.35rem;
+        gap: 0.4rem;
     }}
     .hero-top {{
         display: flex;
@@ -235,11 +235,11 @@ st.markdown(f"""
         color: {accent};
         border: 1px solid {accent};
         background-color: rgba(255, 255, 255, 0.03);
-        padding: 0.2rem 0.65rem;
+        padding: 0.22rem 0.7rem;
         border-radius: 999px;
     }}
     .hero-specs {{
-        font-size: 0.85rem;
+        font-size: 0.86rem;
         color: {fg_sub};
         font-variant-numeric: tabular-nums;
     }}
@@ -247,7 +247,7 @@ st.markdown(f"""
         background-color: {bg_card};
         border: 1px solid {line_col};
         border-radius: 14px;
-        padding: 1rem 1.15rem;
+        padding: 1.1rem 1.25rem;
         position: relative;
         overflow: hidden;
     }}
@@ -272,29 +272,29 @@ st.markdown(f"""
         font-size: 1.65rem;
         font-weight: 700;
         color: {fg_main};
-        margin-top: 0.25rem;
+        margin-top: 0.3rem;
         line-height: 1.15;
         font-variant-numeric: tabular-nums;
     }}
     .stat-foot {{
-        font-size: 0.8rem;
+        font-size: 0.81rem;
         color: {fg_sub};
-        margin-top: 0.35rem;
+        margin-top: 0.4rem;
         font-variant-numeric: tabular-nums;
     }}
     .pressure-bar-wrap {{
         background-color: {bg_card};
         border: 1px solid {line_col};
         border-radius: 12px;
-        padding: 0.85rem 1.15rem;
-        margin-bottom: 1rem;
+        padding: 0.95rem 1.25rem;
+        margin-bottom: 1.15rem;
     }}
     .pressure-bar-head {{
         display: flex;
         justify-content: space-between;
-        font-size: 0.82rem;
+        font-size: 0.84rem;
         color: {fg_sub};
-        margin-bottom: 0.45rem;
+        margin-bottom: 0.5rem;
         font-variant-numeric: tabular-nums;
     }}
     .track {{
@@ -308,6 +308,30 @@ st.markdown(f"""
         height: 100%;
         border-radius: 999px;
         transition: width 0.2s ease;
+    }}
+    .info-card {{
+        background-color: {bg_card};
+        border: 1px solid {line_col};
+        border-radius: 14px;
+        padding: 1.15rem 1.35rem;
+        margin-top: 0.5rem;
+    }}
+    .info-item {{
+        margin-bottom: 0.85rem;
+    }}
+    .info-item:last-child {{
+        margin-bottom: 0;
+    }}
+    .info-term {{
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: {fg_main};
+        margin-bottom: 0.2rem;
+    }}
+    .info-desc {{
+        font-size: 0.84rem;
+        line-height: 1.45;
+        color: {fg_sub};
     }}
 </style>
 """, unsafe_allow_html=True)
@@ -463,9 +487,10 @@ with c4:
     """, unsafe_allow_html=True)
 
 st.write("")
+st.write("")
 
 # --- İstatistik Grafikleri ---
-g_left, g_right = st.columns([1.35, 1])
+g_left, g_right = st.columns([1.35, 1], gap="large")
 
 with g_left:
     p_axis = np.linspace(24.0, 46.0, 150) if unit == "PSI" else np.linspace(1.6, 3.2, 150)
@@ -506,8 +531,8 @@ with g_left:
         template=tpl,
         paper_bgcolor=bg_card,
         plot_bgcolor=bg_card,
-        height=350,
-        margin=dict(l=14, r=14, t=44, b=14),
+        height=360,
+        margin=dict(l=16, r=16, t=46, b=16),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
     )
     st.plotly_chart(fig_line, use_container_width=True)
@@ -549,11 +574,13 @@ with g_right:
         template=tpl,
         paper_bgcolor=bg_card,
         plot_bgcolor=bg_card,
-        height=350,
-        margin=dict(l=14, r=14, t=44, b=14),
+        height=360,
+        margin=dict(l=16, r=16, t=46, b=16),
         showlegend=False
     )
     st.plotly_chart(fig_sc, use_container_width=True)
+
+st.write("")
 
 # --- Senaryo Özet Tablosu ---
 summary_rows = []
@@ -572,3 +599,48 @@ for label_s, p_val in scenarios:
     })
 
 st.dataframe(summary_rows, use_container_width=True, hide_index=True)
+
+st.write("")
+
+# --- Net ve Ferah Terimler Rehberi ---
+st.markdown("### Teknik Terimler")
+t_left, t_right = st.columns(2, gap="large")
+
+with t_left:
+    st.markdown(f"""
+    <div class="info-card">
+        <div class="info-item">
+            <div class="info-term">Cd / Ön Alan ({cd:.3f} • {frontal_area:.2f} m²)</div>
+            <div class="info-desc">
+                Aracın havayı ne kadar kolay yardığını (Cd) ve rüzgara çarpan ön yüzey büyüklüğünü (m²) gösterir.
+                Hız arttıkça hava direnci karesel olarak yükselir.
+            </div>
+        </div>
+        <div class="info-item">
+            <div class="info-term">İdeal C_rr ({c_rr_ref:.4f})</div>
+            <div class="info-desc">
+                Lastiğin ideal basınçtayken zeminde yuvarlanırken gösterdiği direnç katsayısıdır.
+                Basınç düştüğünde lastik daha fazla esner ve bu direnç artar.
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with t_right:
+    st.markdown(f"""
+    <div class="info-card">
+        <div class="info-item">
+            <div class="info-term">WLTP ({car['wltp_km']} km)</div>
+            <div class="info-desc">
+                Aracın standart test döngüsüne göre ölçülen fabrika karma menzilidir.
+                Gerçek menzil; hız, eğim, dış sıcaklık ve klima kullanımına göre değişir.
+            </div>
+        </div>
+        <div class="info-item">
+            <div class="info-term">Net Batarya ({battery_kwh:.1f} kWh)</div>
+            <div class="info-desc">
+                Batarya sağlığı ve alt/üst tampon payı düşüldükten sonra sürüş için fiilen kullanılabilen enerjidir.
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
