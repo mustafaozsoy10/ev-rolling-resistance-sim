@@ -566,6 +566,47 @@ st.markdown(f"""
         border-radius: 999px;
         transition: width 0.2s ease;
     }}
+    .cmp-card {{
+        background-color: {bg_card};
+        border: 1px solid {line_col};
+        border-radius: 14px;
+        padding: 1.1rem 1.25rem;
+    }}
+    .cmp-title {{
+        font-size: 1rem;
+        font-weight: 700;
+        color: {fg_main};
+        margin-bottom: 0.25rem;
+    }}
+    .cmp-sub {{
+        font-size: 0.8rem;
+        color: {fg_sub};
+        margin-bottom: 0.85rem;
+    }}
+    .cmp-metrics {{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }}
+    .cmp-box {{
+        background-color: {bg_elev};
+        border: 1px solid {line_col};
+        border-radius: 10px;
+        padding: 0.6rem 0.75rem;
+    }}
+    .cmp-k {{
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: {fg_sub};
+    }}
+    .cmp-v {{
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: {fg_main};
+        margin-top: 0.15rem;
+        font-variant-numeric: tabular-nums;
+    }}
     .info-card {{
         background-color: {bg_card};
         border: 1px solid {line_col};
@@ -1045,6 +1086,135 @@ for label_s, p_val in table_scenarios:
     })
 
 st.dataframe(summary_rows, use_container_width=True, hide_index=True)
+
+st.write("")
+
+# --- İKİ ARAÇ YAN YANA KIYASLAMA ---
+st.markdown("### ⚖️ İki Araç Yan Yana Kıyaslama")
+all_cars = list(EV_PROFILES.keys())
+default_b_idx = 4 if all_cars[0] != "BYD Seal Excellence AWD" else 2
+compare_car_name = st.selectbox(
+    "Karşılaştırılacak İkinci Aracı Seçin (Aynı Hız, Eğim, Sıcaklık ve Klima Koşullarında)",
+    all_cars,
+    index=default_b_idx,
+    key="compare_car_select"
+)
+car_b = EV_PROFILES[compare_car_name]
+bat_b = car_b["bat_model"]
+
+ref_p_b = float(car_b["ref_psi"] if unit == "PSI" else car_b["ref_bar"])
+# Araç B aynı yüzde basınç sapması veya kendi referansı ile kıyaslanır; burada her aracın kendi fabrika referansı baz alınır
+sim_b = simulate_ev(
+    ref_p_b, ref_p_b, speed_kmh, int(car_b["mass"]), float(car_b["battery"]),
+    float(car_b["cd"]), float(car_b["area"]), float(car_b["c_rr_ref"]),
+    slope_deg, temp_c, aux_kw, drivetrain_eff
+)
+range_b = float(sim_b["range_km"])
+cons_b = float(sim_b["cons_100km"])
+kw_b = float(sim_b["total_kw"])
+crr_b = float(sim_b["c_rr"])
+
+cmp_col_a, cmp_col_b = st.columns(2, gap="large")
+
+with cmp_col_a:
+    st.markdown(f"""
+    <div class="cmp-card" style="border-left:4px solid {accent};">
+        <div class="cmp-title">Araç A: {chosen}</div>
+        <div class="cmp-sub">{car['segment']} • {bat['architecture']} • {bat['chemistry']}</div>
+        <div class="cmp-metrics">
+            <div class="cmp-box">
+                <div class="cmp-k">Tahmini Menzil</div>
+                <div class="cmp-v">{range_km:.0f} km</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Enerji Tüketimi</div>
+                <div class="cmp-v">{cons_kwh:.1f} kWh/100km</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Batarya / Yük</div>
+                <div class="cmp-v">{battery_kwh:.1f} kWh • {total_kw:.1f} kW</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Maks. DC Şarj</div>
+                <div class="cmp-v">{bat['dc_max'].split(' ')[0]} {bat['dc_max'].split(' ')[1]}</div>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with cmp_col_b:
+    st.markdown(f"""
+    <div class="cmp-card" style="border-left:4px solid {car_b['accent']};">
+        <div class="cmp-title">Araç B: {compare_car_name}</div>
+        <div class="cmp-sub">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
+        <div class="cmp-metrics">
+            <div class="cmp-box">
+                <div class="cmp-k">Tahmini Menzil</div>
+                <div class="cmp-v">{range_b:.0f} km ({range_b - range_km:+.0f} km)</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Enerji Tüketimi</div>
+                <div class="cmp-v">{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Batarya / Yük</div>
+                <div class="cmp-v">{float(car_b['battery']):.1f} kWh • {kw_b:.1f} kW</div>
+            </div>
+            <div class="cmp-box">
+                <div class="cmp-k">Maks. DC Şarj</div>
+                <div class="cmp-v">{bat_b['dc_max'].split(' ')[0]} {bat_b['dc_max'].split(' ')[1]}</div>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+st.write("")
+
+cmp_g1, cmp_g2 = st.columns([1.15, 1.35], gap="large")
+with cmp_g1:
+    fig_cmp = go.Figure()
+    fig_cmp.add_trace(go.Bar(
+        name=chosen,
+        x=["Tahmini Menzil (km)", "Tüketim (kWh/100km)"],
+        y=[range_km, cons_kwh],
+        marker_color=accent,
+        text=[f"{range_km:.0f} km", f"{cons_kwh:.1f}"],
+        textposition="outside"
+    ))
+    fig_cmp.add_trace(go.Bar(
+        name=compare_car_name,
+        x=["Tahmini Menzil (km)", "Tüketim (kWh/100km)"],
+        y=[range_b, cons_b],
+        marker_color=car_b["accent"],
+        text=[f"{range_b:.0f} km", f"{cons_b:.1f}"],
+        textposition="outside"
+    ))
+    fig_cmp.update_layout(
+        barmode="group",
+        title=dict(text="Menzil & Tüketim Karşılaştırması", font=dict(size=14, color=fg_main)),
+        yaxis=dict(gridcolor=grid_col, zeroline=False, range=[0, max(range_km, range_b) * 1.22]),
+        xaxis=dict(gridcolor="rgba(0,0,0,0)", zeroline=False, showline=True, linecolor=line_col),
+        font=chart_font,
+        template=tpl,
+        paper_bgcolor=bg_card,
+        plot_bgcolor=bg_card,
+        height=310,
+        margin=dict(l=14, r=14, t=46, b=14),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+    )
+    st.plotly_chart(fig_cmp, use_container_width=True)
+
+with cmp_g2:
+    cmp_rows = [
+        {"Kriter": "Batarya Kimyası", "Araç A": bat["chemistry"], "Araç B": bat_b["chemistry"]},
+        {"Kriter": "Voltaj Mimarisi", "Araç A": f"{bat['architecture']} ({bat['nominal_v']})", "Araç B": f"{bat_b['architecture']} ({bat_b['nominal_v']})"},
+        {"Kriter": "Paket Topolojisi", "Araç A": bat["topology"], "Araç B": bat_b["topology"]},
+        {"Kriter": "Net Batarya / Kütle", "Araç A": f"{battery_kwh:.1f} kWh / {mass} kg", "Araç B": f"{float(car_b['battery']):.1f} kWh / {int(car_b['mass'])} kg"},
+        {"Kriter": "Cd / Ön Alan", "Araç A": f"{cd:.3f} / {frontal_area:.2f} m²", "Araç B": f"{float(car_b['cd']):.3f} / {float(car_b['area']):.2f} m²"},
+        {"Kriter": "Tahmini Menzil", "Araç A": f"{range_km:.0f} km", "Araç B": f"{range_b:.0f} km ({range_b - range_km:+.0f} km)"},
+        {"Kriter": "Enerji Tüketimi", "Araç A": f"{cons_kwh:.1f} kWh/100km", "Araç B": f"{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})"},
+    ]
+    st.dataframe(cmp_rows, use_container_width=True, hide_index=True)
 
 st.write("")
 
