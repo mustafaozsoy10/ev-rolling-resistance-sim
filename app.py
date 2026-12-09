@@ -1,20 +1,17 @@
-import io
 import streamlit as st
 import numpy as np
 import plotly.graph_objects as go
-from PIL import Image, ImageDraw, ImageFilter
 
 st.set_page_config(
-    page_title="EV Telemetri & Lastik Basıncı",
-    page_icon="⚡",
+    page_title="EV Batarya Modellemesi & Lastik Basıncı Telemetrisi",
+    page_icon="🔋",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# --- Araç Teknik Veritabanı ---
+# --- Araç & Gerçek Batarya Sistemi Veritabanı ---
 EV_PROFILES = {
     "Togg T10X V2 Uzun Menzil": {
-        "body": "suv",
         "segment": "C-SUV • RWD",
         "mass": 2126,
         "battery": 88.5,
@@ -26,13 +23,24 @@ EV_PROFILES = {
         "wltp_km": 523,
         "tire": "235/50 R19",
         "accent": "#0284c7",
-        "fill_rgba": "rgba(2, 132, 199, 0.14)"
+        "fill_rgba": "rgba(2, 132, 199, 0.14)",
+        "bat_model": {
+            "pack_name": "Siro / Farasis Yüksek Enerji Paketi",
+            "chemistry": "NMC (Nikel Manganez Kobalt)",
+            "architecture": "400 V",
+            "nominal_v": "360–400 V",
+            "form_factor": "Pouch (Kese Tipi)",
+            "topology": "8 Modül • Sıvı Soğutmalı Taban Plakası",
+            "rows": 2,
+            "cols": 4,
+            "dc_max": "180 kW DC (%20-80 ~28 dk)",
+            "note": "Günlük kullanımda %80 şarj sınırı NMC katot ömrünü korur; yüksek enerji yoğunluğu sunar."
+        }
     },
     "Opel Corsa-e (50 kWh / 136 hp)": {
-        "body": "hatch",
         "segment": "B-Hatchback • FWD",
         "mass": 1530,
-        "battery": 45.0,
+        "battery": 46.3,
         "cd": 0.29,
         "area": 2.13,
         "ref_bar": 2.5,
@@ -41,10 +49,21 @@ EV_PROFILES = {
         "wltp_km": 337,
         "tire": "195/55 R16 • Tam yük arka: 3.1 bar / 45 PSI",
         "accent": "#d97706",
-        "fill_rgba": "rgba(217, 119, 6, 0.14)"
+        "fill_rgba": "rgba(217, 119, 6, 0.14)",
+        "bat_model": {
+            "pack_name": "Stellantis e-CMP 50 kWh (Brüt) / 46.3 kWh (Net)",
+            "chemistry": "NCM 523 Lityum-İyon",
+            "architecture": "400 V",
+            "nominal_v": "400 V (Hücre başına ~3.6 V)",
+            "form_factor": "Prizmatik (216 Hücre)",
+            "topology": "12 Modül × 18 Hücre (108s2p)",
+            "rows": 3,
+            "cols": 4,
+            "dc_max": "100 kW DC (%10-80 ~28-30 dk)",
+            "note": "Koltuk altı ve şaft tüneline dağıtılmış 12 bağımsız prizmatik modülden oluşur."
+        }
     },
     "Hyundai Ioniq 5 Long Range": {
-        "body": "suv",
         "segment": "C-Crossover • RWD",
         "mass": 1990,
         "battery": 77.4,
@@ -56,10 +75,21 @@ EV_PROFILES = {
         "wltp_km": 507,
         "tire": "235/55 R19",
         "accent": "#4f46e5",
-        "fill_rgba": "rgba(79, 70, 229, 0.14)"
+        "fill_rgba": "rgba(79, 70, 229, 0.14)",
+        "bat_model": {
+            "pack_name": "Hyundai E-GMP 800V Modüler Paket",
+            "chemistry": "NCM (SK On / LGES)",
+            "architecture": "800 V",
+            "nominal_v": "697 V",
+            "form_factor": "Pouch (384 Hücre)",
+            "topology": "32 Modül (192s2p Dizilim)",
+            "rows": 4,
+            "cols": 8,
+            "dc_max": "233 kW DC (%10-80 ~18 dk)",
+            "note": "697V yüksek gerilim sayesinde düşük akımla ultra hızlı şarj ve V2L güç çıkışı sağlar."
+        }
     },
     "Tesla Model 3 Long Range": {
-        "body": "sedan",
         "segment": "D-Sedan • AWD",
         "mass": 1828,
         "battery": 75.0,
@@ -71,10 +101,21 @@ EV_PROFILES = {
         "wltp_km": 629,
         "tire": "235/45 R18",
         "accent": "#e11d48",
-        "fill_rgba": "rgba(225, 29, 72, 0.14)"
+        "fill_rgba": "rgba(225, 29, 72, 0.14)",
+        "bat_model": {
+            "pack_name": "Tesla 2170 Silindirik Uzun Menzil Paketi",
+            "chemistry": "NMC / NCA Yüksek Nikel",
+            "architecture": "400 V",
+            "nominal_v": "357 V",
+            "form_factor": "Silindirik 21700 (4.416 Hücre)",
+            "topology": "4 Uzun Modül • 96s46p Dizilim",
+            "rows": 1,
+            "cols": 4,
+            "dc_max": "250 kW DC (Supercharger V3/V4)",
+            "note": "4 adet tam boy modül içinde 96 seri × 46 paralel silindirik hücre ve şerit soğutma bulunur."
+        }
     },
     "BYD Seal Excellence AWD": {
-        "body": "sedan",
         "segment": "D-Sedan • AWD",
         "mass": 2185,
         "battery": 82.5,
@@ -86,10 +127,21 @@ EV_PROFILES = {
         "wltp_km": 520,
         "tire": "235/45 R19",
         "accent": "#0d9488",
-        "fill_rgba": "rgba(13, 148, 136, 0.14)"
+        "fill_rgba": "rgba(13, 148, 136, 0.14)",
+        "bat_model": {
+            "pack_name": "BYD Blade CTB (Cell-to-Body) Paketi",
+            "chemistry": "LFP (Lityum Demir Fosfat)",
+            "architecture": "800 V Sınıfı",
+            "nominal_v": "550.4 V",
+            "form_factor": "Uzun Prizmatik Blade (172 Hücre)",
+            "topology": "Modülsüz CTB • 172s1p Tek Sıra",
+            "rows": 1,
+            "cols": 12,
+            "dc_max": "150 kW DC (%10-80 ~36-37 dk)",
+            "note": "Ara modül olmadan doğrudan şasiye entegre 172 bıçak hücre; yüksek ısıl güvenlik ve %100 şarj uyumu."
+        }
     },
     "Porsche Taycan Performance Plus": {
-        "body": "sport",
         "segment": "Sport Sedan • RWD",
         "mass": 2220,
         "battery": 83.7,
@@ -101,10 +153,21 @@ EV_PROFILES = {
         "wltp_km": 503,
         "tire": "245/45 R20",
         "accent": "#b45309",
-        "fill_rgba": "rgba(180, 83, 9, 0.14)"
+        "fill_rgba": "rgba(180, 83, 9, 0.14)",
+        "bat_model": {
+            "pack_name": "Porsche J1 Performance Battery Plus (93.4 kWh Brüt)",
+            "chemistry": "NMC 721",
+            "architecture": "800 V",
+            "nominal_v": "725 V",
+            "form_factor": "Pouch (396 Hücre)",
+            "topology": "33 Modül × 12 Hücre (198s2p)",
+            "rows": 3,
+            "cols": 11,
+            "dc_max": "270 kW DC (%5-80 ~22.5 dk)",
+            "note": "Arka yolcu ayak boşluğu için 'foot garage' oyuklu çift katlı 33 modüllü 800V performans paketi."
+        }
     },
     "Kia EV6 Long Range RWD": {
-        "body": "suv",
         "segment": "C-Crossover • RWD",
         "mass": 1985,
         "battery": 77.4,
@@ -116,10 +179,21 @@ EV_PROFILES = {
         "wltp_km": 528,
         "tire": "235/55 R19",
         "accent": "#2563eb",
-        "fill_rgba": "rgba(37, 99, 235, 0.14)"
+        "fill_rgba": "rgba(37, 99, 235, 0.14)",
+        "bat_model": {
+            "pack_name": "Kia E-GMP 800V Yüksek Yoğunluklu Paket",
+            "chemistry": "NCM (Nikel Kobalt Manganez)",
+            "architecture": "800 V",
+            "nominal_v": "697 V",
+            "form_factor": "Pouch (384 Hücre)",
+            "topology": "32 Modül (192s2p Dizilim)",
+            "rows": 4,
+            "cols": 8,
+            "dc_max": "233 kW DC (%10-80 ~18 dk)",
+            "note": "Ön koşullandırmalı 697V batarya paketi; 32 modül ve 384 kese hücre ile sürekli yüksek DC şarj eğrisi sunar."
+        }
     },
     "Volvo EX30 Single Motor Extended": {
-        "body": "suv",
         "segment": "B-SUV • RWD",
         "mass": 1830,
         "battery": 64.0,
@@ -131,10 +205,21 @@ EV_PROFILES = {
         "wltp_km": 476,
         "tire": "225/55 R18",
         "accent": "#0891b2",
-        "fill_rgba": "rgba(8, 145, 178, 0.14)"
+        "fill_rgba": "rgba(8, 145, 178, 0.14)",
+        "bat_model": {
+            "pack_name": "Geely SEA2 Extended Range 69 kWh (Brüt) / 64 kWh (Net)",
+            "chemistry": "NMC (Nikel Manganez Kobalt)",
+            "architecture": "400 V",
+            "nominal_v": "400 V",
+            "form_factor": "Prizmatik Hücreler",
+            "topology": "Çok Modüllü SEA2 Zemin Paketi",
+            "rows": 2,
+            "cols": 6,
+            "dc_max": "153 kW DC (%10-80 ~27 dk)",
+            "note": "Standart menzildeki LFP yerine Extended Range versiyonda daha hafif ve yüksek yoğunluklu NMC kullanılır."
+        }
     },
     "Renault Megane E-Tech EV60": {
-        "body": "hatch",
         "segment": "C-Hatchback • FWD",
         "mass": 1636,
         "battery": 60.0,
@@ -146,10 +231,21 @@ EV_PROFILES = {
         "wltp_km": 450,
         "tire": "195/60 R18",
         "accent": "#ca8a04",
-        "fill_rgba": "rgba(202, 138, 4, 0.14)"
+        "fill_rgba": "rgba(202, 138, 4, 0.14)",
+        "bat_model": {
+            "pack_name": "AmpR Medium (CMF-EV) 110 mm Ultra İnce Paket",
+            "chemistry": "NMC (LG Energy Solution)",
+            "architecture": "400 V",
+            "nominal_v": "352–400 V",
+            "form_factor": "Pouch (288 Hücre)",
+            "topology": "12 Modül × 24 Hücre (96s3p)",
+            "rows": 3,
+            "cols": 4,
+            "dc_max": "130 kW DC (%15-80 ~32 dk)",
+            "note": "Sadece 11 cm kalınlığındaki 394 kg'lık paket; düşük ağırlık merkezi ve 12 modüllü kompakt yapı sunar."
+        }
     },
     "Özel Araç (Manuel Ayar)": {
-        "body": "sedan",
         "segment": "Özel Konfigürasyon",
         "mass": 1900,
         "battery": 75.0,
@@ -161,7 +257,19 @@ EV_PROFILES = {
         "wltp_km": 480,
         "tire": "Standart EV Lastiği",
         "accent": "#7c3aed",
-        "fill_rgba": "rgba(124, 58, 237, 0.14)"
+        "fill_rgba": "rgba(124, 58, 237, 0.14)",
+        "bat_model": {
+            "pack_name": "Kullanıcı Tanımlı EV Batarya Paketi",
+            "chemistry": "NMC / LFP Seçilebilir Mimari",
+            "architecture": "400 V / 800 V",
+            "nominal_v": "400 V",
+            "form_factor": "Modüler Paket",
+            "topology": "10 Modül • Sıvı Soğutmalı",
+            "rows": 2,
+            "cols": 5,
+            "dc_max": "150 kW DC",
+            "note": "Sol menüdeki Teknik Spesifikasyonlar bölümünden net batarya kapasitesini özelleştirebilirsin."
+        }
     }
 }
 
@@ -176,20 +284,17 @@ theme_mode = st.sidebar.radio(
 )
 is_dark = theme_mode == "Carbon Dark"
 
-selected_car = st.sidebar.selectbox(
-    "Araç Modeli",
-    list(EV_PROFILES.keys()),
-    index=0
-)
-car = EV_PROFILES[selected_car]
-accent = car["accent"]
-fill_rgba = car["fill_rgba"]
-is_custom = selected_car == "Özel Araç (Manuel Ayar)"
-
-st.sidebar.caption(f"{car['segment']}  •  {car['tire']}")
+st.sidebar.caption("Hızlı erişim veya ana ekrandaki en üst seçiciden araç değiştirebilirsin.")
 st.sidebar.divider()
 
 unit = st.sidebar.radio("Basınç Birimi", ["PSI", "bar"], horizontal=True)
+
+# Ön seçim durumu (en üstteki seçici ile senkronize)
+if "selected_car" not in st.session_state:
+    st.session_state["selected_car"] = list(EV_PROFILES.keys())[0]
+
+selected_car = st.session_state["selected_car"]
+car = EV_PROFILES[selected_car]
 
 if unit == "PSI":
     ref_pressure = float(car["ref_psi"])
@@ -213,6 +318,7 @@ slope_deg = st.sidebar.slider("Eğim (°)", min_value=-5.0, max_value=8.0, value
 temp_c = st.sidebar.slider("Sıcaklık (°C)", min_value=-10, max_value=40, value=20, step=5)
 aux_kw = st.sidebar.slider("Kabin / Klima (kW)", min_value=0.0, max_value=5.0, value=0.8, step=0.2)
 
+is_custom = selected_car == "Özel Araç (Manuel Ayar)"
 with st.sidebar.expander("Teknik Spesifikasyonlar"):
     if is_custom:
         mass = st.number_input("Kütle (kg)", min_value=1000, max_value=3500, value=int(car["mass"]), step=25)
@@ -267,6 +373,27 @@ else:
     band_rgba = "rgba(5, 150, 105, 0.11)"
     pill_bg = "rgba(15, 23, 42, 0.03)"
 
+# --- EN ÜSTTE ARAÇ SEÇİMİ ---
+top_sel_col, top_badge_col = st.columns([2.2, 1], vertical_alignment="bottom")
+with top_sel_col:
+    chosen = st.selectbox(
+        "Araç Modeli Seçin (Batarya Modellemesi ve Telemetri)",
+        list(EV_PROFILES.keys()),
+        key="selected_car"
+    )
+car = EV_PROFILES[chosen]
+accent = car["accent"]
+fill_rgba = car["fill_rgba"]
+bat = car["bat_model"]
+
+if not is_custom:
+    mass = int(car["mass"])
+    battery_kwh = float(car["battery"])
+    cd = float(car["cd"])
+    frontal_area = float(car["area"])
+    c_rr_ref = float(car["c_rr_ref"])
+    ref_pressure = float(car["ref_psi"] if unit == "PSI" else car["ref_bar"])
+
 st.markdown(f"""
 <style>
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
@@ -288,43 +415,70 @@ st.markdown(f"""
         border: 1px solid {line_col} !important;
         border-radius: 12px !important;
     }}
-    .hero-strip {{
-        background: linear-gradient(120deg, {bg_card} 0%, {bg_elev} 100%);
+    .bat-panel {{
+        background: linear-gradient(135deg, {bg_card} 0%, {bg_elev} 100%);
         border: 1px solid {line_col};
+        border-left: 4px solid {accent};
         border-radius: 14px;
-        padding: 1.2rem 1.45rem;
-        margin-bottom: 1.15rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.4rem;
+        padding: 1.15rem 1.35rem;
+        margin-bottom: 1rem;
     }}
-    .hero-top {{
+    .bat-header {{
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 1rem;
         flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-bottom: 0.75rem;
     }}
-    .hero-title {{
-        font-size: 1.5rem;
+    .bat-title {{
+        font-size: 1.12rem;
         font-weight: 700;
-        letter-spacing: -0.02em;
         color: {fg_main};
         margin: 0;
     }}
-    .hero-pill {{
-        font-size: 0.78rem;
+    .bat-tag {{
+        font-size: 0.76rem;
         font-weight: 600;
         color: {accent};
         border: 1px solid {accent};
         background-color: {pill_bg};
-        padding: 0.24rem 0.75rem;
+        padding: 0.2rem 0.65rem;
         border-radius: 999px;
     }}
-    .hero-specs {{
-        font-size: 0.86rem;
+    .bat-grid {{
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.65rem;
+        margin-bottom: 0.7rem;
+    }}
+    @media (max-width: 768px) {{
+        .bat-grid {{
+            grid-template-columns: 1fr;
+        }}
+    }}
+    .bat-cell-box {{
+        background-color: {bg_card};
+        border: 1px solid {line_col};
+        border-radius: 10px;
+        padding: 0.6rem 0.8rem;
+    }}
+    .bat-k {{
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
         color: {fg_sub};
-        font-variant-numeric: tabular-nums;
+    }}
+    .bat-v {{
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: {fg_main};
+        margin-top: 0.15rem;
+    }}
+    .bat-note {{
+        font-size: 0.82rem;
+        color: {fg_sub};
+        line-height: 1.4;
     }}
     .stat-card {{
         background-color: {bg_card};
@@ -418,7 +572,7 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
-# --- Fizik ve İstatistik Hesabı ---
+# --- Fizik ve Batarya Yük Simülasyonu ---
 def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grade_deg, temp_celsius, aux_power_kw, eff):
     g = 9.81
     rho = 1.293 * (273.15 / (273.15 + temp_celsius))
@@ -462,7 +616,8 @@ def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grad
         "p_grade_kw": p_grade_kw,
         "total_kw": total_bat_kw,
         "cons_100km": cons_100km,
-        "range_km": range_km
+        "range_km": range_km,
+        "eff_bat_kwh": effective_bat_kwh
     }
 
 curr = simulate_ev(
@@ -478,6 +633,7 @@ range_km = float(curr["range_km"])
 ideal_km = float(ideal["range_km"])
 cons_kwh = float(curr["cons_100km"])
 total_kw = float(curr["total_kw"])
+eff_bat_now = float(curr["eff_bat_kwh"])
 c_rr_now = float(curr["c_rr"])
 f_rr_now = float(curr["f_rr"])
 p_rr_now = float(curr["p_rr_kw"])
@@ -485,11 +641,10 @@ p_aero_now = float(curr["p_aero_kw"])
 
 diff_km = range_km - ideal_km
 diff_pct = (diff_km / max(ideal_km, 1.0)) * 100.0
-p_ratio_now = current_pressure / max(ref_pressure, 0.1)
-p_diff_pct = (p_ratio_now - 1.0) * 100.0
+p_diff_pct = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
 
 if abs(p_diff_pct) <= 3.0:
-    status_label = "İdeal Aralık"
+    status_label = "İdeal Basınç"
     status_col = pos_col
 elif p_diff_pct < -3.0:
     status_label = f"Düşük Basınç ({p_diff_pct:+.1f}%)"
@@ -498,19 +653,100 @@ else:
     status_label = f"Yüksek Basınç ({p_diff_pct:+.1f}%)"
     status_col = warn_col
 
-# --- Üst Başlık ---
-st.markdown(f"""
-<div class="hero-strip">
-    <div class="hero-top">
-        <h1 class="hero-title">{selected_car}</h1>
-        <span class="hero-pill">{status_label}</span>
+with top_badge_col:
+    st.markdown(
+        f"<div style='text-align:right;padding-bottom:0.45rem;'>"
+        f"<span class='bat-tag'>{car['segment']} &nbsp;•&nbsp; {status_label}</span>"
+        f"</div>",
+        unsafe_allow_html=True
+    )
+
+# --- EN ÜST BATARYA SİSTEMİ & MODÜL MODELLEME PANELİ ---
+b_left, b_right = st.columns([1.45, 1], gap="large")
+
+with b_left:
+    st.markdown(f"""
+    <div class="bat-panel">
+        <div class="bat-header">
+            <h2 class="bat-title">🔋 {bat['pack_name']}</h2>
+            <span class="bat-tag">{bat['architecture']} Mimari • {battery_kwh:.1f} kWh Net</span>
+        </div>
+        <div class="bat-grid">
+            <div class="bat-cell-box">
+                <div class="bat-k">Hücre Kimyası</div>
+                <div class="bat-v">{bat['chemistry']}</div>
+            </div>
+            <div class="bat-cell-box">
+                <div class="bat-k">Nominal Voltaj</div>
+                <div class="bat-v">{bat['nominal_v']}</div>
+            </div>
+            <div class="bat-cell-box">
+                <div class="bat-k">Hücre Formu</div>
+                <div class="bat-v">{bat['form_factor']}</div>
+            </div>
+            <div class="bat-cell-box">
+                <div class="bat-k">Paket Topolojisi</div>
+                <div class="bat-v">{bat['topology']}</div>
+            </div>
+            <div class="bat-cell-box">
+                <div class="bat-k">Maks. Hızlı Şarj</div>
+                <div class="bat-v">{bat['dc_max']}</div>
+            </div>
+            <div class="bat-cell-box">
+                <div class="bat-k">Sıcaklıkta Kullanılabilir ({temp_c}°C)</div>
+                <div class="bat-v">{eff_bat_now:.1f} kWh ({total_kw:.1f} kW yük)</div>
+            </div>
+        </div>
+        <div class="bat-note">{bat['note']}</div>
     </div>
-    <div class="hero-specs">
-        {car['segment']} &nbsp;•&nbsp; {battery_kwh:.1f} kWh net &nbsp;•&nbsp; {mass} kg &nbsp;•&nbsp;
-        Cd {cd:.3f} &nbsp;•&nbsp; İdeal: {ref_pressure:g} {unit}
-    </div>
-</div>
-""", unsafe_allow_html=True)
+    """, unsafe_allow_html=True)
+
+with b_right:
+    # Seçilen aracın gerçek modül/hücre topolojisine göre batarya paket diyagramı
+    rows = bat["rows"]
+    cols = bat["cols"]
+    c_rate = total_kw / max(battery_kwh, 1.0)
+    mod_kwh = eff_bat_now / max(rows * cols, 1)
+
+    fig_pack = go.Figure()
+    for r in range(rows):
+        for c in range(cols):
+            idx = r * cols + c + 1
+            fig_pack.add_shape(
+                type="rect",
+                x0=c + 0.08, x1=c + 0.92,
+                y0=rows - r - 0.88, y1=rows - r - 0.12,
+                fillcolor=accent,
+                opacity=0.82,
+                line=dict(color=bg_card, width=1.5)
+            )
+            fig_pack.add_trace(go.Scatter(
+                x=[c + 0.5],
+                y=[rows - r - 0.5],
+                mode="text",
+                text=[f"M{idx}" if cols <= 8 else f"B{idx}"],
+                textfont=dict(color="#ffffff", size=10 if cols <= 8 else 8),
+                hovertemplate=(
+                    f"{'Modül' if cols <= 8 else 'Blade Grubu'} #{idx}<br>"
+                    f"Kullanılabilir Enerji: {mod_kwh:.2f} kWh<br>"
+                    f"Anlık Deşarj Oranı: {c_rate:.2f} C ({total_kw:.1f} kW)<extra></extra>"
+                ),
+                showlegend=False
+            ))
+
+    fig_pack.update_layout(
+        title=dict(
+            text=f"Paket Topolojisi ({rows * cols} {'Modül' if cols <= 8 else 'Blade Bloğu'} • {c_rate:.2f}C Deşarj)",
+            font=dict(size=13, color=fg_main)
+        ),
+        xaxis=dict(range=[0, cols], showgrid=False, zeroline=False, showticklabels=False),
+        yaxis=dict(range=[0, rows], showgrid=False, zeroline=False, showticklabels=False),
+        paper_bgcolor=bg_card,
+        plot_bgcolor=bg_elev,
+        height=235,
+        margin=dict(l=12, r=12, t=42, b=12)
+    )
+    st.plotly_chart(fig_pack, use_container_width=True)
 
 # --- İnce Basınç Sapma Çubuğu ---
 p_min_bar, p_max_bar = (24.0, 46.0) if unit == "PSI" else (1.6, 3.2)
@@ -520,7 +756,7 @@ delta_color = pos_col if diff_km >= 0 else neg_col
 st.markdown(f"""
 <div class="pressure-bar-wrap">
     <div class="pressure-bar-head">
-        <span>Basınç: <strong style="color:{fg_main};">{current_pressure:g} {unit}</strong> (Referans: {ref_pressure:g} {unit})</span>
+        <span>Lastik Basıncı: <strong style="color:{fg_main};">{current_pressure:g} {unit}</strong> (Fabrika Referansı: {ref_pressure:g} {unit} • {car['tire']})</span>
         <span>Menzil Etkisi: <strong style="color:{delta_color};">{diff_km:+.0f} km ({diff_pct:+.1f}%)</strong></span>
     </div>
     <div class="track">
@@ -547,7 +783,7 @@ with c2:
     <div class="stat-card">
         <div class="stat-label">Enerji Tüketimi</div>
         <div class="stat-val">{cons_kwh:.1f} <span style="font-size:0.95rem;font-weight:500;color:{fg_sub};">kWh/100km</span></div>
-        <div class="stat-foot">Anlık çekiş + kabin: {total_kw:.1f} kW</div>
+        <div class="stat-foot">Anlık batarya çıkışı: {total_kw:.1f} kW</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -572,7 +808,7 @@ with c4:
 st.write("")
 st.write("")
 
-# --- Yenilenmiş İstatistik Grafikleri ---
+# --- İstatistik Grafikleri ---
 g_left, g_right = st.columns([1.35, 1], gap="large")
 chart_font = dict(family="Inter, -apple-system, BlinkMacSystemFont, sans-serif", color=fg_main, size=12)
 
@@ -760,9 +996,10 @@ with t_right:
             </div>
         </div>
         <div class="info-item">
-            <div class="info-term">Net Batarya ({battery_kwh:.1f} kWh)</div>
+            <div class="info-term">400V / 800V Mimari & C Değeri</div>
             <div class="info-desc">
-                Batarya sağlığı ve alt/üst tampon payı düşüldükten sonra sürüş için fiilen kullanılabilen enerjidir.
+                800V sistemler aynı gücü yarı akımla aktararak kablo ısınmasını azaltır ve yüksek DC şarj hızı sunar.
+                C değeri ise bataryanın kapasitesine oranla anlık kaç kat güç çekildiğini gösterir.
             </div>
         </div>
     </div>
