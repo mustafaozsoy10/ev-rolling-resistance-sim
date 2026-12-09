@@ -3,7 +3,7 @@ import numpy as np
 import plotly.graph_objects as go
 
 st.set_page_config(
-    page_title="EV Batarya Modellemesi & Lastik Basıncı Telemetrisi",
+    page_title="EV Batarya Modellemesi, Rota Maliyeti & Telemetri",
     page_icon="🔋",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -273,6 +273,20 @@ EV_PROFILES = {
     }
 }
 
+CITY_ROUTES = {
+    "Bursa → İstanbul (Osmangazi)": 155,
+    "Bursa → Eskişehir": 150,
+    "Bursa → İzmir": 330,
+    "Bursa → Ankara": 385,
+    "Bursa → Antalya": 540,
+    "İstanbul → Ankara": 450,
+    "İstanbul → İzmir": 480,
+    "İstanbul → Bodrum": 695,
+    "Ankara → Antalya": 485,
+    "Ankara → Trabzon": 735,
+    "Özel Mesafe Gir (Manuel)": 250
+}
+
 # --- Sabit Karanlık Tema (Carbon Dark) ---
 bg_main = "#090b10"
 bg_sidebar = "#0d1018"
@@ -292,8 +306,8 @@ warn_box_bg = "rgba(251, 191, 36, 0.08)"
 crit_box_bg = "rgba(248, 113, 113, 0.10)"
 
 # --- Kenar Çubuğu ---
-st.sidebar.markdown("### Telemetri Ayarları")
-st.sidebar.caption("Ana ekrandaki en üst seçiciden veya buradan araç değiştirebilirsin.")
+st.sidebar.markdown("### Telemetri & Şarj Ayarları")
+st.sidebar.caption("Ana ekrandaki seçiciden veya buradan araç değiştirebilirsin.")
 st.sidebar.divider()
 
 unit = st.sidebar.radio("Basınç Birimi", ["PSI", "bar"], horizontal=True)
@@ -321,10 +335,30 @@ else:
 
 st.sidebar.divider()
 
-speed_kmh = st.sidebar.slider("Seyir Hızı (km/s)", min_value=30, max_value=150, value=90, step=5)
+speed_kmh = st.sidebar.slider("Seyir Hızı (km/s)", min_value=30, max_value=150, value=95, step=5)
 slope_deg = st.sidebar.slider("Eğim (°)", min_value=-5.0, max_value=8.0, value=0.0, step=0.5)
 temp_c = st.sidebar.slider("Sıcaklık (°C)", min_value=-10, max_value=40, value=20, step=5)
 aux_kw = st.sidebar.slider("Kabin / Klima (kW)", min_value=0.0, max_value=5.0, value=0.8, step=0.2)
+
+st.sidebar.divider()
+st.sidebar.markdown("### Elektrik Tarife Ayarı")
+tariff_mode = st.sidebar.selectbox(
+    "Şarj Kaynağı",
+    [
+        "Yüksek Hızlı DC İstasyon (~11.50 TL/kWh)",
+        "Standart AC / Yavaş İstasyon (~8.90 TL/kWh)",
+        "Evde Gece / Mesken Tarifesi (~3.20 TL/kWh)",
+        "Özel Birim Fiyat Gir"
+    ]
+)
+if tariff_mode == "Yüksek Hızlı DC İstasyon (~11.50 TL/kWh)":
+    kwh_price = 11.50
+elif tariff_mode == "Standart AC / Yavaş İstasyon (~8.90 TL/kWh)":
+    kwh_price = 8.90
+elif tariff_mode == "Evde Gece / Mesken Tarifesi (~3.20 TL/kWh)":
+    kwh_price = 3.20
+else:
+    kwh_price = st.sidebar.number_input("Birim Elektrik Fiyatı (TL/kWh)", min_value=1.0, max_value=30.0, value=11.50, step=0.25)
 
 is_custom = selected_car == "Özel Araç (Manuel Ayar)"
 with st.sidebar.expander("Teknik Spesifikasyonlar"):
@@ -401,7 +435,7 @@ def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grad
 top_sel_col, top_badge_col = st.columns([2.2, 1], vertical_alignment="bottom")
 with top_sel_col:
     chosen = st.selectbox(
-        "Araç Modeli Seçin (Araç A — Kıyaslama, Batarya Modellemesi ve Telemetri)",
+        "Ana Araç Modelini Seçin (Batarya Modellemesi, Rota Maliyeti ve Telemetri)",
         list(EV_PROFILES.keys()),
         key="selected_car"
     )
@@ -436,6 +470,7 @@ ideal_p_km = float(ideal_p["range_km"])
 base_km = float(base_cond["range_km"])
 
 cons_kwh = float(curr["cons_100km"])
+ideal_cons_kwh = float(ideal_p["cons_100km"])
 total_kw = float(curr["total_kw"])
 eff_bat_now = float(curr["eff_bat_kwh"])
 c_rr_now = float(curr["c_rr"])
@@ -500,51 +535,24 @@ st.markdown(f"""
         border: 1px solid {line_col} !important;
         border-radius: 12px !important;
     }}
-    .cmp-card {{
+    [data-baseweb="tab-list"] {{
+        gap: 0.6rem;
         background-color: {bg_card};
+        padding: 0.35rem 0.5rem;
+        border-radius: 12px;
         border: 1px solid {line_col};
-        border-radius: 14px;
-        padding: 1.25rem 1.35rem;
+        margin-bottom: 1rem;
     }}
-    .cmp-title {{
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: {fg_main};
-        margin-bottom: 0.25rem;
+    [data-baseweb="tab"] {{
+        border-radius: 8px !important;
+        padding: 0.45rem 1rem !important;
+        color: {fg_sub} !important;
+        font-weight: 600 !important;
     }}
-    .cmp-sub {{
-        font-size: 0.82rem;
-        color: {fg_sub};
-        margin-bottom: 0.95rem;
-    }}
-    .cmp-metrics {{
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.7rem;
-    }}
-    @media (max-width: 600px) {{
-        .cmp-metrics {{
-            grid-template-columns: 1fr;
-        }}
-    }}
-    .cmp-box {{
-        background-color: {bg_elev};
-        border: 1px solid {line_col};
-        border-radius: 10px;
-        padding: 0.7rem 0.85rem;
-    }}
-    .cmp-k {{
-        font-size: 0.69rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: {fg_sub};
-    }}
-    .cmp-v {{
-        font-size: 1.04rem;
-        font-weight: 700;
-        color: {fg_main};
-        margin-top: 0.2rem;
-        font-variant-numeric: tabular-nums;
+    [aria-selected="true"] {{
+        background-color: {bg_elev} !important;
+        color: {fg_main} !important;
+        border-bottom: 2px solid {accent} !important;
     }}
     .bat-panel {{
         background: linear-gradient(135deg, {bg_card} 0%, {bg_elev} 100%);
@@ -721,6 +729,52 @@ st.markdown(f"""
         border-radius: 999px;
         transition: width 0.2s ease;
     }}
+    .cmp-card {{
+        background-color: {bg_card};
+        border: 1px solid {line_col};
+        border-radius: 14px;
+        padding: 1.25rem 1.35rem;
+    }}
+    .cmp-title {{
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: {fg_main};
+        margin-bottom: 0.25rem;
+    }}
+    .cmp-sub {{
+        font-size: 0.82rem;
+        color: {fg_sub};
+        margin-bottom: 0.95rem;
+    }}
+    .cmp-metrics {{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+    }}
+    @media (max-width: 600px) {{
+        .cmp-metrics {{
+            grid-template-columns: 1fr;
+        }}
+    }}
+    .cmp-box {{
+        background-color: {bg_elev};
+        border: 1px solid {line_col};
+        border-radius: 10px;
+        padding: 0.7rem 0.85rem;
+    }}
+    .cmp-k {{
+        font-size: 0.69rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: {fg_sub};
+    }}
+    .cmp-v {{
+        font-size: 1.04rem;
+        font-weight: 700;
+        color: {fg_main};
+        margin-top: 0.2rem;
+        font-variant-numeric: tabular-nums;
+    }}
     .info-card {{
         background-color: {bg_card};
         border: 1px solid {line_col};
@@ -750,482 +804,596 @@ st.markdown(f"""
 
 chart_font = dict(family="Inter, -apple-system, BlinkMacSystemFont, sans-serif", color=fg_main, size=12)
 
-# --- EN ÜSTTE: İKİ ARAÇ YAN YANA KIYASLAMA (GRAFİKSİZ, FERAH) ---
-st.markdown("### ⚖️ İki Araç Yan Yana Kıyaslama")
-all_cars = list(EV_PROFILES.keys())
-default_b_idx = 4 if all_cars[0] != "BYD Seal Excellence AWD" else 2
-compare_car_name = st.selectbox(
-    "Karşılaştırılacak İkinci Aracı Seçin (Aynı Hız, Eğim, Sıcaklık ve Klima Koşullarında)",
-    all_cars,
-    index=default_b_idx,
-    key="compare_car_select"
-)
-car_b = EV_PROFILES[compare_car_name]
-bat_b = car_b["bat_model"]
+# --- 3 ANA SEKME ---
+tab_tele, tab_route, tab_compare = st.tabs([
+    "🔋 Batarya & Telemetri",
+    "🗺️ Şehirler Arası Rota & Maliyet",
+    "⚖️ İki Araç Kıyaslama"
+])
 
-ref_p_b = float(car_b["ref_psi"] if unit == "PSI" else car_b["ref_bar"])
-sim_b = simulate_ev(
-    ref_p_b, ref_p_b, speed_kmh, int(car_b["mass"]), float(car_b["battery"]),
-    float(car_b["cd"]), float(car_b["area"]), float(car_b["c_rr_ref"]),
-    slope_deg, temp_c, aux_kw, drivetrain_eff
-)
-range_b = float(sim_b["range_km"])
-cons_b = float(sim_b["cons_100km"])
-kw_b = float(sim_b["total_kw"])
+# ==============================================================================
+# SEKME 1: BATARYA & TELEMETRİ
+# ==============================================================================
+with tab_tele:
+    b_left, b_right = st.columns([1.45, 1], gap="large")
 
-cmp_col_a, cmp_col_b = st.columns(2, gap="large")
+    with b_left:
+        st.markdown(f"""
+        <div class="bat-panel">
+            <div class="bat-header">
+                <h2 class="bat-title">🔋 {bat['pack_name']}</h2>
+                <span class="bat-tag">{bat['architecture']} Mimari • {battery_kwh:.1f} kWh Net</span>
+            </div>
+            <div class="bat-grid">
+                <div class="bat-cell-box">
+                    <div class="bat-k">Hücre Kimyası</div>
+                    <div class="bat-v">{bat['chemistry']}</div>
+                </div>
+                <div class="bat-cell-box">
+                    <div class="bat-k">Nominal Voltaj</div>
+                    <div class="bat-v">{bat['nominal_v']}</div>
+                </div>
+                <div class="bat-cell-box">
+                    <div class="bat-k">Hücre Formu</div>
+                    <div class="bat-v">{bat['form_factor']}</div>
+                </div>
+                <div class="bat-cell-box">
+                    <div class="bat-k">Paket Topolojisi</div>
+                    <div class="bat-v">{bat['topology']}</div>
+                </div>
+                <div class="bat-cell-box">
+                    <div class="bat-k">Maks. Hızlı Şarj</div>
+                    <div class="bat-v">{bat['dc_max']}</div>
+                </div>
+                <div class="bat-cell-box">
+                    <div class="bat-k">Sıcaklıkta Kullanılabilir ({temp_c}°C)</div>
+                    <div class="bat-v">{eff_bat_now:.1f} kWh ({total_kw:.1f} kW yük)</div>
+                </div>
+            </div>
+            <div class="bat-note">{bat['note']}</div>
+        </div>
+        """, unsafe_allow_html=True)
 
-with cmp_col_a:
+    with b_right:
+        rows = bat["rows"]
+        cols = bat["cols"]
+        c_rate = total_kw / max(battery_kwh, 1.0)
+        mod_kwh = eff_bat_now / max(rows * cols, 1)
+
+        fig_pack = go.Figure()
+        for r in range(rows):
+            for c in range(cols):
+                idx = r * cols + c + 1
+                fig_pack.add_shape(
+                    type="rect",
+                    x0=c + 0.08, x1=c + 0.92,
+                    y0=rows - r - 0.88, y1=rows - r - 0.12,
+                    fillcolor=accent,
+                    opacity=0.82,
+                    line=dict(color=bg_card, width=1.5)
+                )
+                fig_pack.add_trace(go.Scatter(
+                    x=[c + 0.5],
+                    y=[rows - r - 0.5],
+                    mode="text",
+                    text=[f"M{idx}" if cols <= 8 else f"B{idx}"],
+                    textfont=dict(color="#ffffff", size=10 if cols <= 8 else 8),
+                    hovertemplate=(
+                        f"{'Modül' if cols <= 8 else 'Blade Grubu'} #{idx}<br>"
+                        f"Kullanılabilir Enerji: {mod_kwh:.2f} kWh<br>"
+                        f"Anlık Deşarj Oranı: {c_rate:.2f} C ({total_kw:.1f} kW)<extra></extra>"
+                    ),
+                    showlegend=False
+                ))
+
+        fig_pack.update_layout(
+            title=dict(
+                text=f"Paket Topolojisi ({rows * cols} {'Modül' if cols <= 8 else 'Blade Bloğu'} • {c_rate:.2f}C Deşarj)",
+                font=dict(size=13, color=fg_main)
+            ),
+            xaxis=dict(range=[0, cols], showgrid=False, zeroline=False, showticklabels=False),
+            yaxis=dict(range=[0, rows], showgrid=False, zeroline=False, showticklabels=False),
+            paper_bgcolor=bg_card,
+            plot_bgcolor=bg_elev,
+            height=235,
+            margin=dict(l=12, r=12, t=42, b=12)
+        )
+        st.plotly_chart(fig_pack, use_container_width=True)
+
+    # --- YÜKSEK LASTİK BASINCI SORUNLARI UYARI PANELİ ---
+    if p_diff_pct > 3.0:
+        is_high_risk = p_diff_pct >= 15.0
+        box_bg = crit_box_bg if is_high_risk else warn_box_bg
+        box_border = neg_col if is_high_risk else warn_col
+        sev_text = "Yüksek Riskli Fazla Basınç Uyarısı" if is_high_risk else "Fazla Basınç Sorunları ve Riskleri"
+
+        grip_loss_est = min((p_diff_pct - 3.0) * 0.65, 22.0)
+        comfort_loss_est = min((p_diff_pct - 3.0) * 1.15, 38.0)
+
+        st.markdown(f"""
+        <div class="over-alert-box" style="background-color:{box_bg}; border:1px solid {box_border}; border-left:4px solid {box_border};">
+            <div class="over-alert-title" style="color:{box_border};">
+                ⚠️ {sev_text} ({current_pressure:g} {unit} • Referansa göre {p_diff_pct:+.1f}%)
+            </div>
+            <div class="over-grid">
+                <div class="over-item">
+                    <div class="over-item-title">1. Orta Sırt Aşınması</div>
+                    <div class="over-item-desc">Lastik sırtının orta kısmı zemine daha çok basar; merkez dişler yanaklara göre daha hızlı erir.</div>
+                </div>
+                <div class="over-item">
+                    <div class="over-item-title">2. Tutunma & Fren Kaybı (~%{grip_loss_est:.0f})</div>
+                    <div class="over-item-desc">Zemin temas alanı küçülür; ıslak/kaygan yolda yanal tutunma azalır ve fren mesafesi uzayabilir.</div>
+                </div>
+                <div class="over-item">
+                    <div class="over-item-title">3. Sert Süspansiyon & Darbe (~%{comfort_loss_est:.0f} sertlik)</div>
+                    <div class="over-item-desc">Esneklik azaldığı için kasis ve çukur darbeleri süspansiyon ile janta daha sert iletilir.</div>
+                </div>
+                <div class="over-item">
+                    <div class="over-item-title">4. Isı / Basınç Artışı Riski</div>
+                    <div class="over-item-desc">Uzun yol, yüksek hız ({speed_kmh} km/s) veya sıcak havada ({temp_c}°C) iç basınç daha da yükselir.</div>
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    # --- İnce Basınç Sapma Çubuğu ---
+    p_min_bar, p_max_bar = (24.0, 46.0) if unit == "PSI" else (1.6, 3.2)
+    bar_fill_pct = float(np.clip(((current_pressure - p_min_bar) / (p_max_bar - p_min_bar)) * 100.0, 4.0, 100.0))
+    p_diff_col = neg_col if diff_p_km < 0 else (pos_col if diff_p_km > 0 else fg_sub)
+
     st.markdown(f"""
-    <div class="cmp-card" style="border-left:4px solid {accent};">
-        <div class="cmp-title">Araç A: {chosen}</div>
-        <div class="cmp-sub">{car['segment']} • {bat['architecture']} • {bat['chemistry']}</div>
-        <div class="cmp-metrics">
-            <div class="cmp-box">
-                <div class="cmp-k">Tahmini Menzil</div>
-                <div class="cmp-v">{range_km:.0f} km</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Enerji Tüketimi</div>
-                <div class="cmp-v">{cons_kwh:.1f} kWh/100km</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Batarya / Yük</div>
-                <div class="cmp-v">{battery_kwh:.1f} kWh • {total_kw:.1f} kW</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Maks. DC Şarj</div>
-                <div class="cmp-v">{bat['dc_max'].split(' ')[0]} {bat['dc_max'].split(' ')[1]}</div>
-            </div>
+    <div class="pressure-bar-wrap">
+        <div class="pressure-bar-head">
+            <span>Lastik Basıncı: <strong style="color:{fg_main};">{current_pressure:g} {unit}</strong> (Fabrika Referansı: {ref_pressure:g} {unit} • {car['tire']})</span>
+            <span>
+                Basınç Farkı: <strong style="color:{p_diff_col};">{diff_p_km:+.0f} km ({diff_p_pct:+.1f}%)</strong>
+                &nbsp;•&nbsp;
+                Baz Koşul Farkı: <strong style="color:{main_diff_col};">{diff_base_km:+.0f} km ({diff_base_pct:+.1f}%)</strong>
+            </span>
+        </div>
+        <div class="track">
+            <div class="fill" style="width:{bar_fill_pct:.1f}%; background-color:{status_col};"></div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-with cmp_col_b:
-    st.markdown(f"""
-    <div class="cmp-card" style="border-left:4px solid {car_b['accent']};">
-        <div class="cmp-title">Araç B: {compare_car_name}</div>
-        <div class="cmp-sub">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
-        <div class="cmp-metrics">
-            <div class="cmp-box">
-                <div class="cmp-k">Tahmini Menzil</div>
-                <div class="cmp-v">{range_b:.0f} km ({range_b - range_km:+.0f} km)</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Enerji Tüketimi</div>
-                <div class="cmp-v">{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Batarya / Yük</div>
-                <div class="cmp-v">{float(car_b['battery']):.1f} kWh • {kw_b:.1f} kW</div>
-            </div>
-            <div class="cmp-box">
-                <div class="cmp-k">Maks. DC Şarj</div>
-                <div class="cmp-v">{bat_b['dc_max'].split(' ')[0]} {bat_b['dc_max'].split(' ')[1]}</div>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    # --- 4 İstatistik Kartı ---
+    c1, c2, c3, c4 = st.columns(4)
+    rr_share = (p_rr_now / max(p_rr_now + p_aero_now, 0.01)) * 100.0
 
-st.write("")
-
-cmp_rows = [
-    {"Kriter": "Batarya Kimyası", "Araç A": bat["chemistry"], "Araç B": bat_b["chemistry"]},
-    {"Kriter": "Voltaj Mimarisi", "Araç A": f"{bat['architecture']} ({bat['nominal_v']})", "Araç B": f"{bat_b['architecture']} ({bat_b['nominal_v']})"},
-    {"Kriter": "Paket Topolojisi", "Araç A": bat["topology"], "Araç B": bat_b["topology"]},
-    {"Kriter": "Net Batarya / Kütle", "Araç A": f"{battery_kwh:.1f} kWh / {mass} kg", "Araç B": f"{float(car_b['battery']):.1f} kWh / {int(car_b['mass'])} kg"},
-    {"Kriter": "Cd / Ön Alan", "Araç A": f"{cd:.3f} / {frontal_area:.2f} m²", "Araç B": f"{float(car_b['cd']):.3f} / {float(car_b['area']):.2f} m²"},
-    {"Kriter": "Tahmini Menzil", "Araç A": f"{range_km:.0f} km", "Araç B": f"{range_b:.0f} km ({range_b - range_km:+.0f} km)"},
-    {"Kriter": "Enerji Tüketimi", "Araç A": f"{cons_kwh:.1f} kWh/100km", "Araç B": f"{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})"},
-]
-st.dataframe(cmp_rows, use_container_width=True, hide_index=True)
-
-st.divider()
-
-# --- BATARYA SİSTEMİ & MODÜL MODELLEME PANELİ ---
-b_left, b_right = st.columns([1.45, 1], gap="large")
-
-with b_left:
-    st.markdown(f"""
-    <div class="bat-panel">
-        <div class="bat-header">
-            <h2 class="bat-title">🔋 {bat['pack_name']}</h2>
-            <span class="bat-tag">{bat['architecture']} Mimari • {battery_kwh:.1f} kWh Net</span>
-        </div>
-        <div class="bat-grid">
-            <div class="bat-cell-box">
-                <div class="bat-k">Hücre Kimyası</div>
-                <div class="bat-v">{bat['chemistry']}</div>
-            </div>
-            <div class="bat-cell-box">
-                <div class="bat-k">Nominal Voltaj</div>
-                <div class="bat-v">{bat['nominal_v']}</div>
-            </div>
-            <div class="bat-cell-box">
-                <div class="bat-k">Hücre Formu</div>
-                <div class="bat-v">{bat['form_factor']}</div>
-            </div>
-            <div class="bat-cell-box">
-                <div class="bat-k">Paket Topolojisi</div>
-                <div class="bat-v">{bat['topology']}</div>
-            </div>
-            <div class="bat-cell-box">
-                <div class="bat-k">Maks. Hızlı Şarj</div>
-                <div class="bat-v">{bat['dc_max']}</div>
-            </div>
-            <div class="bat-cell-box">
-                <div class="bat-k">Sıcaklıkta Kullanılabilir ({temp_c}°C)</div>
-                <div class="bat-v">{eff_bat_now:.1f} kWh ({total_kw:.1f} kW yük)</div>
-            </div>
-        </div>
-        <div class="bat-note">{bat['note']}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with b_right:
-    rows = bat["rows"]
-    cols = bat["cols"]
-    c_rate = total_kw / max(battery_kwh, 1.0)
-    mod_kwh = eff_bat_now / max(rows * cols, 1)
-
-    fig_pack = go.Figure()
-    for r in range(rows):
-        for c in range(cols):
-            idx = r * cols + c + 1
-            fig_pack.add_shape(
-                type="rect",
-                x0=c + 0.08, x1=c + 0.92,
-                y0=rows - r - 0.88, y1=rows - r - 0.12,
-                fillcolor=accent,
-                opacity=0.82,
-                line=dict(color=bg_card, width=1.5)
-            )
-            fig_pack.add_trace(go.Scatter(
-                x=[c + 0.5],
-                y=[rows - r - 0.5],
-                mode="text",
-                text=[f"M{idx}" if cols <= 8 else f"B{idx}"],
-                textfont=dict(color="#ffffff", size=10 if cols <= 8 else 8),
-                hovertemplate=(
-                    f"{'Modül' if cols <= 8 else 'Blade Grubu'} #{idx}<br>"
-                    f"Kullanılabilir Enerji: {mod_kwh:.2f} kWh<br>"
-                    f"Anlık Deşarj Oranı: {c_rate:.2f} C ({total_kw:.1f} kW)<extra></extra>"
-                ),
-                showlegend=False
-            ))
-
-    fig_pack.update_layout(
-        title=dict(
-            text=f"Paket Topolojisi ({rows * cols} {'Modül' if cols <= 8 else 'Blade Bloğu'} • {c_rate:.2f}C Deşarj)",
-            font=dict(size=13, color=fg_main)
-        ),
-        xaxis=dict(range=[0, cols], showgrid=False, zeroline=False, showticklabels=False),
-        yaxis=dict(range=[0, rows], showgrid=False, zeroline=False, showticklabels=False),
-        paper_bgcolor=bg_card,
-        plot_bgcolor=bg_elev,
-        height=235,
-        margin=dict(l=12, r=12, t=42, b=12)
-    )
-    st.plotly_chart(fig_pack, use_container_width=True)
-
-# --- YÜKSEK LASTİK BASINCI SORUNLARI UYARI PANELİ ---
-if p_diff_pct > 3.0:
-    is_high_risk = p_diff_pct >= 15.0
-    box_bg = crit_box_bg if is_high_risk else warn_box_bg
-    box_border = neg_col if is_high_risk else warn_col
-    sev_text = "Yüksek Riskli Fazla Basınç Uyarısı" if is_high_risk else "Fazla Basınç Sorunları ve Riskleri"
-
-    grip_loss_est = min((p_diff_pct - 3.0) * 0.65, 22.0)
-    comfort_loss_est = min((p_diff_pct - 3.0) * 1.15, 38.0)
-
-    st.markdown(f"""
-    <div class="over-alert-box" style="background-color:{box_bg}; border:1px solid {box_border}; border-left:4px solid {box_border};">
-        <div class="over-alert-title" style="color:{box_border};">
-            ⚠️ {sev_text} ({current_pressure:g} {unit} • Referansa göre {p_diff_pct:+.1f}%)
-        </div>
-        <div class="over-grid">
-            <div class="over-item">
-                <div class="over-item-title">1. Orta Sırt Aşınması</div>
-                <div class="over-item-desc">Lastik sırtının orta kısmı zemine daha çok basar; merkez dişler yanaklara göre daha hızlı erir.</div>
-            </div>
-            <div class="over-item">
-                <div class="over-item-title">2. Tutunma & Fren Kaybı (~%{grip_loss_est:.0f})</div>
-                <div class="over-item-desc">Zemin temas alanı küçülür; ıslak/kaygan yolda yanal tutunma azalır ve fren mesafesi uzayabilir.</div>
-            </div>
-            <div class="over-item">
-                <div class="over-item-title">3. Sert Süspansiyon & Darbe (~%{comfort_loss_est:.0f} sertlik)</div>
-                <div class="over-item-desc">Esneklik azaldığı için kasis ve çukur darbeleri süspansiyon ile janta daha sert iletilir.</div>
-            </div>
-            <div class="over-item">
-                <div class="over-item-title">4. Isı / Basınç Artışı Riski</div>
-                <div class="over-item-desc">Uzun yol, yüksek hız ({speed_kmh} km/s) veya sıcak havada ({temp_c}°C) iç basınç daha da yükselir.</div>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-# --- İnce Basınç Sapma Çubuğu ---
-p_min_bar, p_max_bar = (24.0, 46.0) if unit == "PSI" else (1.6, 3.2)
-bar_fill_pct = float(np.clip(((current_pressure - p_min_bar) / (p_max_bar - p_min_bar)) * 100.0, 4.0, 100.0))
-p_diff_col = neg_col if diff_p_km < 0 else (pos_col if diff_p_km > 0 else fg_sub)
-
-st.markdown(f"""
-<div class="pressure-bar-wrap">
-    <div class="pressure-bar-head">
-        <span>Lastik Basıncı: <strong style="color:{fg_main};">{current_pressure:g} {unit}</strong> (Fabrika Referansı: {ref_pressure:g} {unit} • {car['tire']})</span>
-        <span>
-            Basınç Farkı: <strong style="color:{p_diff_col};">{diff_p_km:+.0f} km ({diff_p_pct:+.1f}%)</strong>
-            &nbsp;•&nbsp;
-            Baz Koşul Farkı: <strong style="color:{main_diff_col};">{diff_base_km:+.0f} km ({diff_base_pct:+.1f}%)</strong>
-        </span>
-    </div>
-    <div class="track">
-        <div class="fill" style="width:{bar_fill_pct:.1f}%; background-color:{status_col};"></div>
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
-# --- 4 İstatistik Kartı ---
-c1, c2, c3, c4 = st.columns(4)
-rr_share = (p_rr_now / max(p_rr_now + p_aero_now, 0.01)) * 100.0
-
-if p_diff_pct > 3.0:
-    rr_foot = f"{f_rr_now:.0f} N • Yüksek basınçta sırt ortası aşınır"
-    rr_foot_col = box_border
-else:
-    rr_foot = f"{f_rr_now:.0f} N • {p_rr_now:.2f} kW (%{rr_share:.0f} pay)"
-    rr_foot_col = fg_sub
-
-with c1:
-    st.markdown(f"""
-    <div class="stat-card">
-        <div class="stat-label">Tahmini Menzil</div>
-        <div class="stat-val">{range_km:.0f} <span style="font-size:1rem;font-weight:500;color:{fg_sub};">km</span></div>
-        <div class="stat-foot" style="color:{main_diff_col};">{main_diff_text}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with c2:
-    st.markdown(f"""
-    <div class="stat-card">
-        <div class="stat-label">Enerji Tüketimi</div>
-        <div class="stat-val">{cons_kwh:.1f} <span style="font-size:0.95rem;font-weight:500;color:{fg_sub};">kWh/100km</span></div>
-        <div class="stat-foot" style="color:{fg_sub};">Klima/Kabin: {aux_kw:.1f} kW • Toplam: {total_kw:.1f} kW</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with c3:
-    st.markdown(f"""
-    <div class="stat-card">
-        <div class="stat-label">Yuvarlanma Direnci</div>
-        <div class="stat-val">{c_rr_now:.4f} <span style="font-size:0.95rem;font-weight:500;color:{fg_sub};">C_rr</span></div>
-        <div class="stat-foot" style="color:{rr_foot_col};">{rr_foot}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with c4:
-    st.markdown(f"""
-    <div class="stat-card">
-        <div class="stat-label">Aerodinamik Yük</div>
-        <div class="stat-val">{p_aero_now:.2f} <span style="font-size:1rem;font-weight:500;color:{fg_sub};">kW</span></div>
-        <div class="stat-foot" style="color:{fg_sub};">{curr['f_aero']:.0f} N @ {speed_kmh} km/s (%{100 - rr_share:.0f} pay)</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-st.write("")
-st.write("")
-
-# --- İstatistik Grafikleri ---
-g_left, g_right = st.columns([1.35, 1], gap="large")
-
-with g_left:
-    p_axis = np.linspace(24.0, 46.0, 180) if unit == "PSI" else np.linspace(1.6, 3.2, 180)
-    curve = simulate_ev(
-        p_axis, ref_pressure, speed_kmh, mass, battery_kwh,
-        cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
-    )
-    y_vals = curve["range_km"]
-    y_pad = max((float(np.max(y_vals)) - float(np.min(y_vals))) * 0.25, 4.0)
-
-    fig_line = go.Figure()
-    fig_line.add_vrect(
-        x0=ref_pressure * 0.97,
-        x1=ref_pressure * 1.03,
-        fillcolor=band_rgba,
-        line_width=0,
-        annotation_text="İdeal Bant",
-        annotation_position="top left",
-        annotation_font=dict(size=11, color=pos_col)
-    )
-    fig_line.add_vline(
-        x=ref_pressure,
-        line_dash="dash",
-        line_width=1.5,
-        line_color=pos_col
-    )
-    fig_line.add_trace(go.Scatter(
-        x=p_axis,
-        y=y_vals,
-        mode="lines",
-        line=dict(color=accent, width=3.2, shape="spline"),
-        fill="tozeroy",
-        fillcolor=fill_rgba,
-        hovertemplate=f"Basınç: %{{x:.1f}} {unit}<br>Menzil: %{{y:.0f}} km<extra></extra>",
-        name="Tahmini Menzil"
-    ))
-    fig_line.add_trace(go.Scatter(
-        x=[current_pressure],
-        y=[range_km],
-        mode="markers",
-        marker=dict(size=12, color=accent, line=dict(color=bg_card, width=2.5)),
-        hovertemplate=f"Seçili: {current_pressure:g} {unit} → {range_km:.0f} km<extra></extra>",
-        name="Mevcut Basınç"
-    ))
-    fig_line.update_layout(
-        title=dict(text="Basınç–Menzil Eğrisi", font=dict(size=15, color=fg_main)),
-        xaxis=dict(
-            title=f"Lastik Basıncı ({unit})",
-            gridcolor=grid_col,
-            zeroline=False,
-            showline=True,
-            linecolor=line_col
-        ),
-        yaxis=dict(
-            title="Tahmini Menzil (km)",
-            gridcolor=grid_col,
-            zeroline=False,
-            range=[float(np.min(y_vals)) - y_pad, float(np.max(y_vals)) + y_pad]
-        ),
-        font=chart_font,
-        template=tpl,
-        paper_bgcolor=bg_card,
-        plot_bgcolor=bg_card,
-        height=375,
-        margin=dict(l=16, r=16, t=52, b=16),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
-    )
-    st.plotly_chart(fig_line, use_container_width=True)
-
-with g_right:
-    if unit == "PSI":
-        scenarios = [
-            ("Düşük\n28 PSI", 28.0),
-            ("İdeal\nFabrika", ref_pressure),
-            ("Yüksek\n44 PSI", 44.0)
-        ]
+    if p_diff_pct > 3.0:
+        rr_foot = f"{f_rr_now:.0f} N • Yüksek basınçta sırt ortası aşınır"
+        rr_foot_col = box_border
     else:
-        scenarios = [
-            ("Düşük\n1.9 bar", 1.9),
-            ("İdeal\nFabrika", ref_pressure),
-            ("Yüksek\n3.0 bar", 3.0)
+        rr_foot = f"{f_rr_now:.0f} N • {p_rr_now:.2f} kW (%{rr_share:.0f} pay)"
+        rr_foot_col = fg_sub
+
+    with c1:
+        st.markdown(f"""
+        <div class="stat-card">
+            <div class="stat-label">Tahmini Menzil</div>
+            <div class="stat-val">{range_km:.0f} <span style="font-size:1rem;font-weight:500;color:{fg_sub};">km</span></div>
+            <div class="stat-foot" style="color:{main_diff_col};">{main_diff_text}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with c2:
+        st.markdown(f"""
+        <div class="stat-card">
+            <div class="stat-label">Enerji Tüketimi</div>
+            <div class="stat-val">{cons_kwh:.1f} <span style="font-size:0.95rem;font-weight:500;color:{fg_sub};">kWh/100km</span></div>
+            <div class="stat-foot" style="color:{fg_sub};">100 km Maliyeti: {(cons_kwh * kwh_price):.1f} TL ({kwh_price:.2f} TL/kWh)</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with c3:
+        st.markdown(f"""
+        <div class="stat-card">
+            <div class="stat-label">Yuvarlanma Direnci</div>
+            <div class="stat-val">{c_rr_now:.4f} <span style="font-size:0.95rem;font-weight:500;color:{fg_sub};">C_rr</span></div>
+            <div class="stat-foot" style="color:{rr_foot_col};">{rr_foot}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with c4:
+        st.markdown(f"""
+        <div class="stat-card">
+            <div class="stat-label">Aerodinamik Yük</div>
+            <div class="stat-val">{p_aero_now:.2f} <span style="font-size:1rem;font-weight:500;color:{fg_sub};">kW</span></div>
+            <div class="stat-foot" style="color:{fg_sub};">{curr['f_aero']:.0f} N @ {speed_kmh} km/s (%{100 - rr_share:.0f} pay)</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.write("")
+    st.write("")
+
+    g_left, g_right = st.columns([1.35, 1], gap="large")
+
+    with g_left:
+        p_axis = np.linspace(24.0, 46.0, 180) if unit == "PSI" else np.linspace(1.6, 3.2, 180)
+        curve = simulate_ev(
+            p_axis, ref_pressure, speed_kmh, mass, battery_kwh,
+            cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
+        )
+        y_vals = curve["range_km"]
+        y_pad = max((float(np.max(y_vals)) - float(np.min(y_vals))) * 0.25, 4.0)
+
+        fig_line = go.Figure()
+        fig_line.add_vrect(
+            x0=ref_pressure * 0.97,
+            x1=ref_pressure * 1.03,
+            fillcolor=band_rgba,
+            line_width=0,
+            annotation_text="İdeal Bant",
+            annotation_position="top left",
+            annotation_font=dict(size=11, color=pos_col)
+        )
+        fig_line.add_vline(
+            x=ref_pressure,
+            line_dash="dash",
+            line_width=1.5,
+            line_color=pos_col
+        )
+        fig_line.add_trace(go.Scatter(
+            x=p_axis,
+            y=y_vals,
+            mode="lines",
+            line=dict(color=accent, width=3.2, shape="spline"),
+            fill="tozeroy",
+            fillcolor=fill_rgba,
+            hovertemplate=f"Basınç: %{{x:.1f}} {unit}<br>Menzil: %{{y:.0f}} km<extra></extra>",
+            name="Tahmini Menzil"
+        ))
+        fig_line.add_trace(go.Scatter(
+            x=[current_pressure],
+            y=[range_km],
+            mode="markers",
+            marker=dict(size=12, color=accent, line=dict(color=bg_card, width=2.5)),
+            hovertemplate=f"Seçili: {current_pressure:g} {unit} → {range_km:.0f} km<extra></extra>",
+            name="Mevcut Basınç"
+        ))
+        fig_line.update_layout(
+            title=dict(text="Basınç–Menzil Eğrisi", font=dict(size=15, color=fg_main)),
+            xaxis=dict(
+                title=f"Lastik Basıncı ({unit})",
+                gridcolor=grid_col,
+                zeroline=False,
+                showline=True,
+                linecolor=line_col
+            ),
+            yaxis=dict(
+                title="Tahmini Menzil (km)",
+                gridcolor=grid_col,
+                zeroline=False,
+                range=[float(np.min(y_vals)) - y_pad, float(np.max(y_vals)) + y_pad]
+            ),
+            font=chart_font,
+            template=tpl,
+            paper_bgcolor=bg_card,
+            plot_bgcolor=bg_card,
+            height=375,
+            margin=dict(l=16, r=16, t=52, b=16),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+        )
+        st.plotly_chart(fig_line, use_container_width=True)
+
+    with g_right:
+        if unit == "PSI":
+            scenarios = [
+                ("Düşük\n28 PSI", 28.0),
+                ("İdeal\nFabrika", ref_pressure),
+                ("Yüksek\n44 PSI", 44.0)
+            ]
+        else:
+            scenarios = [
+                ("Düşük\n1.9 bar", 1.9),
+                ("İdeal\nFabrika", ref_pressure),
+                ("Yüksek\n3.0 bar", 3.0)
+            ]
+
+        s_names = [s[0] for s in scenarios]
+        s_ranges = [
+            float(simulate_ev(s[1], ref_pressure, speed_kmh, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["range_km"])
+            for s in scenarios
+        ]
+        s_cons = [
+            float(simulate_ev(s[1], ref_pressure, speed_kmh, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["cons_100km"])
+            for s in scenarios
         ]
 
-    s_names = [s[0] for s in scenarios]
-    s_ranges = [
-        float(simulate_ev(s[1], ref_pressure, speed_kmh, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["range_km"])
-        for s in scenarios
-    ]
-    s_cons = [
-        float(simulate_ev(s[1], ref_pressure, speed_kmh, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["cons_100km"])
-        for s in scenarios
-    ]
+        fig_sc = go.Figure()
+        fig_sc.add_trace(go.Bar(
+            x=s_names,
+            y=s_ranges,
+            width=0.46,
+            marker=dict(color=[warn_col, pos_col, accent], line=dict(width=0)),
+            text=[f"{v:.0f} km<br><span style='font-size:11px;color:{fg_sub};'>{c:.1f} kWh/100</span>" for v, c in zip(s_ranges, s_cons)],
+            textposition="outside",
+            hovertemplate="%{x}<br>Menzil: %{y:.0f} km<extra></extra>",
+            name="Menzil"
+        ))
+        fig_sc.update_layout(
+            title=dict(text="Basınç Senaryoları", font=dict(size=15, color=fg_main)),
+            yaxis=dict(
+                title="Tahmini Menzil (km)",
+                gridcolor=grid_col,
+                zeroline=False,
+                range=[0, max(s_ranges) * 1.24]
+            ),
+            xaxis=dict(gridcolor="rgba(0,0,0,0)", zeroline=False, showline=True, linecolor=line_col),
+            font=chart_font,
+            template=tpl,
+            paper_bgcolor=bg_card,
+            plot_bgcolor=bg_card,
+            height=375,
+            margin=dict(l=16, r=16, t=52, b=16),
+            showlegend=False
+        )
+        st.plotly_chart(fig_sc, use_container_width=True)
 
-    fig_sc = go.Figure()
-    fig_sc.add_trace(go.Bar(
-        x=s_names,
-        y=s_ranges,
-        width=0.46,
-        marker=dict(color=[warn_col, pos_col, accent], line=dict(width=0)),
-        text=[f"{v:.0f} km<br><span style='font-size:11px;color:{fg_sub};'>{c:.1f} kWh/100</span>" for v, c in zip(s_ranges, s_cons)],
-        textposition="outside",
-        hovertemplate="%{x}<br>Menzil: %{y:.0f} km<extra></extra>",
-        name="Menzil"
-    ))
-    fig_sc.update_layout(
-        title=dict(text="Basınç Senaryoları", font=dict(size=15, color=fg_main)),
-        yaxis=dict(
-            title="Tahmini Menzil (km)",
-            gridcolor=grid_col,
-            zeroline=False,
-            range=[0, max(s_ranges) * 1.24]
-        ),
-        xaxis=dict(gridcolor="rgba(0,0,0,0)", zeroline=False, showline=True, linecolor=line_col),
-        font=chart_font,
-        template=tpl,
-        paper_bgcolor=bg_card,
-        plot_bgcolor=bg_card,
-        height=375,
-        margin=dict(l=16, r=16, t=52, b=16),
-        showlegend=False
+    st.write("")
+
+    summary_rows = []
+    table_scenarios = [
+        ("Düşük Basınç", 28.0 if unit == "PSI" else 1.9),
+        ("Fabrika İdeal", ref_pressure),
+        ("Yüksek Basınç", 44.0 if unit == "PSI" else 3.0)
+    ]
+    for label_s, p_val in table_scenarios:
+        res_s = simulate_ev(p_val, ref_pressure, speed_kmh, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)
+        r_s = float(res_s["range_km"])
+        c_s = float(res_s["cons_100km"])
+        crr_s = float(res_s["c_rr"])
+        summary_rows.append({
+            "Senaryo": label_s,
+            f"Basınç ({unit})": f"{p_val:g}",
+            "C_rr": f"{crr_s:.4f}",
+            "Tüketim": f"{c_s:.1f} kWh/100km",
+            "Tahmini Menzil": f"{r_s:.0f} km",
+            "100 km Maliyeti": f"{(c_s * kwh_price):.1f} TL"
+        })
+
+    st.dataframe(summary_rows, use_container_width=True, hide_index=True)
+
+    st.write("")
+    st.markdown("### Teknik Terimler & Basınç Etkileri")
+    t_left, t_right = st.columns(2, gap="large")
+
+    with t_left:
+        st.markdown(f"""
+        <div class="info-card">
+            <div class="info-item">
+                <div class="info-term">Cd / Ön Alan ({cd:.3f} • {frontal_area:.2f} m²)</div>
+                <div class="info-desc">
+                    Aracın havayı ne kadar kolay yardığını (Cd) ve rüzgara çarpan ön yüzey büyüklüğünü (m²) gösterir.
+                    Hız arttıkça hava direnci karesel olarak yükselir.
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-term">İdeal C_rr ({c_rr_ref:.4f})</div>
+                <div class="info-desc">
+                    Lastiğin ideal basınçtayken zeminde yuvarlanırken gösterdiği direnç katsayısıdır.
+                    Basınç düştüğünde lastik daha fazla esner; aşırı arttığında ise orta sırt aşınır ve tutunma azalır.
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with t_right:
+        st.markdown(f"""
+        <div class="info-card">
+            <div class="info-item">
+                <div class="info-term">WLTP ({car['wltp_km']} km)</div>
+                <div class="info-desc">
+                    Aracın standart test döngüsüne göre ölçülen fabrika karma menzilidir.
+                    Gerçek menzil; hız, eğim, dış sıcaklık ve klima kullanımına göre değişir.
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-term">Fazla Basınçta Konfor & Güvenlik</div>
+                <div class="info-desc">
+                    Referansın %3'ten fazla üzerine çıkıldığında temas alanı daralır, süspansiyon sertleşir ve bozuk yollarda darbe/aşınma riski artar.
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+# ==============================================================================
+# SEKME 2: ŞEHİRLER ARASI ROTA & MALİYET
+# ==============================================================================
+with tab_route:
+    st.markdown(f"### 🗺️ {chosen} — Şehirler Arası Yolculuk & Şarj Maliyeti")
+    st.caption(
+        f"Mevcut telemetri koşullarına göre hesaplanır: **{speed_kmh} km/s** hız, **{temp_c}°C** sıcaklık, "
+        f"**{current_pressure:g} {unit}** lastik basıncı ve **{kwh_price:.2f} TL/kWh** elektrik birim fiyatı."
     )
-    st.plotly_chart(fig_sc, use_container_width=True)
 
-st.write("")
+    r_sel_col, r_dist_col = st.columns([1.6, 1], gap="large")
+    with r_sel_col:
+        selected_route = st.selectbox("Güzergah / Şehir Seçin", list(CITY_ROUTES.keys()), index=2)
+    with r_dist_col:
+        if selected_route == "Özel Mesafe Gir (Manuel)":
+            route_km = st.number_input("Mesafe (km)", min_value=20, max_value=2000, value=250, step=10)
+        else:
+            route_km = CITY_ROUTES[selected_route]
+            st.metric("Rota Mesafesi", f"{route_km} km")
 
-# --- Senaryo Özet Tablosu ---
-summary_rows = []
-table_scenarios = [
-    ("Düşük Basınç", 28.0 if unit == "PSI" else 1.9),
-    ("Fabrika İdeal", ref_pressure),
-    ("Yüksek Basınç", 44.0 if unit == "PSI" else 3.0)
-]
-for label_s, p_val in table_scenarios:
-    res_s = simulate_ev(p_val, ref_pressure, speed_kmh, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)
-    r_s = float(res_s["range_km"])
-    c_s = float(res_s["cons_100km"])
-    crr_s = float(res_s["c_rr"])
-    summary_rows.append({
-        "Senaryo": label_s,
-        f"Basınç ({unit})": f"{p_val:g}",
-        "C_rr": f"{crr_s:.4f}",
-        "Tüketim": f"{c_s:.1f} kWh/100km",
-        "Tahmini Menzil": f"{r_s:.0f} km",
-        "Baz Koşula Fark": f"{r_s - base_km:+.0f} km"
-    })
+    trip_kwh = (cons_kwh / 100.0) * route_km
+    trip_cost_tl = trip_kwh * kwh_price
+    ideal_trip_kwh = (ideal_cons_kwh / 100.0) * route_km
+    ideal_trip_cost_tl = ideal_trip_kwh * kwh_price
+    cost_diff_tl = trip_cost_tl - ideal_trip_cost_tl
 
-st.dataframe(summary_rows, use_container_width=True, hide_index=True)
+    # %10 güvenlik payı ile tek şarj menzili
+    safe_single_charge_km = range_km * 0.90
+    if route_km <= safe_single_charge_km:
+        stops_needed = 0
+        stop_label = "Tek Şarjla Varır (0 Mola)"
+        stop_color = pos_col
+    else:
+        stops_needed = int(np.ceil((route_km - safe_single_charge_km) / max(range_km * 0.70, 50.0)))
+        stop_label = f"En Az {stops_needed} Şarj Molası Gerekir"
+        stop_color = warn_col
 
-st.write("")
+    rc1, rc2, rc3, rc4 = st.columns(4)
+    with rc1:
+        st.markdown(f"""
+        <div class="stat-card">
+            <div class="stat-label">Toplam Yolculuk Maliyeti</div>
+            <div class="stat-val">{trip_cost_tl:,.0f} <span style="font-size:1rem;font-weight:500;color:{fg_sub};">TL</span></div>
+            <div class="stat-foot" style="color:{fg_sub};">Kilometre başı {(trip_cost_tl / max(route_km, 1)):.2f} TL</div>
+        </div>
+        """, unsafe_allow_html=True)
 
-# --- Net ve Ferah Terimler Rehberi ---
-st.markdown("### Teknik Terimler & Basınç Etkileri")
-t_left, t_right = st.columns(2, gap="large")
+    with rc2:
+        st.markdown(f"""
+        <div class="stat-card">
+            <div class="stat-label">Toplam Enerji İhtiyacı</div>
+            <div class="stat-val">{trip_kwh:.1f} <span style="font-size:1rem;font-weight:500;color:{fg_sub};">kWh</span></div>
+            <div class="stat-foot" style="color:{fg_sub};">Kullanılabilir bataryanın %{(trip_kwh / max(eff_bat_now, 1.0)) * 100:.0f}'i</div>
+        </div>
+        """, unsafe_allow_html=True)
 
-with t_left:
-    st.markdown(f"""
-    <div class="info-card">
-        <div class="info-item">
-            <div class="info-term">Cd / Ön Alan ({cd:.3f} • {frontal_area:.2f} m²)</div>
-            <div class="info-desc">
-                Aracın havayı ne kadar kolay yardığını (Cd) ve rüzgara çarpan ön yüzey büyüklüğünü (m²) gösterir.
-                Hız arttıkça hava direnci karesel olarak yükselir.
+    with rc3:
+        st.markdown(f"""
+        <div class="stat-card">
+            <div class="stat-label">Mola & Menzil Durumu</div>
+            <div class="stat-val" style="font-size:1.3rem;">{stop_label}</div>
+            <div class="stat-foot" style="color:{stop_color};">Güvenli tek şarj menzili: {safe_single_charge_km:.0f} km</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with rc4:
+        diff_tl_col = neg_col if cost_diff_tl > 1.0 else (pos_col if cost_diff_tl < -1.0 else fg_sub)
+        st.markdown(f"""
+        <div class="stat-card">
+            <div class="stat-label">Basınç Maliyet Etkisi</div>
+            <div class="stat-val" style="color:{diff_tl_col};">{cost_diff_tl:+.1f} <span style="font-size:1rem;font-weight:500;color:{fg_sub};">TL</span></div>
+            <div class="stat-foot" style="color:{fg_sub};">İdeal basınç maliyeti: {ideal_trip_cost_tl:,.0f} TL</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.write("")
+    st.markdown(f"#### 📍 {chosen} İçin Tüm Şehir Rotaları ve Maliyet Tablosu")
+
+    city_table = []
+    for r_name, dist in CITY_ROUTES.items():
+        if r_name == "Özel Mesafe Gir (Manuel)":
+            continue
+        kwh_r = (cons_kwh / 100.0) * dist
+        cost_r = kwh_r * kwh_price
+        if dist <= safe_single_charge_km:
+            durum_r = "✅ Tek şarjla direkt varış"
+        else:
+            mola_r = int(np.ceil((dist - safe_single_charge_km) / max(range_km * 0.70, 50.0)))
+            durum_r = f"⚡ {mola_r} şarj molası"
+        city_table.append({
+            "Güzergah": r_name,
+            "Mesafe": f"{dist} km",
+            "Gereken Enerji": f"{kwh_r:.1f} kWh",
+            "Yolculuk Tutarı": f"{cost_r:,.0f} TL",
+            "KM Başına": f"{(cost_r / dist):.2f} TL/km",
+            "Şarj Planı": durum_r
+        })
+
+    st.dataframe(city_table, use_container_width=True, hide_index=True)
+
+# ==============================================================================
+# SEKME 3: İKİ ARAÇ KIYASLAMA (EN ALTTA)
+# ==============================================================================
+with tab_compare:
+    st.markdown("### ⚖️ İki Araç Yan Yana Kıyaslama")
+    st.caption(
+        f"Seçilen iki araç aynı sürüş ve tarife koşullarında (**{speed_kmh} km/s**, **{temp_c}°C**, "
+        f"**{route_km} km** rota, **{kwh_price:.2f} TL/kWh**) karşılaştırılır."
+    )
+
+    all_cars = list(EV_PROFILES.keys())
+    default_b_idx = 4 if all_cars[0] != "BYD Seal Excellence AWD" else 2
+    compare_car_name = st.selectbox(
+        "Karşılaştırılacak İkinci Aracı Seçin (Araç B)",
+        all_cars,
+        index=default_b_idx,
+        key="compare_car_select"
+    )
+    car_b = EV_PROFILES[compare_car_name]
+    bat_b = car_b["bat_model"]
+
+    ref_p_b = float(car_b["ref_psi"] if unit == "PSI" else car_b["ref_bar"])
+    sim_b = simulate_ev(
+        ref_p_b, ref_p_b, speed_kmh, int(car_b["mass"]), float(car_b["battery"]),
+        float(car_b["cd"]), float(car_b["area"]), float(car_b["c_rr_ref"]),
+        slope_deg, temp_c, aux_kw, drivetrain_eff
+    )
+    range_b = float(sim_b["range_km"])
+    cons_b = float(sim_b["cons_100km"])
+    kw_b = float(sim_b["total_kw"])
+    trip_cost_b = ((cons_b / 100.0) * route_km) * kwh_price
+
+    cmp_col_a, cmp_col_b = st.columns(2, gap="large")
+
+    with cmp_col_a:
+        st.markdown(f"""
+        <div class="cmp-card" style="border-left:4px solid {accent};">
+            <div class="cmp-title">Araç A: {chosen}</div>
+            <div class="cmp-sub">{car['segment']} • {bat['architecture']} • {bat['chemistry']}</div>
+            <div class="cmp-metrics">
+                <div class="cmp-box">
+                    <div class="cmp-k">Tahmini Menzil</div>
+                    <div class="cmp-v">{range_km:.0f} km</div>
+                </div>
+                <div class="cmp-box">
+                    <div class="cmp-k">Enerji Tüketimi</div>
+                    <div class="cmp-v">{cons_kwh:.1f} kWh/100km</div>
+                </div>
+                <div class="cmp-box">
+                    <div class="cmp-k">{route_km} km Rota Maliyeti</div>
+                    <div class="cmp-v">{trip_cost_tl:,.0f} TL</div>
+                </div>
+                <div class="cmp-box">
+                    <div class="cmp-k">Maks. DC Şarj</div>
+                    <div class="cmp-v">{bat['dc_max'].split(' ')[0]} {bat['dc_max'].split(' ')[1]}</div>
+                </div>
             </div>
         </div>
-        <div class="info-item">
-            <div class="info-term">İdeal C_rr ({c_rr_ref:.4f})</div>
-            <div class="info-desc">
-                Lastiğin ideal basınçtayken zeminde yuvarlanırken gösterdiği direnç katsayısıdır.
-                Basınç düştüğünde lastik daha fazla esner; aşırı arttığında ise orta sırt aşınır ve tutunma azalır.
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
 
-with t_right:
-    st.markdown(f"""
-    <div class="info-card">
-        <div class="info-item">
-            <div class="info-term">WLTP ({car['wltp_km']} km)</div>
-            <div class="info-desc">
-                Aracın standart test döngüsüne göre ölçülen fabrika karma menzilidir.
-                Gerçek menzil; hız, eğim, dış sıcaklık ve klima kullanımına göre değişir.
+    with cmp_col_b:
+        st.markdown(f"""
+        <div class="cmp-card" style="border-left:4px solid {car_b['accent']};">
+            <div class="cmp-title">Araç B: {compare_car_name}</div>
+            <div class="cmp-sub">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
+            <div class="cmp-metrics">
+                <div class="cmp-box">
+                    <div class="cmp-k">Tahmini Menzil</div>
+                    <div class="cmp-v">{range_b:.0f} km ({range_b - range_km:+.0f} km)</div>
+                </div>
+                <div class="cmp-box">
+                    <div class="cmp-k">Enerji Tüketimi</div>
+                    <div class="cmp-v">{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})</div>
+                </div>
+                <div class="cmp-box">
+                    <div class="cmp-k">{route_km} km Rota Maliyeti</div>
+                    <div class="cmp-v">{trip_cost_b:,.0f} TL ({trip_cost_b - trip_cost_tl:+.0f} TL)</div>
+                </div>
+                <div class="cmp-box">
+                    <div class="cmp-k">Maks. DC Şarj</div>
+                    <div class="cmp-v">{bat_b['dc_max'].split(' ')[0]} {bat_b['dc_max'].split(' ')[1]}</div>
+                </div>
             </div>
         </div>
-        <div class="info-item">
-            <div class="info-term">Fazla Basınçta Konfor & Güvenlik</div>
-            <div class="info-desc">
-                Referansın %3'ten fazla üzerine çıkıldığında temas alanı daralır, süspansiyon sertleşir ve bozuk yollarda darbe/aşınma riski artar.
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
+
+    st.write("")
+
+    cmp_rows = [
+        {"Kriter": "Batarya Kimyası", "Araç A": bat["chemistry"], "Araç B": bat_b["chemistry"]},
+        {"Kriter": "Voltaj Mimarisi", "Araç A": f"{bat['architecture']} ({bat['nominal_v']})", "Araç B": f"{bat_b['architecture']} ({bat_b['nominal_v']})"},
+        {"Kriter": "Paket Topolojisi", "Araç A": bat["topology"], "Araç B": bat_b["topology"]},
+        {"Kriter": "Net Batarya / Kütle", "Araç A": f"{battery_kwh:.1f} kWh / {mass} kg", "Araç B": f"{float(car_b['battery']):.1f} kWh / {int(car_b['mass'])} kg"},
+        {"Kriter": "Cd / Ön Alan", "Araç A": f"{cd:.3f} / {frontal_area:.2f} m²", "Araç B": f"{float(car_b['cd']):.3f} / {float(car_b['area']):.2f} m²"},
+        {"Kriter": "Tahmini Menzil", "Araç A": f"{range_km:.0f} km", "Araç B": f"{range_b:.0f} km ({range_b - range_km:+.0f} km)"},
+        {"Kriter": "Enerji Tüketimi", "Araç A": f"{cons_kwh:.1f} kWh/100km", "Araç B": f"{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})"},
+        {"Kriter": f"{route_km} km Yolculuk Tutarı", "Araç A": f"{trip_cost_tl:,.0f} TL", "Araç B": f"{trip_cost_b:,.0f} TL ({trip_cost_b - trip_cost_tl:+.0f} TL)"},
+    ]
+    st.dataframe(cmp_rows, use_container_width=True, hide_index=True)
