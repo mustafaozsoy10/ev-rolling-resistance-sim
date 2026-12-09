@@ -273,18 +273,27 @@ EV_PROFILES = {
     }
 }
 
+# --- Sabit Karanlık Tema (Carbon Dark) ---
+bg_main = "#090b10"
+bg_sidebar = "#0d1018"
+bg_card = "#11151f"
+bg_elev = "#171c29"
+line_col = "#232a3b"
+fg_main = "#f3f6fb"
+fg_sub = "#94a0b8"
+grid_col = "#1e2536"
+tpl = "plotly_dark"
+pos_col = "#34d399"
+neg_col = "#f87171"
+warn_col = "#fbbf24"
+band_rgba = "rgba(52, 211, 153, 0.12)"
+pill_bg = "rgba(255, 255, 255, 0.04)"
+warn_box_bg = "rgba(251, 191, 36, 0.08)"
+crit_box_bg = "rgba(248, 113, 113, 0.10)"
+
 # --- Kenar Çubuğu ---
 st.sidebar.markdown("### Telemetri Ayarları")
-
-theme_mode = st.sidebar.radio(
-    "Görünüm",
-    ["Carbon Dark", "Studio Light"],
-    horizontal=True,
-    label_visibility="collapsed"
-)
-is_dark = theme_mode == "Carbon Dark"
-
-st.sidebar.caption("Hızlı erişim veya ana ekrandaki en üst seçiciden araç değiştirebilirsin.")
+st.sidebar.caption("Ana ekrandaki en üst seçiciden veya buradan araç değiştirebilirsin.")
 st.sidebar.divider()
 
 unit = st.sidebar.radio("Basınç Birimi", ["PSI", "bar"], horizontal=True)
@@ -339,42 +348,6 @@ with st.sidebar.expander("Teknik Spesifikasyonlar"):
             f"- **WLTP:** `{car['wltp_km']} km`"
         )
     drivetrain_eff = 0.89
-
-# --- Tema Değişkenleri ---
-if is_dark:
-    bg_main = "#090b10"
-    bg_sidebar = "#0d1018"
-    bg_card = "#11151f"
-    bg_elev = "#171c29"
-    line_col = "#232a3b"
-    fg_main = "#f3f6fb"
-    fg_sub = "#94a0b8"
-    grid_col = "#1e2536"
-    tpl = "plotly_dark"
-    pos_col = "#34d399"
-    neg_col = "#f87171"
-    warn_col = "#fbbf24"
-    band_rgba = "rgba(52, 211, 153, 0.12)"
-    pill_bg = "rgba(255, 255, 255, 0.04)"
-    warn_box_bg = "rgba(251, 191, 36, 0.08)"
-    crit_box_bg = "rgba(248, 113, 113, 0.10)"
-else:
-    bg_main = "#f4f6fa"
-    bg_sidebar = "#ffffff"
-    bg_card = "#ffffff"
-    bg_elev = "#eef2f7"
-    line_col = "#dce2ec"
-    fg_main = "#0f172a"
-    fg_sub = "#475569"
-    grid_col = "#e6ebf2"
-    tpl = "plotly_white"
-    pos_col = "#059669"
-    neg_col = "#dc2626"
-    warn_col = "#d97706"
-    band_rgba = "rgba(5, 150, 105, 0.11)"
-    pill_bg = "rgba(15, 23, 42, 0.03)"
-    warn_box_bg = "rgba(217, 119, 6, 0.08)"
-    crit_box_bg = "rgba(220, 38, 38, 0.08)"
 
 # --- EN ÜSTTE ARAÇ SEÇİMİ ---
 top_sel_col, top_badge_col = st.columns([2.2, 1], vertical_alignment="bottom")
