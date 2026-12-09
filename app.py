@@ -9,342 +9,493 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --- Araç & Batarya Veritabanı ---
+# --- Araç & Paket Veritabanı ---
 EV_PROFILES = {
     "Togg T10F V2 Uzun Menzil (RWD)": {
         "segment": "C-Fastback • RWD",
-        "mass": 2090,
-        "battery": 88.5,
-        "cd": 0.24,
-        "area": 2.38,
         "ref_bar": 2.5,
         "ref_psi": 36.0,
         "c_rr_ref": 0.0095,
-        "wltp_km": 623,
         "tire": "235/45 R19",
-        "bat_model": {
-            "pack_name": "Siro / Farasis 88.5 kWh Batarya Paketi",
-            "chemistry": "NMC (Nikel Manganez Kobalt)",
-            "architecture": "400 V",
-            "nominal_v": "360–400 V",
-            "form_factor": "Pouch (Kese Tipi)",
-            "topology": "8 Modül • Sıvı Soğutmalı Zemin Paketi",
-            "rows": 2,
-            "cols": 4,
-            "dc_max": "180 kW DC (%20-80 ~27 dk)",
-            "note": "0.24 Cd fastback gövde ve 88.5 kWh Siro batarya ile 623 km'ye kadar WLTP menzil sunar."
+        "variants": {
+            "Standart / Uzun Menzil": {
+                "mass": 2090,
+                "battery": 88.5,
+                "cd": 0.24,
+                "area": 2.38,
+                "wltp_km": 623,
+                "bat_model": {
+                    "pack_name": "Siro / Farasis 88.5 kWh Batarya Paketi",
+                    "chemistry": "NMC (Nikel Manganez Kobalt)",
+                    "architecture": "400 V",
+                    "nominal_v": "360–400 V",
+                    "form_factor": "Pouch (Kese Tipi)",
+                    "topology": "8 Modül • Sıvı Soğutmalı Zemin Paketi",
+                    "rows": 2,
+                    "cols": 4,
+                    "dc_max": "180 kW DC (%20-80 ~27 dk)",
+                    "note": "0.24 Cd fastback gövde ve 88.5 kWh Siro batarya ile 623 km'ye kadar WLTP menzil sunar."
+                }
+            }
         }
     },
     "Togg T10F V2 4More (AWD)": {
         "segment": "C-Fastback • AWD",
-        "mass": 2219,
-        "battery": 88.5,
-        "cd": 0.24,
-        "area": 2.38,
         "ref_bar": 2.6,
         "ref_psi": 38.0,
         "c_rr_ref": 0.0098,
-        "wltp_km": 523,
         "tire": "235/45 R19",
-        "bat_model": {
-            "pack_name": "Siro / Farasis 88.5 kWh Çift Motor Paketi",
-            "chemistry": "NMC (Nikel Manganez Kobalt)",
-            "architecture": "400 V",
-            "nominal_v": "360–400 V",
-            "form_factor": "Pouch (Kese Tipi)",
-            "topology": "8 Modül • Yüksek Deşarj Kapasiteli Paket",
-            "rows": 2,
-            "cols": 4,
-            "dc_max": "180 kW DC (%20-80 ~28 dk)",
-            "note": "320 kW (435 bg) ve 700 Nm tork üreten çift motorlu 4More versiyon; 0-100 km/s 4.1 sn."
+        "variants": {
+            "Standart Paket": {
+                "mass": 2219,
+                "battery": 88.5,
+                "cd": 0.24,
+                "area": 2.38,
+                "wltp_km": 523,
+                "bat_model": {
+                    "pack_name": "Siro / Farasis 88.5 kWh Çift Motor Paketi",
+                    "chemistry": "NMC (Nikel Manganez Kobalt)",
+                    "architecture": "400 V",
+                    "nominal_v": "360–400 V",
+                    "form_factor": "Pouch (Kese Tipi)",
+                    "topology": "8 Modül • Yüksek Deşarj Kapasiteli Paket",
+                    "rows": 2,
+                    "cols": 4,
+                    "dc_max": "180 kW DC (%20-80 ~28 dk)",
+                    "note": "320 kW (435 bg) ve 700 Nm tork üreten çift motorlu 4More versiyon; 0-100 km/s 4.1 sn."
+                }
+            }
         }
     },
     "Togg T10X V2 Uzun Menzil": {
         "segment": "C-SUV • RWD",
-        "mass": 2126,
-        "battery": 88.5,
-        "cd": 0.29,
-        "area": 2.55,
         "ref_bar": 2.5,
         "ref_psi": 36.0,
         "c_rr_ref": 0.0105,
-        "wltp_km": 523,
         "tire": "235/50 R19",
-        "bat_model": {
-            "pack_name": "Siro / Farasis Yüksek Enerji Paketi",
-            "chemistry": "NMC (Nikel Manganez Kobalt)",
-            "architecture": "400 V",
-            "nominal_v": "360–400 V",
-            "form_factor": "Pouch (Kese Tipi)",
-            "topology": "8 Modül • Sıvı Soğutmalı Taban Plakası",
-            "rows": 2,
-            "cols": 4,
-            "dc_max": "180 kW DC (%20-80 ~28 dk)",
-            "note": "Günlük kullanımda %80 şarj sınırı NMC katot ömrünü korur; yüksek enerji yoğunluğu sunar."
+        "variants": {
+            "Standart / Uzun Menzil": {
+                "mass": 2126,
+                "battery": 88.5,
+                "cd": 0.29,
+                "area": 2.55,
+                "wltp_km": 523,
+                "bat_model": {
+                    "pack_name": "Siro / Farasis Yüksek Enerji Paketi",
+                    "chemistry": "NMC (Nikel Manganez Kobalt)",
+                    "architecture": "400 V",
+                    "nominal_v": "360–400 V",
+                    "form_factor": "Pouch (Kese Tipi)",
+                    "topology": "8 Modül • Sıvı Soğutmalı Taban Plakası",
+                    "rows": 2,
+                    "cols": 4,
+                    "dc_max": "180 kW DC (%20-80 ~28 dk)",
+                    "note": "Günlük kullanımda %80 şarj sınırı NMC katot ömrünü korur; yüksek enerji yoğunluğu sunar."
+                }
+            }
         }
     },
-    "Tesla Model Y Long Range AWD": {
-        "segment": "C-SUV • AWD",
-        "mass": 1997,
-        "battery": 75.0,
-        "cd": 0.22,
-        "area": 2.46,
+    "Tesla Model Y": {
+        "segment": "C-SUV • RWD / AWD",
         "ref_bar": 2.9,
         "ref_psi": 42.0,
         "c_rr_ref": 0.0088,
-        "wltp_km": 542,
         "tire": "255/45 R19",
-        "bat_model": {
-            "pack_name": "Tesla Yapısal / Modüler Uzun Menzil Paketi",
-            "chemistry": "NMC Lityum-İyon",
-            "architecture": "400 V",
-            "nominal_v": "355–400 V",
-            "form_factor": "Silindirik Hücreler",
-            "topology": "4 Modül • Isı Pompalı Sıvı Soğutma",
-            "rows": 1,
-            "cols": 4,
-            "dc_max": "250 kW DC (Supercharger)",
-            "note": "0.22 Cd gövde yapısı ve ısı pompası desteği ile otoyol ve kış koşullarında dengeli verimlilik sağlar."
+        "variants": {
+            "Standart Menzil": {
+                "mass": 1909,
+                "battery": 60.0,
+                "cd": 0.22,
+                "area": 2.46,
+                "wltp_km": 455,
+                "bat_model": {
+                    "pack_name": "Tesla Standart Menzil LFP Paket (60 kWh Net)",
+                    "chemistry": "LFP (Lityum Demir Fosfat)",
+                    "architecture": "400 V",
+                    "nominal_v": "345–360 V",
+                    "form_factor": "Prizmatik LFP Hücreler",
+                    "topology": "Yapısal / Modüler Zemin Paketi",
+                    "rows": 1,
+                    "cols": 4,
+                    "dc_max": "170 kW DC (Supercharger)",
+                    "note": "Standart menzil versiyonunda daha hafif gövde ve LFP kimyası yer alır."
+                }
+            },
+            "Long Range": {
+                "mass": 1997,
+                "battery": 75.0,
+                "cd": 0.22,
+                "area": 2.46,
+                "wltp_km": 542,
+                "bat_model": {
+                    "pack_name": "Tesla Long Range Paket (75 kWh Net)",
+                    "chemistry": "NMC Lityum-İyon",
+                    "architecture": "400 V",
+                    "nominal_v": "355–400 V",
+                    "form_factor": "Silindirik Hücreler",
+                    "topology": "4 Modül • Isı Pompalı Sıvı Soğutma",
+                    "rows": 1,
+                    "cols": 4,
+                    "dc_max": "250 kW DC (Supercharger)",
+                    "note": "0.22 Cd gövde yapısı ve 75 kWh Long Range batarya ile daha yüksek menzil ve şarj gücü sunar."
+                }
+            }
+        }
+    },
+    "Tesla Model 3": {
+        "segment": "D-Sedan • RWD / AWD",
+        "ref_bar": 2.9,
+        "ref_psi": 42.0,
+        "c_rr_ref": 0.0085,
+        "tire": "235/45 R18",
+        "variants": {
+            "Standart Menzil": {
+                "mass": 1765,
+                "battery": 57.5,
+                "cd": 0.219,
+                "area": 2.22,
+                "wltp_km": 513,
+                "bat_model": {
+                    "pack_name": "Tesla Standart Menzil LFP Paket (57.5 kWh Net)",
+                    "chemistry": "LFP (Lityum Demir Fosfat)",
+                    "architecture": "400 V",
+                    "nominal_v": "345 V",
+                    "form_factor": "Prizmatik LFP Hücreler",
+                    "topology": "Tek Sıra Zemin Paketi",
+                    "rows": 1,
+                    "cols": 4,
+                    "dc_max": "170 kW DC (Supercharger)",
+                    "note": "Standart menzil versiyon; düşük kütle ve 0.219 Cd aerodinami ile yüksek verimlilik sunar."
+                }
+            },
+            "Long Range": {
+                "mass": 1828,
+                "battery": 75.0,
+                "cd": 0.219,
+                "area": 2.22,
+                "wltp_km": 629,
+                "bat_model": {
+                    "pack_name": "Tesla 2170 Silindirik Long Range Paket (75 kWh Net)",
+                    "chemistry": "NMC / NCA Yüksek Nikel",
+                    "architecture": "400 V",
+                    "nominal_v": "357 V",
+                    "form_factor": "Silindirik 21700 (4.416 Hücre)",
+                    "topology": "4 Uzun Modül • 96s46p Dizilim",
+                    "rows": 1,
+                    "cols": 4,
+                    "dc_max": "250 kW DC (Supercharger V3/V4)",
+                    "note": "4 adet tam boy modül içinde 96 seri × 46 paralel silindirik hücre ile 629 km WLTP menzil sağlar."
+                }
+            }
         }
     },
     "Tesla Model S Plaid": {
         "segment": "E-Sedan • Tri-Motor AWD",
-        "mass": 2197,
-        "battery": 95.0,
-        "cd": 0.208,
-        "area": 2.34,
         "ref_bar": 2.9,
         "ref_psi": 42.0,
         "c_rr_ref": 0.0092,
-        "wltp_km": 611,
         "tire": "265/35 R21 • Ön: 255/35 R21",
-        "bat_model": {
-            "pack_name": "Tesla Yüksek Güçlü 100 kWh (95 kWh Net) Paket",
-            "chemistry": "NCA / NMC Yüksek Deşarj",
-            "architecture": "400 V Sınıfı",
-            "nominal_v": "350–400 V",
-            "form_factor": "Silindirik Hücreler",
-            "topology": "5 Modül • Üç Motorlu Aktarma Uyumu",
-            "rows": 1,
-            "cols": 5,
-            "dc_max": "250 kW DC (Supercharger)",
-            "note": "0.208 Cd sürtünme katsayısı ve 95 kWh net kapasite ile yüksek hızda kararlı aerodinamik verim sunar."
-        }
-    },
-    "Tesla Model 3 Long Range": {
-        "segment": "D-Sedan • AWD",
-        "mass": 1828,
-        "battery": 75.0,
-        "cd": 0.219,
-        "area": 2.22,
-        "ref_bar": 2.9,
-        "ref_psi": 42.0,
-        "c_rr_ref": 0.0085,
-        "wltp_km": 629,
-        "tire": "235/45 R18",
-        "bat_model": {
-            "pack_name": "Tesla 2170 Silindirik Uzun Menzil Paketi",
-            "chemistry": "NMC / NCA Yüksek Nikel",
-            "architecture": "400 V",
-            "nominal_v": "357 V",
-            "form_factor": "Silindirik 21700 (4.416 Hücre)",
-            "topology": "4 Uzun Modül • 96s46p Dizilim",
-            "rows": 1,
-            "cols": 4,
-            "dc_max": "250 kW DC (Supercharger V3/V4)",
-            "note": "4 adet tam boy modül içinde 96 seri × 46 paralel silindirik hücre ve şerit soğutma bulunur."
+        "variants": {
+            "Plaid Paket": {
+                "mass": 2197,
+                "battery": 95.0,
+                "cd": 0.208,
+                "area": 2.34,
+                "wltp_km": 611,
+                "bat_model": {
+                    "pack_name": "Tesla Yüksek Güçlü 100 kWh (95 kWh Net) Paket",
+                    "chemistry": "NCA / NMC Yüksek Deşarj",
+                    "architecture": "400 V Sınıfı",
+                    "nominal_v": "350–400 V",
+                    "form_factor": "Silindirik Hücreler",
+                    "topology": "5 Modül • Üç Motorlu Aktarma Uyumu",
+                    "rows": 1,
+                    "cols": 5,
+                    "dc_max": "250 kW DC (Supercharger)",
+                    "note": "0.208 Cd sürtünme katsayısı ve 95 kWh net kapasite ile yüksek hızda kararlı aerodinamik verim sunar."
+                }
+            }
         }
     },
     "Opel Corsa-e (50 kWh / 136 hp)": {
         "segment": "B-Hatchback • FWD",
-        "mass": 1530,
-        "battery": 46.3,
-        "cd": 0.29,
-        "area": 2.13,
         "ref_bar": 2.5,
         "ref_psi": 36.0,
         "c_rr_ref": 0.0102,
-        "wltp_km": 337,
         "tire": "195/55 R16 • Tam yük arka: 3.1 bar / 45 PSI",
-        "bat_model": {
-            "pack_name": "Stellantis e-CMP 50 kWh (Brüt) / 46.3 kWh (Net)",
-            "chemistry": "NCM 523 Lityum-İyon",
-            "architecture": "400 V",
-            "nominal_v": "400 V (Hücre başına ~3.6 V)",
-            "form_factor": "Prizmatik (216 Hücre)",
-            "topology": "12 Modül × 18 Hücre (108s2p)",
-            "rows": 3,
-            "cols": 4,
-            "dc_max": "100 kW DC (%10-80 ~28-30 dk)",
-            "note": "Koltuk altı ve şaft tüneline dağıtılmış 12 bağımsız prizmatik modülden oluşur."
+        "variants": {
+            "Standart Paket": {
+                "mass": 1530,
+                "battery": 46.3,
+                "cd": 0.29,
+                "area": 2.13,
+                "wltp_km": 337,
+                "bat_model": {
+                    "pack_name": "Stellantis e-CMP 50 kWh (Brüt) / 46.3 kWh (Net)",
+                    "chemistry": "NCM 523 Lityum-İyon",
+                    "architecture": "400 V",
+                    "nominal_v": "400 V (Hücre başına ~3.6 V)",
+                    "form_factor": "Prizmatik (216 Hücre)",
+                    "topology": "12 Modül × 18 Hücre (108s2p)",
+                    "rows": 3,
+                    "cols": 4,
+                    "dc_max": "100 kW DC (%10-80 ~28-30 dk)",
+                    "note": "Koltuk altı ve şaft tüneline dağıtılmış 12 bağımsız prizmatik modülden oluşur."
+                }
+            }
         }
     },
-    "Hyundai Ioniq 5 Long Range": {
-        "segment": "C-Crossover • RWD",
-        "mass": 1990,
-        "battery": 77.4,
-        "cd": 0.288,
-        "area": 2.58,
+    "Hyundai Ioniq 5": {
+        "segment": "C-Crossover • RWD / AWD",
         "ref_bar": 2.4,
         "ref_psi": 35.0,
         "c_rr_ref": 0.0095,
-        "wltp_km": 507,
         "tire": "235/55 R19",
-        "bat_model": {
-            "pack_name": "Hyundai E-GMP 800V Modüler Paket",
-            "chemistry": "NCM (SK On / LGES)",
-            "architecture": "800 V",
-            "nominal_v": "697 V",
-            "form_factor": "Pouch (384 Hücre)",
-            "topology": "32 Modül (192s2p Dizilim)",
-            "rows": 4,
-            "cols": 8,
-            "dc_max": "233 kW DC (%10-80 ~18 dk)",
-            "note": "697V yüksek gerilim sayesinde düşük akımla ultra hızlı şarj ve V2L güç çıkışı sağlar."
+        "variants": {
+            "Standart Menzil": {
+                "mass": 1885,
+                "battery": 58.0,
+                "cd": 0.288,
+                "area": 2.58,
+                "wltp_km": 384,
+                "bat_model": {
+                    "pack_name": "Hyundai E-GMP Standart Paket (58 kWh Net)",
+                    "chemistry": "NCM (SK On / LGES)",
+                    "architecture": "800 V",
+                    "nominal_v": "523 V",
+                    "form_factor": "Pouch (288 Hücre)",
+                    "topology": "24 Modül • 800V Mimari",
+                    "rows": 3,
+                    "cols": 8,
+                    "dc_max": "175 kW DC (%10-80 ~18 dk)",
+                    "note": "Daha hafif batarya kütlesi ile şehir içi çeviklik ve 800V hızlı şarj avantajı sunar."
+                }
+            },
+            "Long Range": {
+                "mass": 1990,
+                "battery": 77.4,
+                "cd": 0.288,
+                "area": 2.58,
+                "wltp_km": 507,
+                "bat_model": {
+                    "pack_name": "Hyundai E-GMP 800V Long Range Paket (77.4 kWh Net)",
+                    "chemistry": "NCM (SK On / LGES)",
+                    "architecture": "800 V",
+                    "nominal_v": "697 V",
+                    "form_factor": "Pouch (384 Hücre)",
+                    "topology": "32 Modül (192s2p Dizilim)",
+                    "rows": 4,
+                    "cols": 8,
+                    "dc_max": "233 kW DC (%10-80 ~18 dk)",
+                    "note": "697V yüksek gerilim ve 77.4 kWh kapasite ile uzun yol menzili ve V2L güç çıkışı sağlar."
+                }
+            }
         }
     },
     "BYD Seal Excellence AWD": {
         "segment": "D-Sedan • AWD",
-        "mass": 2185,
-        "battery": 82.5,
-        "cd": 0.219,
-        "area": 2.28,
         "ref_bar": 2.7,
         "ref_psi": 39.0,
         "c_rr_ref": 0.0090,
-        "wltp_km": 520,
         "tire": "235/45 R19",
-        "bat_model": {
-            "pack_name": "BYD Blade CTB (Cell-to-Body) Paketi",
-            "chemistry": "LFP (Lityum Demir Fosfat)",
-            "architecture": "800 V Sınıfı",
-            "nominal_v": "550.4 V",
-            "form_factor": "Uzun Prizmatik Blade (172 Hücre)",
-            "topology": "Modülsüz CTB • 172s1p Tek Sıra",
-            "rows": 1,
-            "cols": 12,
-            "dc_max": "150 kW DC (%10-80 ~36-37 dk)",
-            "note": "Ara modül olmadan doğrudan şasiye entegre 172 bıçak hücre; yüksek ısıl güvenlik ve %100 şarj uyumu."
+        "variants": {
+            "Excellence AWD": {
+                "mass": 2185,
+                "battery": 82.5,
+                "cd": 0.219,
+                "area": 2.28,
+                "wltp_km": 520,
+                "bat_model": {
+                    "pack_name": "BYD Blade CTB (Cell-to-Body) Paketi",
+                    "chemistry": "LFP (Lityum Demir Fosfat)",
+                    "architecture": "800 V Sınıfı",
+                    "nominal_v": "550.4 V",
+                    "form_factor": "Uzun Prizmatik Blade (172 Hücre)",
+                    "topology": "Modülsüz CTB • 172s1p Tek Sıra",
+                    "rows": 1,
+                    "cols": 12,
+                    "dc_max": "150 kW DC (%10-80 ~36-37 dk)",
+                    "note": "Ara modül olmadan doğrudan şasiye entegre 172 bıçak hücre; yüksek ısıl güvenlik ve %100 şarj uyumu."
+                }
+            }
         }
     },
     "Porsche Taycan Performance Plus": {
         "segment": "Sport Sedan • RWD",
-        "mass": 2220,
-        "battery": 83.7,
-        "cd": 0.22,
-        "area": 2.33,
         "ref_bar": 2.7,
         "ref_psi": 39.0,
         "c_rr_ref": 0.0100,
-        "wltp_km": 503,
         "tire": "245/45 R20",
-        "bat_model": {
-            "pack_name": "Porsche J1 Performance Battery Plus (93.4 kWh Brüt)",
-            "chemistry": "NMC 721",
-            "architecture": "800 V",
-            "nominal_v": "725 V",
-            "form_factor": "Pouch (396 Hücre)",
-            "topology": "33 Modül × 12 Hücre (198s2p)",
-            "rows": 3,
-            "cols": 11,
-            "dc_max": "270 kW DC (%5-80 ~22.5 dk)",
-            "note": "Arka yolcu ayak boşluğu için 'foot garage' oyuklu çift katlı 33 modüllü 800V performans paketi."
+        "variants": {
+            "Performance Plus": {
+                "mass": 2220,
+                "battery": 83.7,
+                "cd": 0.22,
+                "area": 2.33,
+                "wltp_km": 503,
+                "bat_model": {
+                    "pack_name": "Porsche J1 Performance Battery Plus (93.4 kWh Brüt)",
+                    "chemistry": "NMC 721",
+                    "architecture": "800 V",
+                    "nominal_v": "725 V",
+                    "form_factor": "Pouch (396 Hücre)",
+                    "topology": "33 Modül × 12 Hücre (198s2p)",
+                    "rows": 3,
+                    "cols": 11,
+                    "dc_max": "270 kW DC (%5-80 ~22.5 dk)",
+                    "note": "Arka yolcu ayak boşluğu için 'foot garage' oyuklu çift katlı 33 modüllü 800V performans paketi."
+                }
+            }
         }
     },
-    "Kia EV6 Long Range RWD": {
-        "segment": "C-Crossover • RWD",
-        "mass": 1985,
-        "battery": 77.4,
-        "cd": 0.28,
-        "area": 2.54,
+    "Kia EV6": {
+        "segment": "C-Crossover • RWD / AWD",
         "ref_bar": 2.5,
         "ref_psi": 36.0,
         "c_rr_ref": 0.0095,
-        "wltp_km": 528,
         "tire": "235/55 R19",
-        "bat_model": {
-            "pack_name": "Kia E-GMP 800V Yüksek Yoğunluklu Paket",
-            "chemistry": "NCM (Nikel Kobalt Manganez)",
-            "architecture": "800 V",
-            "nominal_v": "697 V",
-            "form_factor": "Pouch (384 Hücre)",
-            "topology": "32 Modül (192s2p Dizilim)",
-            "rows": 4,
-            "cols": 8,
-            "dc_max": "233 kW DC (%10-80 ~18 dk)",
-            "note": "Ön koşullandırmalı 697V batarya paketi; 32 modül ve 384 kese hücre ile sürekli yüksek DC şarj eğrisi sunar."
+        "variants": {
+            "Standart Menzil": {
+                "mass": 1845,
+                "battery": 58.0,
+                "cd": 0.28,
+                "area": 2.54,
+                "wltp_km": 394,
+                "bat_model": {
+                    "pack_name": "Kia E-GMP Standart Paket (58 kWh Net)",
+                    "chemistry": "NCM (Nikel Kobalt Manganez)",
+                    "architecture": "800 V",
+                    "nominal_v": "523 V",
+                    "form_factor": "Pouch (288 Hücre)",
+                    "topology": "24 Modül • 800V Mimari",
+                    "rows": 3,
+                    "cols": 8,
+                    "dc_max": "175 kW DC (%10-80 ~18 dk)",
+                    "note": "Standart menzil 58 kWh paket; düşük kütle ve 800V hızlı şarj altyapısı sunar."
+                }
+            },
+            "Long Range": {
+                "mass": 1985,
+                "battery": 77.4,
+                "cd": 0.28,
+                "area": 2.54,
+                "wltp_km": 528,
+                "bat_model": {
+                    "pack_name": "Kia E-GMP 800V Long Range Paket (77.4 kWh Net)",
+                    "chemistry": "NCM (Nikel Kobalt Manganez)",
+                    "architecture": "800 V",
+                    "nominal_v": "697 V",
+                    "form_factor": "Pouch (384 Hücre)",
+                    "topology": "32 Modül (192s2p Dizilim)",
+                    "rows": 4,
+                    "cols": 8,
+                    "dc_max": "233 kW DC (%10-80 ~18 dk)",
+                    "note": "Ön koşullandırmalı 697V Long Range paket; 32 modül ve 384 kese hücre ile yüksek menzil sunar."
+                }
+            }
         }
     },
     "Volvo EX30 Single Motor Extended": {
         "segment": "B-SUV • RWD",
-        "mass": 1830,
-        "battery": 64.0,
-        "cd": 0.28,
-        "area": 2.42,
         "ref_bar": 2.6,
         "ref_psi": 38.0,
         "c_rr_ref": 0.0098,
-        "wltp_km": 476,
         "tire": "225/55 R18",
-        "bat_model": {
-            "pack_name": "Geely SEA2 Extended Range 69 kWh (Brüt) / 64 kWh (Net)",
-            "chemistry": "NMC (Nikel Manganez Kobalt)",
-            "architecture": "400 V",
-            "nominal_v": "400 V",
-            "form_factor": "Prizmatik Hücreler",
-            "topology": "Çok Modüllü SEA2 Zemin Paketi",
-            "rows": 2,
-            "cols": 6,
-            "dc_max": "153 kW DC (%10-80 ~27 dk)",
-            "note": "Standart menzildeki LFP yerine Extended Range versiyonda daha hafif ve yüksek yoğunluklu NMC kullanılır."
+        "variants": {
+            "Extended Range": {
+                "mass": 1830,
+                "battery": 64.0,
+                "cd": 0.28,
+                "area": 2.42,
+                "wltp_km": 476,
+                "bat_model": {
+                    "pack_name": "Geely SEA2 Extended Range 69 kWh (Brüt) / 64 kWh (Net)",
+                    "chemistry": "NMC (Nikel Manganez Kobalt)",
+                    "architecture": "400 V",
+                    "nominal_v": "400 V",
+                    "form_factor": "Prizmatik Hücreler",
+                    "topology": "Çok Modüllü SEA2 Zemin Paketi",
+                    "rows": 2,
+                    "cols": 6,
+                    "dc_max": "153 kW DC (%10-80 ~27 dk)",
+                    "note": "Standart menzildeki LFP yerine Extended Range versiyonda daha hafif ve yüksek yoğunluklu NMC kullanılır."
+                }
+            }
         }
     },
     "Renault Megane E-Tech EV60": {
         "segment": "C-Hatchback • FWD",
-        "mass": 1636,
-        "battery": 60.0,
-        "cd": 0.29,
-        "area": 2.31,
         "ref_bar": 2.4,
         "ref_psi": 35.0,
         "c_rr_ref": 0.0098,
-        "wltp_km": 450,
         "tire": "195/60 R18",
-        "bat_model": {
-            "pack_name": "AmpR Medium (CMF-EV) 110 mm Ultra İnce Paket",
-            "chemistry": "NMC (LG Energy Solution)",
-            "architecture": "400 V",
-            "nominal_v": "352–400 V",
-            "form_factor": "Pouch (288 Hücre)",
-            "topology": "12 Modül × 24 Hücre (96s3p)",
-            "rows": 3,
-            "cols": 4,
-            "dc_max": "130 kW DC (%15-80 ~32 dk)",
-            "note": "Sadece 11 cm kalınlığındaki 394 kg'lık paket; düşük ağırlık merkezi ve 12 modüllü kompakt yapı sunar."
+        "variants": {
+            "EV60 Paket": {
+                "mass": 1636,
+                "battery": 60.0,
+                "cd": 0.29,
+                "area": 2.31,
+                "wltp_km": 450,
+                "bat_model": {
+                    "pack_name": "AmpR Medium (CMF-EV) 110 mm Ultra İnce Paket",
+                    "chemistry": "NMC (LG Energy Solution)",
+                    "architecture": "400 V",
+                    "nominal_v": "352–400 V",
+                    "form_factor": "Pouch (288 Hücre)",
+                    "topology": "12 Modül × 24 Hücre (96s3p)",
+                    "rows": 3,
+                    "cols": 4,
+                    "dc_max": "130 kW DC (%15-80 ~32 dk)",
+                    "note": "Sadece 11 cm kalınlığındaki 394 kg'lık paket; düşük ağırlık merkezi ve 12 modüllü kompakt yapı sunar."
+                }
+            }
         }
     },
     "Özel Araç (Manuel Ayar)": {
         "segment": "Özel Konfigürasyon",
-        "mass": 1900,
-        "battery": 75.0,
-        "cd": 0.26,
-        "area": 2.40,
         "ref_bar": 2.5,
         "ref_psi": 36.0,
         "c_rr_ref": 0.0100,
-        "wltp_km": 480,
         "tire": "Standart EV Lastiği",
-        "bat_model": {
-            "pack_name": "Kullanıcı Tanımlı EV Batarya Paketi",
-            "chemistry": "NMC / LFP Seçilebilir Mimari",
-            "architecture": "400 V / 800 V",
-            "nominal_v": "400 V",
-            "form_factor": "Modüler Paket",
-            "topology": "10 Modül • Sıvı Soğutmalı",
-            "rows": 2,
-            "cols": 5,
-            "dc_max": "150 kW DC",
-            "note": "Sol menüdeki Teknik Spesifikasyonlar bölümünden net batarya kapasitesini özelleştirebilirsin."
+        "variants": {
+            "Standart Menzil": {
+                "mass": 1820,
+                "battery": 60.0,
+                "cd": 0.26,
+                "area": 2.40,
+                "wltp_km": 400,
+                "bat_model": {
+                    "pack_name": "Kullanıcı Tanımlı Standart Paket",
+                    "chemistry": "NMC / LFP Seçilebilir Mimari",
+                    "architecture": "400 V / 800 V",
+                    "nominal_v": "400 V",
+                    "form_factor": "Modüler Paket",
+                    "topology": "8 Modül • Sıvı Soğutmalı",
+                    "rows": 2,
+                    "cols": 4,
+                    "dc_max": "150 kW DC",
+                    "note": "Sol menüdeki Teknik Spesifikasyonlar bölümünden değerleri özelleştirebilirsin."
+                }
+            },
+            "Long Range": {
+                "mass": 1950,
+                "battery": 80.0,
+                "cd": 0.25,
+                "area": 2.40,
+                "wltp_km": 540,
+                "bat_model": {
+                    "pack_name": "Kullanıcı Tanımlı Long Range Paket",
+                    "chemistry": "NMC / LFP Seçilebilir Mimari",
+                    "architecture": "400 V / 800 V",
+                    "nominal_v": "400 V / 800 V",
+                    "form_factor": "Modüler Paket",
+                    "topology": "10 Modül • Sıvı Soğutmalı",
+                    "rows": 2,
+                    "cols": 5,
+                    "dc_max": "220 kW DC",
+                    "note": "Sol menüdeki Teknik Spesifikasyonlar bölümünden net batarya kapasitesini özelleştirebilirsin."
+                }
+            }
         }
     }
 }
@@ -398,6 +549,12 @@ if "selected_car" not in st.session_state:
 
 selected_car = st.session_state["selected_car"]
 car = EV_PROFILES[selected_car]
+variant_names = list(car["variants"].keys())
+default_var = "Long Range" if "Long Range" in variant_names else variant_names[0]
+var_state_key = f"var_{selected_car}"
+if var_state_key not in st.session_state or st.session_state[var_state_key] not in variant_names:
+    st.session_state[var_state_key] = default_var
+var_data = car["variants"][st.session_state[var_state_key]]
 
 if unit == "PSI":
     ref_pressure = float(car["ref_psi"])
@@ -443,23 +600,24 @@ else:
 is_custom = selected_car == "Özel Araç (Manuel Ayar)"
 with st.sidebar.expander("Teknik Spesifikasyonlar"):
     if is_custom:
-        mass = st.number_input("Kütle (kg)", min_value=1000, max_value=3500, value=int(car["mass"]), step=25)
-        battery_kwh = st.number_input("Net Batarya (kWh)", min_value=20.0, max_value=140.0, value=float(car["battery"]), step=1.0)
-        cd = st.number_input("Cd", min_value=0.18, max_value=0.45, value=float(car["cd"]), step=0.005, format="%.3f")
-        frontal_area = st.number_input("Ön Alan (m²)", min_value=1.80, max_value=3.50, value=float(car["area"]), step=0.05)
+        mass = st.number_input("Kütle (kg)", min_value=1000, max_value=3500, value=int(var_data["mass"]), step=25)
+        battery_kwh = st.number_input("Net Batarya (kWh)", min_value=20.0, max_value=140.0, value=float(var_data["battery"]), step=1.0)
+        cd = st.number_input("Cd", min_value=0.18, max_value=0.45, value=float(var_data["cd"]), step=0.005, format="%.3f")
+        frontal_area = st.number_input("Ön Alan (m²)", min_value=1.80, max_value=3.50, value=float(var_data["area"]), step=0.05)
         c_rr_ref = st.number_input("Referans C_rr", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
     else:
-        mass = int(car["mass"])
-        battery_kwh = float(car["battery"])
-        cd = float(car["cd"])
-        frontal_area = float(car["area"])
+        mass = int(var_data["mass"])
+        battery_kwh = float(var_data["battery"])
+        cd = float(var_data["cd"])
+        frontal_area = float(var_data["area"])
         c_rr_ref = float(car["c_rr_ref"])
         st.markdown(
+            f"- **Paket:** `{st.session_state[var_state_key]}`\n"
             f"- **Kütle:** `{mass} kg`\n"
             f"- **Net Batarya:** `{battery_kwh:.1f} kWh`\n"
             f"- **Cd / Ön Alan:** `{cd:.3f}` / `{frontal_area:.2f} m²`\n"
             f"- **İdeal C_rr:** `{c_rr_ref:.4f}`\n"
-            f"- **WLTP:** `{car['wltp_km']} km`"
+            f"- **WLTP:** `{var_data['wltp_km']} km`"
         )
     drivetrain_eff = 0.89
 
@@ -511,8 +669,8 @@ def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grad
         "eff_bat_kwh": effective_bat_kwh
     }
 
-# --- Üst Araç Seçim & Durum Şeridi ---
-h_col1, h_col2 = st.columns([2.3, 1], vertical_alignment="bottom")
+# --- Üst Araç & Paket Seçim Şeridi ---
+h_col1, h_col2, h_col3 = st.columns([1.8, 1.1, 1.1], vertical_alignment="bottom")
 with h_col1:
     chosen = st.selectbox(
         "Araç Modeli",
@@ -520,13 +678,28 @@ with h_col1:
         key="selected_car"
     )
 car = EV_PROFILES[chosen]
-bat = car["bat_model"]
+variant_names = list(car["variants"].keys())
+default_var = "Long Range" if "Long Range" in variant_names else variant_names[0]
+var_state_key = f"var_{chosen}"
+if var_state_key not in st.session_state or st.session_state[var_state_key] not in variant_names:
+    st.session_state[var_state_key] = default_var
+
+with h_col2:
+    chosen_variant = st.selectbox(
+        "Menzil / Batarya Paketi",
+        variant_names,
+        key=var_state_key,
+        disabled=(len(variant_names) == 1)
+    )
+
+var_data = car["variants"][chosen_variant]
+bat = var_data["bat_model"]
 
 if not is_custom:
-    mass = int(car["mass"])
-    battery_kwh = float(car["battery"])
-    cd = float(car["cd"])
-    frontal_area = float(car["area"])
+    mass = int(var_data["mass"])
+    battery_kwh = float(var_data["battery"])
+    cd = float(var_data["cd"])
+    frontal_area = float(var_data["area"])
     c_rr_ref = float(car["c_rr_ref"])
     ref_pressure = float(car["ref_psi"] if unit == "PSI" else car["ref_bar"])
 
@@ -571,13 +744,13 @@ else:
     status_label = f"Yüksek Basınç ({p_diff_pct:+.1f}%)"
     status_col = col_secondary
 
-with h_col2:
+with h_col3:
     st.markdown(f"""
     <div style="text-align:right;padding-bottom:0.4rem;">
         <span style="display:inline-block;padding:0.28rem 0.78rem;border-radius:999px;
         border:1px solid {line_col};color:{fg_sub};background:{bg_card};
         font-size:0.75rem;font-weight:600;">
-            {car['segment']} &nbsp;•&nbsp; <span style="color:{status_col};">{status_label}</span>
+            {chosen_variant} &nbsp;•&nbsp; <span style="color:{status_col};">{status_label}</span>
         </span>
     </div>
     """, unsafe_allow_html=True)
@@ -985,6 +1158,7 @@ with tab_hud:
                 <div class="hud-panel-title">{bat['pack_name']}</div>
                 <span style="color:{col_primary};font-weight:600;font-size:0.8rem;">{bat['architecture']} • {battery_kwh:.1f} kWh</span>
             </div>
+            <div class="spec-line"><span class="spec-k">Seçili Paket</span><span class="spec-v">{chosen_variant} ({mass} kg)</span></div>
             <div class="spec-line"><span class="spec-k">Hücre Kimyası</span><span class="spec-v">{bat['chemistry']}</span></div>
             <div class="spec-line"><span class="spec-k">Nominal Voltaj</span><span class="spec-v">{bat['nominal_v']}</span></div>
             <div class="spec-line"><span class="spec-k">Hücre Formu</span><span class="spec-v">{bat['form_factor']}</span></div>
@@ -1088,9 +1262,9 @@ with tab_hud:
 # SEKME 2: ŞEHİR MALİYET REHBERİ
 # ==============================================================================
 with tab_city:
-    st.markdown(f"### {chosen} — Şehirler Arası Maliyet ve Menzil Rehberi")
+    st.markdown(f"### {chosen} ({chosen_variant}) — Şehirler Arası Maliyet ve Menzil Rehberi")
     st.caption(
-        f"Araç: **{chosen}** • Hız: **{speed_kmh} km/s** • Basınç: **{current_pressure:g} {unit}** • "
+        f"Araç: **{chosen} — {chosen_variant}** • Hız: **{speed_kmh} km/s** • Basınç: **{current_pressure:g} {unit}** • "
         f"Tarife: **{kwh_price:.2f} TL/kWh** • Menzil: **{range_km:.0f} km**"
     )
 
@@ -1185,8 +1359,18 @@ with tab_vs:
     sel_col_a, sel_col_b = st.columns(2, gap="large")
 
     with sel_col_a:
-        car_a_name = st.selectbox("Araç A", all_cars, index=idx_a, key="vs_car_a")
+        va_c1, va_c2 = st.columns([1.3, 1])
+        with va_c1:
+            car_a_name = st.selectbox("Araç A", all_cars, index=idx_a, key="vs_car_a")
         car_a = EV_PROFILES[car_a_name]
+        vars_a = list(car_a["variants"].keys())
+        def_va = "Long Range" if "Long Range" in vars_a else vars_a[0]
+        if "vs_var_a" not in st.session_state or st.session_state["vs_var_a"] not in vars_a:
+            st.session_state["vs_var_a"] = def_va
+        with va_c2:
+            var_a_name = st.selectbox("Paket A", vars_a, key="vs_var_a", disabled=(len(vars_a) == 1))
+        var_a = car_a["variants"][var_a_name]
+
         ref_a = float(car_a["ref_psi"] if unit == "PSI" else car_a["ref_bar"])
         if unit == "PSI":
             p_a = st.slider(
@@ -1200,8 +1384,18 @@ with tab_vs:
             )
 
     with sel_col_b:
-        car_b_name = st.selectbox("Araç B", all_cars, index=idx_b, key="vs_car_b")
+        vb_c1, vb_c2 = st.columns([1.3, 1])
+        with vb_c1:
+            car_b_name = st.selectbox("Araç B", all_cars, index=idx_b, key="vs_car_b")
         car_b = EV_PROFILES[car_b_name]
+        vars_b = list(car_b["variants"].keys())
+        def_vb = "Long Range" if "Long Range" in vars_b else vars_b[0]
+        if "vs_var_b" not in st.session_state or st.session_state["vs_var_b"] not in vars_b:
+            st.session_state["vs_var_b"] = def_vb
+        with vb_c2:
+            var_b_name = st.selectbox("Paket B", vars_b, key="vs_var_b", disabled=(len(vars_b) == 1))
+        var_b = car_b["variants"][var_b_name]
+
         ref_b = float(car_b["ref_psi"] if unit == "PSI" else car_b["ref_bar"])
         if unit == "PSI":
             p_b = st.slider(
@@ -1215,42 +1409,45 @@ with tab_vs:
             )
 
     sim_a = simulate_ev(
-        p_a, ref_a, speed_kmh, int(car_a["mass"]), float(car_a["battery"]),
-        float(car_a["cd"]), float(car_a["area"]), float(car_a["c_rr_ref"]),
+        p_a, ref_a, speed_kmh, int(var_a["mass"]), float(var_a["battery"]),
+        float(var_a["cd"]), float(var_a["area"]), float(car_a["c_rr_ref"]),
         slope_deg, temp_c, aux_kw, drivetrain_eff
     )
     sim_b = simulate_ev(
-        p_b, ref_b, speed_kmh, int(car_b["mass"]), float(car_b["battery"]),
-        float(car_b["cd"]), float(car_b["area"]), float(car_b["c_rr_ref"]),
+        p_b, ref_b, speed_kmh, int(var_b["mass"]), float(var_b["battery"]),
+        float(var_b["cd"]), float(var_b["area"]), float(car_b["c_rr_ref"]),
         slope_deg, temp_c, aux_kw, drivetrain_eff
     )
+
+    label_a = f"{car_a_name} ({var_a_name})"
+    label_b = f"{car_b_name} ({var_b_name})"
 
     r_a, r_b = float(sim_a["range_km"]), float(sim_b["range_km"])
     c_a, c_b = float(sim_a["cons_100km"]), float(sim_b["cons_100km"])
     cost_a = ((c_a / 100.0) * route_km) * kwh_price
     cost_b = ((c_b / 100.0) * route_km) * kwh_price
-    bat_a, bat_b = car_a["bat_model"], car_b["bat_model"]
+    bat_a, bat_b = var_a["bat_model"], var_b["bat_model"]
 
     if abs(r_a - r_b) < 1.0:
         win_range_title, win_range_sub, win_range_col = "Eşit Menzil", "Fark yok", fg_sub
     elif r_a > r_b:
-        win_range_title, win_range_sub, win_range_col = car_a_name, f"+{r_a - r_b:.0f} km daha fazla menzil", col_primary
+        win_range_title, win_range_sub, win_range_col = label_a, f"+{r_a - r_b:.0f} km daha fazla menzil", col_primary
     else:
-        win_range_title, win_range_sub, win_range_col = car_b_name, f"+{r_b - r_a:.0f} km daha fazla menzil", col_secondary
+        win_range_title, win_range_sub, win_range_col = label_b, f"+{r_b - r_a:.0f} km daha fazla menzil", col_secondary
 
     if abs(c_a - c_b) < 0.05:
         win_eff_title, win_eff_sub, win_eff_col = "Eşit Tüketim", "Fark yok", fg_sub
     elif c_a < c_b:
-        win_eff_title, win_eff_sub, win_eff_col = car_a_name, f"{c_b - c_a:.1f} kWh/100km daha düşük", col_primary
+        win_eff_title, win_eff_sub, win_eff_col = label_a, f"{c_b - c_a:.1f} kWh/100km daha düşük", col_primary
     else:
-        win_eff_title, win_eff_sub, win_eff_col = car_b_name, f"{c_a - c_b:.1f} kWh/100km daha düşük", col_secondary
+        win_eff_title, win_eff_sub, win_eff_col = label_b, f"{c_a - c_b:.1f} kWh/100km daha düşük", col_secondary
 
     if abs(cost_a - cost_b) < 1.0:
         win_cost_title, win_cost_sub, win_cost_col = "Eşit Tutar", f"{route_km} km rotada aynı", fg_sub
     elif cost_a < cost_b:
-        win_cost_title, win_cost_sub, win_cost_col = car_a_name, f"{route_km} km'de {cost_b - cost_a:,.0f} TL daha az", col_primary
+        win_cost_title, win_cost_sub, win_cost_col = label_a, f"{route_km} km'de {cost_b - cost_a:,.0f} TL daha az", col_primary
     else:
-        win_cost_title, win_cost_sub, win_cost_col = car_b_name, f"{route_km} km'de {cost_a - cost_b:,.0f} TL daha az", col_secondary
+        win_cost_title, win_cost_sub, win_cost_col = label_b, f"{route_km} km'de {cost_a - cost_b:,.0f} TL daha az", col_secondary
 
     st.markdown(f"""
     <div class="win-banner">
@@ -1276,8 +1473,8 @@ with tab_vs:
         ("Tahmini Menzil", r_a, r_b, f"{r_a:.0f} km", f"{r_b:.0f} km"),
         ("Enerji Tüketimi", c_a, c_b, f"{c_a:.1f} kWh/100km", f"{c_b:.1f} kWh/100km"),
         (f"{route_km} km Rota Tutarı", cost_a, cost_b, f"{cost_a:,.0f} TL", f"{cost_b:,.0f} TL"),
-        ("Net Batarya Kapasitesi", float(car_a["battery"]), float(car_b["battery"]), f"{float(car_a['battery']):.1f} kWh", f"{float(car_b['battery']):.1f} kWh"),
-        ("Sürtünme Alanı (Cd × m²)", float(car_a["cd"]) * float(car_a["area"]), float(car_b["cd"]) * float(car_b["area"]), f"{float(car_a['cd']) * float(car_a['area']):.3f} m²", f"{float(car_b['cd']) * float(car_b['area']):.3f} m²"),
+        ("Net Batarya Kapasitesi", float(var_a["battery"]), float(var_b["battery"]), f"{float(var_a['battery']):.1f} kWh", f"{float(var_b['battery']):.1f} kWh"),
+        ("Sürtünme Alanı (Cd × m²)", float(var_a["cd"]) * float(var_a["area"]), float(var_b["cd"]) * float(var_b["area"]), f"{float(var_a['cd']) * float(var_a['area']):.3f} m²", f"{float(var_b['cd']) * float(var_b['area']):.3f} m²"),
     ]
 
     for m_title, val_a, val_b, lbl_a, lbl_b in tug_metrics:
@@ -1307,14 +1504,14 @@ with tab_vs:
         mola_a = "Tek şarjla varır" if route_km <= safe_a else f"~{int(np.ceil((route_km - safe_a) / max(r_a * 0.70, 50.0)))} şarj molası"
         st.markdown(f"""
         <div class="dual-card">
-            <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç A — {car_a_name}</div>
+            <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç A — {label_a}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_a['segment']} • {bat_a['architecture']} • {bat_a['chemistry']}</div>
-            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{col_primary};">{r_a:.0f} km / {car_a['wltp_km']} km</span></div>
+            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{col_primary};">{r_a:.0f} km / {var_a['wltp_km']} km</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_a:.1f} kWh / 100 km</span></div>
             <div class="spec-line"><span class="spec-k">{route_km} km Rota Tutarı</span><span class="spec-v">{cost_a:,.0f} TL ({mola_a})</span></div>
             <div class="spec-line"><span class="spec-k">Basınç / C_rr</span><span class="spec-v">{p_a:g} {unit} • {float(sim_a['c_rr']):.4f}</span></div>
-            <div class="spec-line"><span class="spec-k">Net Batarya / Kütle</span><span class="spec-v">{float(car_a['battery']):.1f} kWh / {int(car_a['mass'])} kg</span></div>
-            <div class="spec-line"><span class="spec-k">Cd / Ön Alan</span><span class="spec-v">{float(car_a['cd']):.3f} / {float(car_a['area']):.2f} m²</span></div>
+            <div class="spec-line"><span class="spec-k">Net Batarya / Kütle</span><span class="spec-v">{float(var_a['battery']):.1f} kWh / {int(var_a['mass'])} kg</span></div>
+            <div class="spec-line"><span class="spec-k">Cd / Ön Alan</span><span class="spec-v">{float(var_a['cd']):.3f} / {float(var_a['area']):.2f} m²</span></div>
             <div class="spec-line"><span class="spec-k">Maks. DC Hızlı Şarj</span><span class="spec-v">{bat_a['dc_max']}</span></div>
         </div>
         """, unsafe_allow_html=True)
@@ -1324,20 +1521,20 @@ with tab_vs:
         mola_b = "Tek şarjla varır" if route_km <= safe_b else f"~{int(np.ceil((route_km - safe_b) / max(r_b * 0.70, 50.0)))} şarj molası"
         st.markdown(f"""
         <div class="dual-card">
-            <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç B — {car_b_name}</div>
+            <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç B — {label_b}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
-            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{col_secondary};">{r_b:.0f} km ({r_b - r_a:+.0f} km) / {car_b['wltp_km']} km</span></div>
+            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{col_secondary};">{r_b:.0f} km ({r_b - r_a:+.0f} km) / {var_b['wltp_km']} km</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_b:.1f} kWh / 100 km ({c_b - c_a:+.1f})</span></div>
             <div class="spec-line"><span class="spec-k">{route_km} km Rota Tutarı</span><span class="spec-v">{cost_b:,.0f} TL ({cost_b - cost_a:+.0f} TL • {mola_b})</span></div>
             <div class="spec-line"><span class="spec-k">Basınç / C_rr</span><span class="spec-v">{p_b:g} {unit} • {float(sim_b['c_rr']):.4f}</span></div>
-            <div class="spec-line"><span class="spec-k">Net Batarya / Kütle</span><span class="spec-v">{float(car_b['battery']):.1f} kWh / {int(car_b['mass'])} kg</span></div>
-            <div class="spec-line"><span class="spec-k">Cd / Ön Alan</span><span class="spec-v">{float(car_b['cd']):.3f} / {float(car_b['area']):.2f} m²</span></div>
+            <div class="spec-line"><span class="spec-k">Net Batarya / Kütle</span><span class="spec-v">{float(var_b['battery']):.1f} kWh / {int(var_b['mass'])} kg</span></div>
+            <div class="spec-line"><span class="spec-k">Cd / Ön Alan</span><span class="spec-v">{float(var_b['cd']):.3f} / {float(var_b['area']):.2f} m²</span></div>
             <div class="spec-line"><span class="spec-k">Maks. DC Hızlı Şarj</span><span class="spec-v">{bat_b['dc_max']}</span></div>
         </div>
         """, unsafe_allow_html=True)
 
     st.write("")
-    st.markdown(f"#### Şehir Rotalarında Tutar Karşılaştırması ({car_a_name} vs. {car_b_name})")
+    st.markdown(f"#### Şehir Rotalarında Tutar Karşılaştırması ({label_a} vs. {label_b})")
 
     for r_name, dist in CITY_ROUTES.items():
         if r_name == "Özel Mesafe Gir (Manuel)":
@@ -1346,9 +1543,9 @@ with tab_vs:
         cb_city = ((c_b / 100.0) * dist) * kwh_price
         diff_city = cb_city - ca_city
         if diff_city > 1:
-            cheaper_txt, cheaper_col = f"{car_a_name}: {abs(diff_city):,.0f} TL daha az", col_primary
+            cheaper_txt, cheaper_col = f"{label_a}: {abs(diff_city):,.0f} TL daha az", col_primary
         elif diff_city < -1:
-            cheaper_txt, cheaper_col = f"{car_b_name}: {abs(diff_city):,.0f} TL daha az", col_secondary
+            cheaper_txt, cheaper_col = f"{label_b}: {abs(diff_city):,.0f} TL daha az", col_secondary
         else:
             cheaper_txt, cheaper_col = "Eşit tutar", fg_sub
 
@@ -1359,8 +1556,8 @@ with tab_vs:
                 <span style="font-size:0.8rem;font-weight:600;color:{cheaper_col};">{cheaper_txt}</span>
             </div>
             <div class="route-meta">
-                <span><strong style="color:{col_primary};">A ({car_a_name}):</strong> {ca_city:,.0f} TL</span>
-                <span><strong style="color:{col_secondary};">B ({car_b_name}):</strong> {cb_city:,.0f} TL</span>
+                <span><strong style="color:{col_primary};">A ({label_a}):</strong> {ca_city:,.0f} TL</span>
+                <span><strong style="color:{col_secondary};">B ({label_b}):</strong> {cb_city:,.0f} TL</span>
             </div>
         </div>
         """, unsafe_allow_html=True)
