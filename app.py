@@ -1,7 +1,6 @@
 import streamlit as st
 import numpy as np
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 
 st.set_page_config(
     page_title="EV Lastik Basıncı & Menzil Simülatörü",
@@ -15,21 +14,21 @@ st.markdown("""
 <style>
     .main-header {
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0284c7 100%);
-        padding: 1.5rem 2rem;
+        padding: 1.4rem 1.8rem;
         border-radius: 16px;
         color: white;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.2rem;
         box-shadow: 0 10px 25px rgba(2, 132, 199, 0.2);
     }
     .main-header h1 {
         margin: 0;
-        font-size: 1.9rem;
+        font-size: 1.75rem;
         font-weight: 700;
     }
     .main-header p {
         margin: 0.4rem 0 0 0;
         color: #cbd5e1;
-        font-size: 1rem;
+        font-size: 0.95rem;
     }
     .car-badge {
         display: inline-block;
@@ -38,31 +37,35 @@ st.markdown("""
         color: #7dd3fc;
         padding: 0.25rem 0.75rem;
         border-radius: 999px;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         font-weight: 600;
-        margin-bottom: 0.6rem;
+        margin-bottom: 0.5rem;
     }
     .metric-card {
         background-color: #1e293b;
         border: 1px solid #334155;
         border-radius: 14px;
-        padding: 1.1rem 1.2rem;
+        padding: 1rem 1.1rem;
         box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        min-height: 118px;
     }
     .metric-label {
         color: #94a3b8;
-        font-size: 0.85rem;
-        font-weight: 500;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
         margin-bottom: 0.25rem;
     }
     .metric-value {
         color: #f8fafc;
-        font-size: 1.65rem;
+        font-size: 1.5rem;
         font-weight: 700;
+        line-height: 1.2;
     }
     .metric-sub {
-        font-size: 0.82rem;
-        margin-top: 0.25rem;
+        font-size: 0.8rem;
+        margin-top: 0.3rem;
+        line-height: 1.25;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -144,7 +147,6 @@ car = EV_PROFILES[selected_car]
 st.sidebar.caption(f"📌 {car['segment']} | Lastik: {car['tire']}")
 st.sidebar.divider()
 
-# Lastik Basıncı Ayarları
 st.sidebar.subheader("🛞 Lastik Basıncı")
 unit = st.sidebar.radio("Birim", ["bar", "PSI"], horizontal=True)
 
@@ -170,7 +172,6 @@ else:
 
 st.sidebar.divider()
 
-# Sürüş Koşulları
 st.sidebar.subheader("🛣️ Sürüş Koşulları")
 speed_kmh = st.sidebar.slider("Ortalama Hız (km/s)", min_value=30, max_value=160, value=90, step=5)
 slope_deg = st.sidebar.slider("Yol Eğimi (derece)", min_value=-6.0, max_value=10.0, value=0.0, step=0.5)
@@ -185,34 +186,27 @@ with st.sidebar.expander("🔧 Gelişmiş Araç Teknik Verileri"):
     c_rr_ref = st.number_input("Referans C_rr", min_value=0.005, max_value=0.020, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
     drivetrain_eff = st.slider("Aktarma Organı Verimi (%)", min_value=80, max_value=96, value=90) / 100.0
 
-# --- Fizik Hesaplama Fonksiyonu ---
+# --- Dizi ve Tekil Değerlerle Uyumlu Fizik Hesaplama Fonksiyonu ---
 def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grade_deg, temp_celsius, aux_power_kw, eff):
     g = 9.81
-    # Sıcaklığa bağlı hava yoğunluğu (kg/m³)
     rho = 1.293 * (273.15 / (273.15 + temp_celsius))
     theta = np.radians(grade_deg)
     v_ms = v_kmh / 3.6
 
-    # Basınca bağlı yuvarlanma direnci katsayısı
     alpha = 0.80
-    c_rr = crr0 * ((p_ref / np.maximum(p_curr, 0.1)) ** alpha)
+    p_arr = np.asarray(p_curr, dtype=float)
+    c_rr = crr0 * ((p_ref / np.maximum(p_arr, 0.1)) ** alpha)
 
-    # Kuvvetler (N)
     f_rr = c_rr * m_kg * g * np.cos(theta)
     f_aero = 0.5 * rho * cd_val * area_m2 * (v_ms ** 2)
     f_grade = m_kg * g * np.sin(theta)
 
-    # Tekerlekteki güçler (kW)
     p_rr_kw = (f_rr * v_ms) / 1000.0
     p_aero_kw = (f_aero * v_ms) / 1000.0
     p_grade_kw = (f_grade * v_ms) / 1000.0
 
     mech_power_kw = p_rr_kw + p_aero_kw + p_grade_kw
-    if mech_power_kw >= 0:
-        bat_drive_kw = mech_power_kw / eff
-    else:
-        # Yokuş aşağı rejeneratif frenleme (~%65 geri kazanım)
-        bat_drive_kw = mech_power_kw * 0.65
+    bat_drive_kw = np.where(mech_power_kw >= 0, mech_power_kw / eff, mech_power_kw * 0.65)
 
     total_bat_kw = np.maximum(bat_drive_kw + aux_power_kw, 0.5)
     cons_100km = (total_bat_kw / v_kmh) * 100.0
@@ -239,7 +233,17 @@ ideal_res = simulate_ev(
     cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
 )
 
-range_diff = curr_res["range_km"] - ideal_res["range_km"]
+range_val = float(curr_res["range_km"])
+ideal_range_val = float(ideal_res["range_km"])
+cons_val = float(curr_res["cons_100km"])
+total_kw_val = float(curr_res["total_kw"])
+c_rr_val = float(curr_res["c_rr"])
+f_rr_val = float(curr_res["f_rr"])
+p_rr_val = float(curr_res["p_rr_kw"])
+p_aero_val = float(curr_res["p_aero_kw"])
+p_grade_val = float(curr_res["p_grade_kw"])
+
+range_diff = range_val - ideal_range_val
 pct_diff = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
 
 # --- Üst Başlık Kartı ---
@@ -259,7 +263,7 @@ elif pct_diff < -3:
 elif pct_diff > 12:
     st.info(f"ℹ️ Basınç ideal değerin **%{pct_diff:.0f} üzerinde**. Menzil **+{range_diff:.0f} km** artsa da yol tutuşu ve konfor azalabilir.")
 else:
-    st.success(f"✅ Lastik basıncı ideal aralıkta ({current_pressure} {unit}). Tahmini menzil: **{curr_res['range_km']:.0f} km**.")
+    st.success(f"✅ Lastik basıncı ideal aralıkta ({current_pressure} {unit}). Tahmini menzil: **{range_val:.0f} km**.")
 
 # --- 4 Ana Metrik Kartı ---
 c1, c2, c3, c4 = st.columns(4)
@@ -269,7 +273,7 @@ with c1:
     st.markdown(f"""
     <div class="metric-card">
         <div class="metric-label">TAHMİNİ MENZİL</div>
-        <div class="metric-value">{curr_res['range_km']:.0f} km</div>
+        <div class="metric-value">{range_val:.0f} km</div>
         <div class="metric-sub" style="color:{diff_color};">{range_diff:+.0f} km (ideale göre)</div>
     </div>
     """, unsafe_allow_html=True)
@@ -278,33 +282,33 @@ with c2:
     st.markdown(f"""
     <div class="metric-card">
         <div class="metric-label">ENERJİ TÜKETİMİ</div>
-        <div class="metric-value">{curr_res['cons_100km']:.1f} <span style="font-size:1rem;">kWh/100km</span></div>
-        <div class="metric-sub" style="color:#94a3b8;">Toplam Güç: {curr_res['total_kw']:.1f} kW</div>
+        <div class="metric-value">{cons_val:.1f} <span style="font-size:0.95rem;">kWh/100km</span></div>
+        <div class="metric-sub" style="color:#94a3b8;">Toplam Güç: {total_kw_val:.1f} kW</div>
     </div>
     """, unsafe_allow_html=True)
 
 with c3:
     st.markdown(f"""
     <div class="metric-card">
-        <div class="metric-label">YUVARLANMA DİRENCİ (C_rr)</div>
-        <div class="metric-value">{curr_res['c_rr']:.4f}</div>
-        <div class="metric-sub" style="color:#94a3b8;">Kuvvet: {curr_res['f_rr']:.0f} N ({curr_res['p_rr_kw']:.2f} kW)</div>
+        <div class="metric-label">YUVARLANMA (C_rr)</div>
+        <div class="metric-value">{c_rr_val:.4f}</div>
+        <div class="metric-sub" style="color:#94a3b8;">{f_rr_val:.0f} N ({p_rr_val:.2f} kW)</div>
     </div>
     """, unsafe_allow_html=True)
 
 with c4:
-    rr_share = (curr_res['p_rr_kw'] / max(curr_res['p_rr_kw'] + curr_res['p_aero_kw'], 0.01)) * 100
+    rr_share = (p_rr_val / max(p_rr_val + p_aero_val, 0.01)) * 100
     st.markdown(f"""
     <div class="metric-card">
         <div class="metric-label">YUVARLANMA PAYI</div>
         <div class="metric-value">%{rr_share:.0f}</div>
-        <div class="metric-sub" style="color:#94a3b8;">Aero Güç: {curr_res['p_aero_kw']:.2f} kW</div>
+        <div class="metric-sub" style="color:#94a3b8;">Aero Güç: {p_aero_val:.2f} kW</div>
     </div>
     """, unsafe_allow_html=True)
 
 st.write("")
 
-# --- Grafikler: Sol (Basınç-Menzil Eğrisi), Sağ (Menzil Göstergesi & Güç Dağılımı) ---
+# --- Grafikler: Sol (Basınç-Menzil Eğrisi), Sağ (Menzil Göstergesi) ---
 col_left, col_right = st.columns([1.4, 1])
 
 with col_left:
@@ -333,10 +337,10 @@ with col_left:
     )
     fig_curve.add_trace(go.Scatter(
         x=[current_pressure],
-        y=[curr_res["range_km"]],
+        y=[range_val],
         mode="markers+text",
         marker=dict(size=13, color="#f43f5e", line=dict(width=2, color="white")),
-        text=[f"{curr_res['range_km']:.0f} km"],
+        text=[f"{range_val:.0f} km"],
         textposition="top center",
         name="Mevcut Durum"
     ))
@@ -352,11 +356,11 @@ with col_left:
     st.plotly_chart(fig_curve, use_container_width=True)
 
 with col_right:
-    max_gauge = round(ideal_res["range_km"] * 1.25, -1)
+    max_gauge = max(round(ideal_range_val * 1.25, -1), 100)
     fig_gauge = go.Figure(go.Indicator(
         mode="gauge+number+delta",
-        value=round(curr_res["range_km"]),
-        delta={"reference": round(ideal_res["range_km"]), "suffix": " km"},
+        value=round(range_val),
+        delta={"reference": round(ideal_range_val), "suffix": " km"},
         number={"suffix": " km", "font": {"size": 36}},
         title={"text": f"{selected_car} Menzil Göstergesi", "font": {"size": 16}},
         gauge={
@@ -370,7 +374,7 @@ with col_right:
             "threshold": {
                 "line": {"color": "#4ade80", "width": 4},
                 "thickness": 0.75,
-                "value": ideal_res["range_km"]
+                "value": ideal_range_val
             }
         }
     ))
@@ -386,10 +390,10 @@ col_b1, col_b2 = st.columns(2)
 
 with col_b1:
     labels = ["Yuvarlanma Direnci", "Hava Sürtünmesi (Aero)", "Klima & Sistemler"]
-    values = [max(curr_res["p_rr_kw"], 0), max(curr_res["p_aero_kw"], 0), max(aux_kw, 0)]
-    if curr_res["p_grade_kw"] > 0:
+    values = [max(p_rr_val, 0.0), max(p_aero_val, 0.0), max(float(aux_kw), 0.0)]
+    if p_grade_val > 0:
         labels.append("Yokuş Tırmanma")
-        values.append(curr_res["p_grade_kw"])
+        values.append(p_grade_val)
 
     fig_pie = go.Figure(data=[go.Pie(
         labels=labels,
@@ -406,13 +410,13 @@ with col_b1:
     st.plotly_chart(fig_pie, use_container_width=True)
 
 with col_b2:
-    speeds = np.array([50, 70, 90, 110, 130, 150])
+    speeds = [50, 70, 90, 110, 130, 150]
     r_curr_speeds = [
-        simulate_ev(current_pressure, ref_pressure, s, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["range_km"]
+        float(simulate_ev(current_pressure, ref_pressure, s, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["range_km"])
         for s in speeds
     ]
     r_ideal_speeds = [
-        simulate_ev(ref_pressure, ref_pressure, s, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["range_km"]
+        float(simulate_ev(ref_pressure, ref_pressure, s, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["range_km"])
         for s in speeds
     ]
 
