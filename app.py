@@ -3,8 +3,8 @@ import numpy as np
 import plotly.graph_objects as go
 
 st.set_page_config(
-    page_title="EV Telemetri • Batarya, Rota & Lastik Analizi",
-    page_icon="◈",
+    page_title="EV Analiz ve Telemetri Platformu",
+    page_icon="■",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -23,7 +23,7 @@ EV_PROFILES = {
         "wltp_km": 623,
         "tire": "235/45 R19",
         "bat_model": {
-            "pack_name": "Siro / Farasis 88.5 kWh Yüksek Enerji Paketi",
+            "pack_name": "Siro / Farasis 88.5 kWh Batarya Paketi",
             "chemistry": "NMC (Nikel Manganez Kobalt)",
             "architecture": "400 V",
             "nominal_v": "360–400 V",
@@ -32,7 +32,7 @@ EV_PROFILES = {
             "rows": 2,
             "cols": 4,
             "dc_max": "180 kW DC (%20-80 ~27 dk)",
-            "note": "0.24 Cd fastback gövde ve 88.5 kWh Siro batarya ile 623 km'ye varan WLTP menzil sunar."
+            "note": "0.24 Cd fastback gövde ve 88.5 kWh Siro batarya ile 623 km'ye kadar WLTP menzil sunar."
         }
     },
     "Togg T10F V2 4More (AWD)": {
@@ -47,7 +47,7 @@ EV_PROFILES = {
         "wltp_km": 523,
         "tire": "235/45 R19",
         "bat_model": {
-            "pack_name": "Siro / Farasis 88.5 kWh Çift Motor Performans Paketi",
+            "pack_name": "Siro / Farasis 88.5 kWh Çift Motor Paketi",
             "chemistry": "NMC (Nikel Manganez Kobalt)",
             "architecture": "400 V",
             "nominal_v": "360–400 V",
@@ -315,20 +315,20 @@ CITY_ROUTES = {
     "Özel Mesafe Gir (Manuel)": 250
 }
 
-# --- Sade, Tek Vurgulu Monokrom-Çelik Palet ---
-bg_main = "#090b0f"
-bg_sidebar = "#0d1016"
-bg_card = "#11151d"
-bg_elev = "#171c26"
-line_col = "#222936"
+# --- Kurumsal Mühendislik Paleti ---
+bg_main = "#0b0e13"
+bg_sidebar = "#0f131a"
+bg_card = "#131822"
+bg_elev = "#19202d"
+line_col = "#252e3f"
 fg_main = "#f1f5f9"
-fg_sub = "#8b95a5"
-grid_col = "#1a202c"
+fg_sub = "#94a3b8"
+grid_col = "#1e2636"
 tpl = "plotly_dark"
 
-accent = "#38bdf8"       # Tek ana teknik vurgu (buz mavisi)
-accent_dim = "#64748b"   # İkincil çelik gri
-fill_rgba = "rgba(56, 189, 248, 0.10)"
+accent = "#60a5fa"       # Kurumsal çelik mavisi
+accent_muted = "#475569"
+fill_rgba = "rgba(96, 165, 250, 0.12)"
 band_rgba = "rgba(148, 163, 184, 0.10)"
 
 pos_col = "#34d399"
@@ -338,8 +338,8 @@ warn_box_bg = "rgba(251, 191, 36, 0.06)"
 crit_box_bg = "rgba(248, 113, 113, 0.08)"
 
 # --- Kenar Çubuğu ---
-st.sidebar.markdown("### KONTROL PANELİ")
-st.sidebar.caption("Sürüş, basınç ve tarife parametreleri")
+st.sidebar.markdown("## Parametreler")
+st.sidebar.caption("Sürüş, basınç ve enerji tarifesi girdileri.")
 st.sidebar.divider()
 
 unit = st.sidebar.radio("Basınç Birimi", ["PSI", "bar"], horizontal=True)
@@ -352,14 +352,14 @@ car = EV_PROFILES[selected_car]
 
 if unit == "PSI":
     ref_pressure = float(car["ref_psi"])
-    st.sidebar.caption(f"Referans: **{ref_pressure:g} PSI** ({car['ref_bar']} bar)")
+    st.sidebar.caption(f"Fabrika referansı: **{ref_pressure:g} PSI** ({car['ref_bar']} bar)")
     current_pressure = st.sidebar.slider(
         "Lastik Basıncı (PSI)",
         min_value=24.0, max_value=46.0, value=ref_pressure, step=0.5
     )
 else:
     ref_pressure = float(car["ref_bar"])
-    st.sidebar.caption(f"Referans: **{ref_pressure:g} bar** ({car['ref_psi']:g} PSI)")
+    st.sidebar.caption(f"Fabrika referansı: **{ref_pressure:g} bar** ({car['ref_psi']:g} PSI)")
     current_pressure = st.sidebar.slider(
         "Lastik Basıncı (bar)",
         min_value=1.6, max_value=3.2, value=ref_pressure, step=0.05
@@ -466,7 +466,7 @@ def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grad
 h_col1, h_col2 = st.columns([2.3, 1], vertical_alignment="bottom")
 with h_col1:
     chosen = st.selectbox(
-        "ARAÇ MODELİ",
+        "Araç Modeli",
         list(EV_PROFILES.keys()),
         key="selected_car"
     )
@@ -513,13 +513,13 @@ diff_base_pct = (diff_base_km / max(base_km, 1.0)) * 100.0
 p_diff_pct = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
 
 if abs(p_diff_pct) <= 3.0:
-    status_label = "BASINÇ NORMAL"
+    status_label = "Referans Aralıkta"
     status_col = pos_col
 elif p_diff_pct < -3.0:
-    status_label = f"DÜŞÜK BASINÇ ({p_diff_pct:+.1f}%)"
+    status_label = f"Düşük Basınç ({p_diff_pct:+.1f}%)"
     status_col = neg_col if p_diff_pct <= -15.0 else warn_col
 else:
-    status_label = f"YÜKSEK BASINÇ ({p_diff_pct:+.1f}%)"
+    status_label = f"Yüksek Basınç ({p_diff_pct:+.1f}%)"
     status_col = neg_col if p_diff_pct >= 15.0 else warn_col
 
 with h_col2:
@@ -527,13 +527,13 @@ with h_col2:
     <div style="text-align:right;padding-bottom:0.4rem;">
         <span style="display:inline-block;padding:0.26rem 0.75rem;border-radius:6px;
         border:1px solid {line_col};color:{fg_sub};background:{bg_card};
-        font-size:0.74rem;font-weight:600;letter-spacing:0.04em;">
+        font-size:0.75rem;font-weight:600;">
             {car['segment']} &nbsp;|&nbsp; <span style="color:{status_col};">{status_label}</span>
         </span>
     </div>
     """, unsafe_allow_html=True)
 
-# --- Sade Monokrom-Çelik CSS ---
+# --- Kurumsal CSS ---
 st.markdown(f"""
 <style>
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
@@ -568,7 +568,7 @@ st.markdown(f"""
         padding: 0.42rem 0.95rem !important;
         color: {fg_sub} !important;
         font-weight: 600 !important;
-        font-size: 0.84rem !important;
+        font-size: 0.85rem !important;
     }}
     [aria-selected="true"] {{
         background-color: {bg_elev} !important;
@@ -593,9 +593,9 @@ st.markdown(f"""
         padding: 0.9rem 1.05rem;
     }}
     .hud-lbl {{
-        font-size: 0.68rem;
+        font-size: 0.69rem;
         font-weight: 600;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
         color: {fg_sub};
     }}
@@ -764,10 +764,10 @@ st.markdown(f"""
         padding: 0.8rem 1rem;
     }}
     .win-k {{
-        font-size: 0.68rem;
+        font-size: 0.69rem;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.07em;
+        letter-spacing: 0.06em;
         color: {fg_sub};
     }}
     .win-v {{
@@ -813,20 +813,20 @@ chart_font = dict(family="Inter, system-ui, sans-serif", color=fg_main, size=12)
 
 # --- 3 SEKME ---
 tab_hud, tab_city, tab_vs = st.tabs([
-    "[01] TELEMETRİ & BATARYA",
-    "[02] ŞEHİR MALİYET REHBERİ",
-    "[03] İKİ ARAÇ KIYASLAMA"
+    "Menzil, Batarya & Lastik Analizi",
+    "Şehir Maliyet Rehberi",
+    "İki Araç Kıyaslama"
 ])
 
 # ==============================================================================
-# SEKME 1: TELEMETRİ & BATARYA
+# SEKME 1: MENZİL, BATARYA & LASTİK ANALİZİ
 # ==============================================================================
 with tab_hud:
     if p_diff_pct > 3.0:
         is_high_risk = p_diff_pct >= 15.0
         box_bg = crit_box_bg if is_high_risk else warn_box_bg
         box_border = neg_col if is_high_risk else warn_col
-        sev_text = "KRİTİK FAZLA BASINÇ UYARISI" if is_high_risk else "YÜKSEK LASTİK BASINCI RİSKLERİ"
+        sev_text = "Kritik Fazla Basınç Uyarısı" if is_high_risk else "Yüksek Lastik Basıncı Riskleri"
         grip_loss_est = min((p_diff_pct - 3.0) * 0.65, 22.0)
         comfort_loss_est = min((p_diff_pct - 3.0) * 1.15, 38.0)
 
@@ -837,19 +837,19 @@ with tab_hud:
             </div>
             <div class="over-grid">
                 <div class="over-item">
-                    <div class="over-item-title">01 / Orta Sırt Aşınması</div>
+                    <div class="over-item-title">Orta Sırt Aşınması</div>
                     <div class="over-item-desc">Lastik sırtının orta bölgesi zemine daha çok baskı yapar; merkez dişler yanaklara göre daha hızlı erir.</div>
                 </div>
                 <div class="over-item">
-                    <div class="over-item-title">02 / Tutunma & Fren (~%{grip_loss_est:.0f})</div>
+                    <div class="over-item-title">Tutunma ve Fren Kaybı (~%{grip_loss_est:.0f})</div>
                     <div class="over-item-desc">Temas alanı küçülür; ıslak veya kaygan yolda yanal tutunma düşer ve fren mesafesi uzayabilir.</div>
                 </div>
                 <div class="over-item">
-                    <div class="over-item-title">03 / Sert Süspansiyon (~%{comfort_loss_est:.0f})</div>
+                    <div class="over-item-title">Sert Süspansiyon ve Darbe (~%{comfort_loss_est:.0f} sertlik)</div>
                     <div class="over-item-desc">Esneklik azaldığı için kasis ve çukur darbeleri süspansiyon ile janta daha sert iletilir.</div>
                 </div>
                 <div class="over-item">
-                    <div class="over-item-title">04 / Isı & Basınç Artışı</div>
+                    <div class="over-item-title">Isı ve Basınç Artışı Riski</div>
                     <div class="over-item-desc">Uzun yol, yüksek hız ({speed_kmh} km/s) veya sıcak havada ({temp_c}°C) lastik içi basınç daha da yükselir.</div>
                 </div>
             </div>
@@ -859,22 +859,22 @@ with tab_hud:
     st.markdown(f"""
     <div class="hud-strip">
         <div class="hud-tile">
-            <div class="hud-lbl">TAHMİNİ MENZİL</div>
+            <div class="hud-lbl">Tahmini Menzil</div>
             <div class="hud-num">{range_km:.0f} <span style="font-size:0.9rem;color:{fg_sub};">km</span></div>
             <div class="hud-sub">Baz koşula göre: <strong style="color:{pos_col if diff_base_km >= 0 else neg_col};">{diff_base_km:+.0f} km</strong> ({diff_base_pct:+.1f}%)</div>
         </div>
         <div class="hud-tile">
-            <div class="hud-lbl">TÜKETİM & MALİYET</div>
+            <div class="hud-lbl">Enerji Tüketimi & Maliyet</div>
             <div class="hud-num">{cons_kwh:.1f} <span style="font-size:0.88rem;color:{fg_sub};">kWh/100</span></div>
-            <div class="hud-sub">100 km bedeli: <strong style="color:{accent};">{(cons_kwh * kwh_price):.1f} TL</strong> ({total_kw:.1f} kW)</div>
+            <div class="hud-sub">100 km maliyeti: <strong style="color:{accent};">{(cons_kwh * kwh_price):.1f} TL</strong> ({total_kw:.1f} kW)</div>
         </div>
         <div class="hud-tile">
-            <div class="hud-lbl">LASTİK BASINCI & C_RR</div>
+            <div class="hud-lbl">Lastik Basıncı & C_rr</div>
             <div class="hud-num">{current_pressure:g} <span style="font-size:0.88rem;color:{fg_sub};">{unit}</span></div>
             <div class="hud-sub">C_rr: <strong>{c_rr_now:.4f}</strong> • Ref: {ref_pressure:g} {unit}</div>
         </div>
         <div class="hud-tile">
-            <div class="hud-lbl">AERO & YUVARLANMA YÜKÜ</div>
+            <div class="hud-lbl">Aerodinamik & Yuvarlanma</div>
             <div class="hud-num">{(p_aero_now + p_rr_now):.1f} <span style="font-size:0.88rem;color:{fg_sub};">kW</span></div>
             <div class="hud-sub">Aero: {p_aero_now:.1f} kW • Yuvarlanma: {p_rr_now:.1f} kW</div>
         </div>
@@ -923,7 +923,7 @@ with tab_hud:
                     y=[rows - r - 0.5],
                     mode="text",
                     text=[f"M{idx}" if cols <= 8 else f"B{idx}"],
-                    textfont=dict(color="#090b0f", size=10 if cols <= 8 else 8),
+                    textfont=dict(color="#0b0e13", size=10 if cols <= 8 else 8),
                     hovertemplate=(
                         f"{'Modül' if cols <= 8 else 'Blade Grubu'} #{idx}<br>"
                         f"Enerji: {mod_kwh:.2f} kWh<br>"
@@ -964,7 +964,7 @@ with tab_hud:
         annotation_position="top left",
         annotation_font=dict(size=11, color=fg_sub)
     )
-    fig_line.add_vline(x=ref_pressure, line_dash="dash", line_width=1.4, line_color=accent_dim)
+    fig_line.add_vline(x=ref_pressure, line_dash="dash", line_width=1.4, line_color=accent_muted)
     fig_line.add_trace(go.Scatter(
         x=p_axis, y=y_vals, mode="lines",
         line=dict(color=accent, width=2.5, shape="spline"),
@@ -993,7 +993,7 @@ with tab_hud:
 # SEKME 2: ŞEHİR MALİYET REHBERİ
 # ==============================================================================
 with tab_city:
-    st.markdown(f"### {chosen} — Şehirler Arası Maliyet & Menzil")
+    st.markdown(f"### {chosen} — Şehirler Arası Maliyet ve Menzil Rehberi")
     st.caption(
         f"Araç: **{chosen}** • Hız: **{speed_kmh} km/s** • Basınç: **{current_pressure:g} {unit}** • "
         f"Tarife: **{kwh_price:.2f} TL/kWh** • Menzil: **{range_km:.0f} km**"
@@ -1001,7 +1001,7 @@ with tab_city:
 
     rc_left, rc_right = st.columns([1.4, 1], gap="large")
     with rc_left:
-        selected_route = st.selectbox("Güzergah", list(CITY_ROUTES.keys()), index=2)
+        selected_route = st.selectbox("Güzergah Seçin", list(CITY_ROUTES.keys()), index=2)
     with rc_right:
         if selected_route == "Özel Mesafe Gir (Manuel)":
             route_km = st.number_input("Özel Mesafe (km)", min_value=20, max_value=2000, value=250, step=10)
@@ -1018,22 +1018,22 @@ with tab_city:
     st.markdown(f"""
     <div class="hud-strip">
         <div class="hud-tile">
-            <div class="hud-lbl">ROTA TUTARI</div>
+            <div class="hud-lbl">Rota Tutarı</div>
             <div class="hud-num">{trip_cost_tl:,.0f} <span style="font-size:0.88rem;color:{fg_sub};">TL</span></div>
             <div class="hud-sub">{route_km} km • {trip_kwh:.1f} kWh</div>
         </div>
         <div class="hud-tile">
-            <div class="hud-lbl">KM BAŞI MALİYET</div>
+            <div class="hud-lbl">Km Başı Maliyet</div>
             <div class="hud-num">{(trip_cost_tl / max(route_km, 1)):.2f} <span style="font-size:0.88rem;color:{fg_sub};">TL/km</span></div>
             <div class="hud-sub">Birim tarife: {kwh_price:.2f} TL/kWh</div>
         </div>
         <div class="hud-tile">
-            <div class="hud-lbl">ŞARJ DURUMU</div>
-            <div class="hud-num" style="font-size:1.2rem;">{"TEK ŞARJ" if route_km <= safe_single_charge_km else f"~{int(np.ceil((route_km - safe_single_charge_km) / max(range_km * 0.70, 50.0)))} ŞARJ MOLA"}</div>
-            <div class="hud-sub">Güvenli tek şarj: {safe_single_charge_km:.0f} km</div>
+            <div class="hud-lbl">Şarj Mola Durumu</div>
+            <div class="hud-num" style="font-size:1.2rem;">{"Tek Şarjla Varır" if route_km <= safe_single_charge_km else f"~{int(np.ceil((route_km - safe_single_charge_km) / max(range_km * 0.70, 50.0)))} Şarj Molası"}</div>
+            <div class="hud-sub">Güvenli tek şarj sınırı: {safe_single_charge_km:.0f} km</div>
         </div>
         <div class="hud-tile">
-            <div class="hud-lbl">BASINÇ FARKI</div>
+            <div class="hud-lbl">Basınç Maliyet Farkı</div>
             <div class="hud-num" style="color:{neg_col if cost_diff_tl > 1 else (pos_col if cost_diff_tl < -1 else fg_main)};">{cost_diff_tl:+.1f} <span style="font-size:0.88rem;color:{fg_sub};">TL</span></div>
             <div class="hud-sub">Referans basınçta: {ideal_trip_cost_tl:,.0f} TL</div>
         </div>
@@ -1160,17 +1160,17 @@ with tab_vs:
     st.markdown(f"""
     <div class="win-banner">
         <div class="win-box">
-            <div class="win-k">MENZİL ÜSTÜNLÜĞÜ</div>
+            <div class="win-k">Menzil Karşılaştırması</div>
             <div class="win-v">{win_range_title}</div>
             <div class="win-d">{win_range_sub}</div>
         </div>
         <div class="win-box">
-            <div class="win-k">TÜKETİM ÜSTÜNLÜĞÜ</div>
+            <div class="win-k">Tüketim Karşılaştırması</div>
             <div class="win-v">{win_eff_title}</div>
             <div class="win-d">{win_eff_sub}</div>
         </div>
         <div class="win-box">
-            <div class="win-k">ROTA MALİYETİ ({route_km} KM)</div>
+            <div class="win-k">Rota Maliyeti ({route_km} km)</div>
             <div class="win-v">{win_cost_title}</div>
             <div class="win-d">{win_cost_sub}</div>
         </div>
@@ -1198,7 +1198,7 @@ with tab_vs:
             </div>
             <div class="tug-bar-wrap">
                 <div style="width:{pct_a:.1f}%;background:{accent};border-radius:999px;"></div>
-                <div style="width:{pct_b:.1f}%;background:{accent_dim};border-radius:999px;"></div>
+                <div style="width:{pct_b:.1f}%;background:{accent_muted};border-radius:999px;"></div>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -1212,7 +1212,7 @@ with tab_vs:
         mola_a = "Tek şarjla varır" if route_km <= safe_a else f"~{int(np.ceil((route_km - safe_a) / max(r_a * 0.70, 50.0)))} şarj molası"
         st.markdown(f"""
         <div class="dual-card" style="border-top:2px solid {accent};">
-            <div style="font-size:1rem;font-weight:700;color:{fg_main};">ARAÇ A — {car_a_name}</div>
+            <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç A — {car_a_name}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_a['segment']} • {bat_a['architecture']} • {bat_a['chemistry']}</div>
             <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{accent};">{r_a:.0f} km / {car_a['wltp_km']} km</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_a:.1f} kWh / 100 km</span></div>
@@ -1228,8 +1228,8 @@ with tab_vs:
         safe_b = r_b * 0.90
         mola_b = "Tek şarjla varır" if route_km <= safe_b else f"~{int(np.ceil((route_km - safe_b) / max(r_b * 0.70, 50.0)))} şarj molası"
         st.markdown(f"""
-        <div class="dual-card" style="border-top:2px solid {accent_dim};">
-            <div style="font-size:1rem;font-weight:700;color:{fg_main};">ARAÇ B — {car_b_name}</div>
+        <div class="dual-card" style="border-top:2px solid {accent_muted};">
+            <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç B — {car_b_name}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
             <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v">{r_b:.0f} km ({r_b - r_a:+.0f} km) / {car_b['wltp_km']} km</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_b:.1f} kWh / 100 km ({c_b - c_a:+.1f})</span></div>
