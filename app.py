@@ -22,6 +22,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0095,
         "wltp_km": 623,
         "tire": "235/45 R19",
+        "accent": "#60a5fa",
+        "fill_rgba": "rgba(96, 165, 250, 0.12)",
         "bat_model": {
             "pack_name": "Siro / Farasis 88.5 kWh Batarya Paketi",
             "chemistry": "NMC (Nikel Manganez Kobalt)",
@@ -46,6 +48,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0098,
         "wltp_km": 523,
         "tire": "235/45 R19",
+        "accent": "#38bdf8",
+        "fill_rgba": "rgba(56, 189, 248, 0.12)",
         "bat_model": {
             "pack_name": "Siro / Farasis 88.5 kWh Çift Motor Paketi",
             "chemistry": "NMC (Nikel Manganez Kobalt)",
@@ -70,6 +74,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0105,
         "wltp_km": 523,
         "tire": "235/50 R19",
+        "accent": "#2dd4bf",
+        "fill_rgba": "rgba(45, 212, 191, 0.12)",
         "bat_model": {
             "pack_name": "Siro / Farasis Yüksek Enerji Paketi",
             "chemistry": "NMC (Nikel Manganez Kobalt)",
@@ -83,6 +89,84 @@ EV_PROFILES = {
             "note": "Günlük kullanımda %80 şarj sınırı NMC katot ömrünü korur; yüksek enerji yoğunluğu sunar."
         }
     },
+    "Tesla Model Y Long Range AWD": {
+        "segment": "C-SUV • AWD",
+        "mass": 1997,
+        "battery": 75.0,
+        "cd": 0.22,
+        "area": 2.46,
+        "ref_bar": 2.9,
+        "ref_psi": 42.0,
+        "c_rr_ref": 0.0088,
+        "wltp_km": 542,
+        "tire": "255/45 R19",
+        "accent": "#34d399",
+        "fill_rgba": "rgba(52, 211, 153, 0.12)",
+        "bat_model": {
+            "pack_name": "Tesla Yapısal / Modüler Uzun Menzil Paketi",
+            "chemistry": "NMC Lityum-İyon",
+            "architecture": "400 V",
+            "nominal_v": "355–400 V",
+            "form_factor": "Silindirik Hücreler",
+            "topology": "4 Modül • Isı Pompalı Sıvı Soğutma",
+            "rows": 1,
+            "cols": 4,
+            "dc_max": "250 kW DC (Supercharger)",
+            "note": "0.22 Cd gövde yapısı ve ısı pompası desteği ile otoyol ve kış koşullarında dengeli verimlilik sağlar."
+        }
+    },
+    "Tesla Model S Plaid": {
+        "segment": "E-Sedan • Tri-Motor AWD",
+        "mass": 2197,
+        "battery": 95.0,
+        "cd": 0.208,
+        "area": 2.34,
+        "ref_bar": 2.9,
+        "ref_psi": 42.0,
+        "c_rr_ref": 0.0092,
+        "wltp_km": 611,
+        "tire": "265/35 R21 • Ön: 255/35 R21",
+        "accent": "#fb7185",
+        "fill_rgba": "rgba(251, 113, 133, 0.12)",
+        "bat_model": {
+            "pack_name": "Tesla Yüksek Güçlü 100 kWh (95 kWh Net) Paket",
+            "chemistry": "NCA / NMC Yüksek Deşarj",
+            "architecture": "400 V Sınıfı",
+            "nominal_v": "350–400 V",
+            "form_factor": "Silindirik Hücreler",
+            "topology": "5 Modül • Üç Motorlu Aktarma Uyumu",
+            "rows": 1,
+            "cols": 5,
+            "dc_max": "250 kW DC (Supercharger)",
+            "note": "0.208 Cd sürtünme katsayısı ve 95 kWh net kapasite ile yüksek hızda kararlı aerodinamik verim sunar."
+        }
+    },
+    "Tesla Model 3 Long Range": {
+        "segment": "D-Sedan • AWD",
+        "mass": 1828,
+        "battery": 75.0,
+        "cd": 0.219,
+        "area": 2.22,
+        "ref_bar": 2.9,
+        "ref_psi": 42.0,
+        "c_rr_ref": 0.0085,
+        "wltp_km": 629,
+        "tire": "235/45 R18",
+        "accent": "#c084fc",
+        "fill_rgba": "rgba(192, 132, 252, 0.12)",
+        "bat_model": {
+            "pack_name": "Tesla 2170 Silindirik Uzun Menzil Paketi",
+            "chemistry": "NMC / NCA Yüksek Nikel",
+            "architecture": "400 V",
+            "nominal_v": "357 V",
+            "form_factor": "Silindirik 21700 (4.416 Hücre)",
+            "topology": "4 Uzun Modül • 96s46p Dizilim",
+            "rows": 1,
+            "cols": 4,
+            "dc_max": "250 kW DC (Supercharger V3/V4)",
+            "note": "4 adet tam boy modül içinde 96 seri × 46 paralel silindirik hücre ve şerit soğutma bulunur."
+        }
+    },
     "Opel Corsa-e (50 kWh / 136 hp)": {
         "segment": "B-Hatchback • FWD",
         "mass": 1530,
@@ -94,6 +178,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0102,
         "wltp_km": 337,
         "tire": "195/55 R16 • Tam yük arka: 3.1 bar / 45 PSI",
+        "accent": "#fbbf24",
+        "fill_rgba": "rgba(251, 191, 36, 0.12)",
         "bat_model": {
             "pack_name": "Stellantis e-CMP 50 kWh (Brüt) / 46.3 kWh (Net)",
             "chemistry": "NCM 523 Lityum-İyon",
@@ -118,6 +204,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0095,
         "wltp_km": 507,
         "tire": "235/55 R19",
+        "accent": "#a78bfa",
+        "fill_rgba": "rgba(167, 139, 250, 0.12)",
         "bat_model": {
             "pack_name": "Hyundai E-GMP 800V Modüler Paket",
             "chemistry": "NCM (SK On / LGES)",
@@ -131,30 +219,6 @@ EV_PROFILES = {
             "note": "697V yüksek gerilim sayesinde düşük akımla ultra hızlı şarj ve V2L güç çıkışı sağlar."
         }
     },
-    "Tesla Model 3 Long Range": {
-        "segment": "D-Sedan • AWD",
-        "mass": 1828,
-        "battery": 75.0,
-        "cd": 0.219,
-        "area": 2.22,
-        "ref_bar": 2.9,
-        "ref_psi": 42.0,
-        "c_rr_ref": 0.0085,
-        "wltp_km": 629,
-        "tire": "235/45 R18",
-        "bat_model": {
-            "pack_name": "Tesla 2170 Silindirik Uzun Menzil Paketi",
-            "chemistry": "NMC / NCA Yüksek Nikel",
-            "architecture": "400 V",
-            "nominal_v": "357 V",
-            "form_factor": "Silindirik 21700 (4.416 Hücre)",
-            "topology": "4 Uzun Modül • 96s46p Dizilim",
-            "rows": 1,
-            "cols": 4,
-            "dc_max": "250 kW DC (Supercharger V3/V4)",
-            "note": "4 adet tam boy modül içinde 96 seri × 46 paralel silindirik hücre ve şerit soğutma bulunur."
-        }
-    },
     "BYD Seal Excellence AWD": {
         "segment": "D-Sedan • AWD",
         "mass": 2185,
@@ -166,6 +230,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0090,
         "wltp_km": 520,
         "tire": "235/45 R19",
+        "accent": "#14b8a6",
+        "fill_rgba": "rgba(20, 184, 166, 0.12)",
         "bat_model": {
             "pack_name": "BYD Blade CTB (Cell-to-Body) Paketi",
             "chemistry": "LFP (Lityum Demir Fosfat)",
@@ -190,6 +256,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0100,
         "wltp_km": 503,
         "tire": "245/45 R20",
+        "accent": "#f59e0b",
+        "fill_rgba": "rgba(245, 158, 11, 0.12)",
         "bat_model": {
             "pack_name": "Porsche J1 Performance Battery Plus (93.4 kWh Brüt)",
             "chemistry": "NMC 721",
@@ -214,6 +282,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0095,
         "wltp_km": 528,
         "tire": "235/55 R19",
+        "accent": "#818cf8",
+        "fill_rgba": "rgba(129, 140, 248, 0.12)",
         "bat_model": {
             "pack_name": "Kia E-GMP 800V Yüksek Yoğunluklu Paket",
             "chemistry": "NCM (Nikel Kobalt Manganez)",
@@ -238,6 +308,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0098,
         "wltp_km": 476,
         "tire": "225/55 R18",
+        "accent": "#38bdf8",
+        "fill_rgba": "rgba(56, 189, 248, 0.12)",
         "bat_model": {
             "pack_name": "Geely SEA2 Extended Range 69 kWh (Brüt) / 64 kWh (Net)",
             "chemistry": "NMC (Nikel Manganez Kobalt)",
@@ -262,6 +334,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0098,
         "wltp_km": 450,
         "tire": "195/60 R18",
+        "accent": "#facc15",
+        "fill_rgba": "rgba(250, 204, 21, 0.12)",
         "bat_model": {
             "pack_name": "AmpR Medium (CMF-EV) 110 mm Ultra İnce Paket",
             "chemistry": "NMC (LG Energy Solution)",
@@ -286,6 +360,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0100,
         "wltp_km": 480,
         "tire": "Standart EV Lastiği",
+        "accent": "#94a3b8",
+        "fill_rgba": "rgba(148, 163, 184, 0.12)",
         "bat_model": {
             "pack_name": "Kullanıcı Tanımlı EV Batarya Paketi",
             "chemistry": "NMC / LFP Seçilebilir Mimari",
@@ -326,11 +402,7 @@ fg_sub = "#94a3b8"
 grid_col = "#1e2636"
 tpl = "plotly_dark"
 
-accent = "#60a5fa"       # Kurumsal çelik mavisi
-accent_muted = "#475569"
-fill_rgba = "rgba(96, 165, 250, 0.12)"
 band_rgba = "rgba(148, 163, 184, 0.10)"
-
 pos_col = "#34d399"
 neg_col = "#f87171"
 warn_col = "#fbbf24"
@@ -471,6 +543,8 @@ with h_col1:
         key="selected_car"
     )
 car = EV_PROFILES[chosen]
+accent = car["accent"]
+fill_rgba = car["fill_rgba"]
 bat = car["bat_model"]
 
 if not is_custom:
@@ -526,14 +600,14 @@ with h_col2:
     st.markdown(f"""
     <div style="text-align:right;padding-bottom:0.4rem;">
         <span style="display:inline-block;padding:0.26rem 0.75rem;border-radius:6px;
-        border:1px solid {line_col};color:{fg_sub};background:{bg_card};
+        border:1px solid {line_col};border-left:3px solid {accent};color:{fg_sub};background:{bg_card};
         font-size:0.75rem;font-weight:600;">
             {car['segment']} &nbsp;|&nbsp; <span style="color:{status_col};">{status_label}</span>
         </span>
     </div>
     """, unsafe_allow_html=True)
 
-# --- Kurumsal CSS ---
+# --- Kurumsal & Ayırt Edilebilir CSS ---
 st.markdown(f"""
 <style>
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
@@ -858,7 +932,7 @@ with tab_hud:
 
     st.markdown(f"""
     <div class="hud-strip">
-        <div class="hud-tile">
+        <div class="hud-tile" style="border-top:2px solid {accent};">
             <div class="hud-lbl">Tahmini Menzil</div>
             <div class="hud-num">{range_km:.0f} <span style="font-size:0.9rem;color:{fg_sub};">km</span></div>
             <div class="hud-sub">Baz koşula göre: <strong style="color:{pos_col if diff_base_km >= 0 else neg_col};">{diff_base_km:+.0f} km</strong> ({diff_base_pct:+.1f}%)</div>
@@ -915,7 +989,7 @@ with tab_hud:
                     x0=c + 0.08, x1=c + 0.92,
                     y0=rows - r - 0.88, y1=rows - r - 0.12,
                     fillcolor=accent,
-                    opacity=0.72,
+                    opacity=0.78,
                     line=dict(color=bg_card, width=1.5)
                 )
                 fig_pack.add_trace(go.Scatter(
@@ -964,7 +1038,7 @@ with tab_hud:
         annotation_position="top left",
         annotation_font=dict(size=11, color=fg_sub)
     )
-    fig_line.add_vline(x=ref_pressure, line_dash="dash", line_width=1.4, line_color=accent_muted)
+    fig_line.add_vline(x=ref_pressure, line_dash="dash", line_width=1.4, line_color=fg_sub)
     fig_line.add_trace(go.Scatter(
         x=p_axis, y=y_vals, mode="lines",
         line=dict(color=accent, width=2.5, shape="spline"),
@@ -1017,7 +1091,7 @@ with tab_city:
 
     st.markdown(f"""
     <div class="hud-strip">
-        <div class="hud-tile">
+        <div class="hud-tile" style="border-top:2px solid {accent};">
             <div class="hud-lbl">Rota Tutarı</div>
             <div class="hud-num">{trip_cost_tl:,.0f} <span style="font-size:0.88rem;color:{fg_sub};">TL</span></div>
             <div class="hud-sub">{route_km} km • {trip_kwh:.1f} kWh</div>
@@ -1085,7 +1159,7 @@ with tab_vs:
 
     all_cars = list(EV_PROFILES.keys())
     idx_a = all_cars.index(chosen)
-    idx_b = 2 if idx_a != 2 else 5
+    idx_b = 3 if idx_a != 3 else 4
 
     sel_col_a, sel_col_b = st.columns(2, gap="large")
 
@@ -1137,42 +1211,42 @@ with tab_vs:
     bat_a, bat_b = car_a["bat_model"], car_b["bat_model"]
 
     if abs(r_a - r_b) < 1.0:
-        win_range_title, win_range_sub = "Eşit Menzil", "Fark yok"
+        win_range_title, win_range_sub, win_range_col = "Eşit Menzil", "Fark yok", fg_sub
     elif r_a > r_b:
-        win_range_title, win_range_sub = car_a_name, f"+{r_a - r_b:.0f} km daha fazla menzil"
+        win_range_title, win_range_sub, win_range_col = car_a_name, f"+{r_a - r_b:.0f} km daha fazla menzil", car_a["accent"]
     else:
-        win_range_title, win_range_sub = car_b_name, f"+{r_b - r_a:.0f} km daha fazla menzil"
+        win_range_title, win_range_sub, win_range_col = car_b_name, f"+{r_b - r_a:.0f} km daha fazla menzil", car_b["accent"]
 
     if abs(c_a - c_b) < 0.05:
-        win_eff_title, win_eff_sub = "Eşit Tüketim", "Fark yok"
+        win_eff_title, win_eff_sub, win_eff_col = "Eşit Tüketim", "Fark yok", fg_sub
     elif c_a < c_b:
-        win_eff_title, win_eff_sub = car_a_name, f"{c_b - c_a:.1f} kWh/100km daha düşük"
+        win_eff_title, win_eff_sub, win_eff_col = car_a_name, f"{c_b - c_a:.1f} kWh/100km daha düşük", car_a["accent"]
     else:
-        win_eff_title, win_eff_sub = car_b_name, f"{c_a - c_b:.1f} kWh/100km daha düşük"
+        win_eff_title, win_eff_sub, win_eff_col = car_b_name, f"{c_a - c_b:.1f} kWh/100km daha düşük", car_b["accent"]
 
     if abs(cost_a - cost_b) < 1.0:
-        win_cost_title, win_cost_sub = "Eşit Tutar", f"{route_km} km rotada aynı"
+        win_cost_title, win_cost_sub, win_cost_col = "Eşit Tutar", f"{route_km} km rotada aynı", fg_sub
     elif cost_a < cost_b:
-        win_cost_title, win_cost_sub = car_a_name, f"{route_km} km'de {cost_b - cost_a:,.0f} TL daha az"
+        win_cost_title, win_cost_sub, win_cost_col = car_a_name, f"{route_km} km'de {cost_b - cost_a:,.0f} TL daha az", car_a["accent"]
     else:
-        win_cost_title, win_cost_sub = car_b_name, f"{route_km} km'de {cost_a - cost_b:,.0f} TL daha az"
+        win_cost_title, win_cost_sub, win_cost_col = car_b_name, f"{route_km} km'de {cost_a - cost_b:,.0f} TL daha az", car_b["accent"]
 
     st.markdown(f"""
     <div class="win-banner">
-        <div class="win-box">
+        <div class="win-box" style="border-top:2px solid {win_range_col};">
             <div class="win-k">Menzil Karşılaştırması</div>
             <div class="win-v">{win_range_title}</div>
-            <div class="win-d">{win_range_sub}</div>
+            <div class="win-d" style="color:{win_range_col};">{win_range_sub}</div>
         </div>
-        <div class="win-box">
+        <div class="win-box" style="border-top:2px solid {win_eff_col};">
             <div class="win-k">Tüketim Karşılaştırması</div>
             <div class="win-v">{win_eff_title}</div>
-            <div class="win-d">{win_eff_sub}</div>
+            <div class="win-d" style="color:{win_eff_col};">{win_eff_sub}</div>
         </div>
-        <div class="win-box">
+        <div class="win-box" style="border-top:2px solid {win_cost_col};">
             <div class="win-k">Rota Maliyeti ({route_km} km)</div>
             <div class="win-v">{win_cost_title}</div>
-            <div class="win-d">{win_cost_sub}</div>
+            <div class="win-d" style="color:{win_cost_col};">{win_cost_sub}</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -1192,13 +1266,13 @@ with tab_vs:
         st.markdown(f"""
         <div class="tug-card">
             <div class="tug-head">
-                <span style="color:{accent};font-weight:700;">A: {lbl_a}</span>
+                <span style="color:{car_a['accent']};font-weight:700;">A: {lbl_a}</span>
                 <span style="color:{fg_sub};font-weight:600;">{m_title}</span>
-                <span style="color:{fg_main};font-weight:700;">B: {lbl_b}</span>
+                <span style="color:{car_b['accent']};font-weight:700;">B: {lbl_b}</span>
             </div>
             <div class="tug-bar-wrap">
-                <div style="width:{pct_a:.1f}%;background:{accent};border-radius:999px;"></div>
-                <div style="width:{pct_b:.1f}%;background:{accent_muted};border-radius:999px;"></div>
+                <div style="width:{pct_a:.1f}%;background:{car_a['accent']};border-radius:999px;"></div>
+                <div style="width:{pct_b:.1f}%;background:{car_b['accent']};border-radius:999px;"></div>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -1211,10 +1285,10 @@ with tab_vs:
         safe_a = r_a * 0.90
         mola_a = "Tek şarjla varır" if route_km <= safe_a else f"~{int(np.ceil((route_km - safe_a) / max(r_a * 0.70, 50.0)))} şarj molası"
         st.markdown(f"""
-        <div class="dual-card" style="border-top:2px solid {accent};">
+        <div class="dual-card" style="border-top:3px solid {car_a['accent']};">
             <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç A — {car_a_name}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_a['segment']} • {bat_a['architecture']} • {bat_a['chemistry']}</div>
-            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{accent};">{r_a:.0f} km / {car_a['wltp_km']} km</span></div>
+            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{car_a['accent']};">{r_a:.0f} km / {car_a['wltp_km']} km</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_a:.1f} kWh / 100 km</span></div>
             <div class="spec-line"><span class="spec-k">{route_km} km Rota Tutarı</span><span class="spec-v">{cost_a:,.0f} TL ({mola_a})</span></div>
             <div class="spec-line"><span class="spec-k">Basınç / C_rr</span><span class="spec-v">{p_a:g} {unit} • {float(sim_a['c_rr']):.4f}</span></div>
@@ -1228,10 +1302,10 @@ with tab_vs:
         safe_b = r_b * 0.90
         mola_b = "Tek şarjla varır" if route_km <= safe_b else f"~{int(np.ceil((route_km - safe_b) / max(r_b * 0.70, 50.0)))} şarj molası"
         st.markdown(f"""
-        <div class="dual-card" style="border-top:2px solid {accent_muted};">
+        <div class="dual-card" style="border-top:3px solid {car_b['accent']};">
             <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç B — {car_b_name}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
-            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v">{r_b:.0f} km ({r_b - r_a:+.0f} km) / {car_b['wltp_km']} km</span></div>
+            <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{car_b['accent']};">{r_b:.0f} km ({r_b - r_a:+.0f} km) / {car_b['wltp_km']} km</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_b:.1f} kWh / 100 km ({c_b - c_a:+.1f})</span></div>
             <div class="spec-line"><span class="spec-k">{route_km} km Rota Tutarı</span><span class="spec-v">{cost_b:,.0f} TL ({cost_b - cost_a:+.0f} TL • {mola_b})</span></div>
             <div class="spec-line"><span class="spec-k">Basınç / C_rr</span><span class="spec-v">{p_b:g} {unit} • {float(sim_b['c_rr']):.4f}</span></div>
@@ -1250,18 +1324,22 @@ with tab_vs:
         ca_city = ((c_a / 100.0) * dist) * kwh_price
         cb_city = ((c_b / 100.0) * dist) * kwh_price
         diff_city = cb_city - ca_city
-        cheaper_txt = f"{car_a_name}: {abs(diff_city):,.0f} TL daha az" if diff_city > 1 else (
-            f"{car_b_name}: {abs(diff_city):,.0f} TL daha az" if diff_city < -1 else "Eşit tutar"
-        )
+        if diff_city > 1:
+            cheaper_txt, cheaper_col = f"{car_a_name}: {abs(diff_city):,.0f} TL daha az", car_a["accent"]
+        elif diff_city < -1:
+            cheaper_txt, cheaper_col = f"{car_b_name}: {abs(diff_city):,.0f} TL daha az", car_b["accent"]
+        else:
+            cheaper_txt, cheaper_col = "Eşit tutar", fg_sub
+
         st.markdown(f"""
         <div class="route-row-card" style="padding:0.68rem 1rem;">
             <div class="route-top" style="margin-bottom:0.2rem;">
                 <span class="route-name">{r_name} <span style="color:{fg_sub};font-weight:400;">({dist} km)</span></span>
-                <span style="font-size:0.8rem;font-weight:600;color:{accent};">{cheaper_txt}</span>
+                <span style="font-size:0.8rem;font-weight:600;color:{cheaper_col};">{cheaper_txt}</span>
             </div>
             <div class="route-meta">
-                <span><strong>A ({car_a_name}):</strong> {ca_city:,.0f} TL</span>
-                <span><strong>B ({car_b_name}):</strong> {cb_city:,.0f} TL</span>
+                <span><strong style="color:{car_a['accent']};">A ({car_a_name}):</strong> {ca_city:,.0f} TL</span>
+                <span><strong style="color:{car_b['accent']};">B ({car_b_name}):</strong> {cb_city:,.0f} TL</span>
             </div>
         </div>
         """, unsafe_allow_html=True)
