@@ -22,7 +22,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0102,
         "wltp_km": 337,
         "tire": "195/55 R16 • Tam yük arka: 3.1 bar / 45 PSI",
-        "accent": "#f59e0b"
+        "accent": "#d97706",
+        "fill_rgba": "rgba(217, 119, 6, 0.14)"
     },
     "Togg T10X V2 Uzun Menzil": {
         "segment": "C-SUV • RWD",
@@ -35,7 +36,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0105,
         "wltp_km": 523,
         "tire": "235/50 R19",
-        "accent": "#38bdf8"
+        "accent": "#0284c7",
+        "fill_rgba": "rgba(2, 132, 199, 0.14)"
     },
     "Hyundai Ioniq 5 Long Range": {
         "segment": "C-Crossover • RWD",
@@ -48,7 +50,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0095,
         "wltp_km": 507,
         "tire": "235/55 R19",
-        "accent": "#818cf8"
+        "accent": "#4f46e5",
+        "fill_rgba": "rgba(79, 70, 229, 0.14)"
     },
     "Tesla Model 3 Long Range": {
         "segment": "D-Sedan • AWD",
@@ -61,7 +64,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0085,
         "wltp_km": 629,
         "tire": "235/45 R18",
-        "accent": "#fb7185"
+        "accent": "#e11d48",
+        "fill_rgba": "rgba(225, 29, 72, 0.14)"
     },
     "BYD Seal Excellence AWD": {
         "segment": "D-Sedan • AWD",
@@ -74,7 +78,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0090,
         "wltp_km": 520,
         "tire": "235/45 R19",
-        "accent": "#2dd4bf"
+        "accent": "#0d9488",
+        "fill_rgba": "rgba(13, 148, 136, 0.14)"
     },
     "Porsche Taycan Performance Plus": {
         "segment": "Sport Sedan • RWD",
@@ -87,7 +92,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0100,
         "wltp_km": 503,
         "tire": "245/45 R20",
-        "accent": "#fbbf24"
+        "accent": "#b45309",
+        "fill_rgba": "rgba(180, 83, 9, 0.14)"
     },
     "Özel Araç (Manuel Ayar)": {
         "segment": "Özel Konfigürasyon",
@@ -100,7 +106,8 @@ EV_PROFILES = {
         "c_rr_ref": 0.0100,
         "wltp_km": 480,
         "tire": "Standart EV Lastiği",
-        "accent": "#a78bfa"
+        "accent": "#7c3aed",
+        "fill_rgba": "rgba(124, 58, 237, 0.14)"
     }
 }
 
@@ -122,6 +129,7 @@ selected_car = st.sidebar.selectbox(
 )
 car = EV_PROFILES[selected_car]
 accent = car["accent"]
+fill_rgba = car["fill_rgba"]
 is_custom = selected_car == "Özel Araç (Manuel Ayar)"
 
 st.sidebar.caption(f"{car['segment']}  •  {car['tire']}")
@@ -157,7 +165,7 @@ with st.sidebar.expander("Teknik Spesifikasyonlar"):
         battery_kwh = st.number_input("Net Batarya (kWh)", min_value=20.0, max_value=140.0, value=float(car["battery"]), step=1.0)
         cd = st.number_input("Cd", min_value=0.18, max_value=0.45, value=float(car["cd"]), step=0.005, format="%.3f")
         frontal_area = st.number_input("Ön Alan (m²)", min_value=1.80, max_value=3.50, value=float(car["area"]), step=0.05)
-        c_rr_ref = st.number_input("İdeal C_rr", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
+        c_rr_ref = st.number_input("Referans C_rr", min_value=0.006, max_value=0.018, value=float(car["c_rr_ref"]), step=0.0005, format="%.4f")
     else:
         mass = int(car["mass"])
         battery_kwh = float(car["battery"])
@@ -173,40 +181,61 @@ with st.sidebar.expander("Teknik Spesifikasyonlar"):
         )
     drivetrain_eff = 0.89
 
-# --- Tema Değişkenleri ---
+# --- Tema Değişkenleri (Koyu ve Açık Modda Tam Kontrast) ---
 if is_dark:
     bg_main = "#090b10"
+    bg_sidebar = "#0d1018"
     bg_card = "#11151f"
     bg_elev = "#171c29"
     line_col = "#232a3b"
     fg_main = "#f3f6fb"
-    fg_sub = "#8b95ad"
-    grid_col = "#1d2332"
+    fg_sub = "#94a0b8"
+    grid_col = "#1e2536"
     tpl = "plotly_dark"
     pos_col = "#34d399"
     neg_col = "#f87171"
     warn_col = "#fbbf24"
+    band_rgba = "rgba(52, 211, 153, 0.12)"
+    pill_bg = "rgba(255, 255, 255, 0.04)"
 else:
-    bg_main = "#f6f7fa"
+    bg_main = "#f4f6fa"
+    bg_sidebar = "#ffffff"
     bg_card = "#ffffff"
-    bg_elev = "#eef1f6"
-    line_col = "#dfe4ee"
+    bg_elev = "#eef2f7"
+    line_col = "#dce2ec"
     fg_main = "#0f172a"
-    fg_sub = "#64748b"
-    grid_col = "#e8ecf3"
+    fg_sub = "#475569"
+    grid_col = "#e6ebf2"
     tpl = "plotly_white"
     pos_col = "#059669"
     neg_col = "#dc2626"
     warn_col = "#d97706"
+    band_rgba = "rgba(5, 150, 105, 0.11)"
+    pill_bg = "rgba(15, 23, 42, 0.03)"
 
 st.markdown(f"""
 <style>
-    .stApp {{
-        background-color: {bg_main};
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
+        background-color: {bg_main} !important;
+        color: {fg_main} !important;
+    }}
+    [data-testid="stSidebar"] {{
+        background-color: {bg_sidebar} !important;
+        border-right: 1px solid {line_col};
+    }}
+    [data-testid="stSidebar"] * {{
         color: {fg_main};
     }}
+    [data-testid="stSidebar"] .stCaption, [data-testid="stSidebar"] small {{
+        color: {fg_sub} !important;
+    }}
+    [data-testid="stExpander"] {{
+        background-color: {bg_elev} !important;
+        border: 1px solid {line_col} !important;
+        border-radius: 12px !important;
+    }}
     .hero-strip {{
-        background: linear-gradient(90deg, {bg_card} 0%, {bg_elev} 100%);
+        background: linear-gradient(120deg, {bg_card} 0%, {bg_elev} 100%);
         border: 1px solid {line_col};
         border-radius: 14px;
         padding: 1.2rem 1.45rem;
@@ -230,12 +259,12 @@ st.markdown(f"""
         margin: 0;
     }}
     .hero-pill {{
-        font-size: 0.76rem;
+        font-size: 0.78rem;
         font-weight: 600;
         color: {accent};
         border: 1px solid {accent};
-        background-color: rgba(255, 255, 255, 0.03);
-        padding: 0.22rem 0.7rem;
+        background-color: {pill_bg};
+        padding: 0.24rem 0.75rem;
         border-radius: 999px;
     }}
     .hero-specs {{
@@ -257,9 +286,8 @@ st.markdown(f"""
         top: 0;
         left: 0;
         right: 0;
-        height: 2px;
+        height: 3px;
         background-color: {accent};
-        opacity: 0.85;
     }}
     .stat-label {{
         font-size: 0.72rem;
@@ -299,7 +327,7 @@ st.markdown(f"""
     }}
     .track {{
         width: 100%;
-        height: 7px;
+        height: 8px;
         background-color: {bg_elev};
         border-radius: 999px;
         overflow: hidden;
@@ -489,50 +517,75 @@ with c4:
 st.write("")
 st.write("")
 
-# --- İstatistik Grafikleri ---
+# --- Yenilenmiş İstatistik Grafikleri ---
 g_left, g_right = st.columns([1.35, 1], gap="large")
 
+chart_font = dict(family="Inter, -apple-system, BlinkMacSystemFont, sans-serif", color=fg_main, size=12)
+
 with g_left:
-    p_axis = np.linspace(24.0, 46.0, 150) if unit == "PSI" else np.linspace(1.6, 3.2, 150)
+    p_axis = np.linspace(24.0, 46.0, 180) if unit == "PSI" else np.linspace(1.6, 3.2, 180)
     curve = simulate_ev(
         p_axis, ref_pressure, speed_kmh, mass, battery_kwh,
         cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
     )
+    y_vals = curve["range_km"]
+    y_pad = max((float(np.max(y_vals)) - float(np.min(y_vals))) * 0.25, 4.0)
 
     fig_line = go.Figure()
     fig_line.add_vrect(
         x0=ref_pressure * 0.97,
         x1=ref_pressure * 1.03,
-        fillcolor="rgba(52, 211, 153, 0.10)" if is_dark else "rgba(5, 150, 105, 0.10)",
+        fillcolor=band_rgba,
         line_width=0,
         annotation_text="İdeal Bant",
-        annotation_position="top left"
+        annotation_position="top left",
+        annotation_font=dict(size=11, color=pos_col)
+    )
+    fig_line.add_vline(
+        x=ref_pressure,
+        line_dash="dash",
+        line_width=1.5,
+        line_color=pos_col
     )
     fig_line.add_trace(go.Scatter(
         x=p_axis,
-        y=curve["range_km"],
+        y=y_vals,
         mode="lines",
-        line=dict(color=accent, width=3),
-        name="Tahmini Menzil (km)"
+        line=dict(color=accent, width=3.2, shape="spline"),
+        fill="tozeroy",
+        fillcolor=fill_rgba,
+        hovertemplate=f"Basınç: %{{x:.1f}} {unit}<br>Menzil: %{{y:.0f}} km<extra></extra>",
+        name="Tahmini Menzil"
     ))
     fig_line.add_trace(go.Scatter(
         x=[current_pressure],
         y=[range_km],
         mode="markers",
-        marker=dict(size=11, color=fg_main, line=dict(color=accent, width=3)),
-        name="Mevcut Nokta"
+        marker=dict(size=12, color=accent, line=dict(color=bg_card, width=2.5)),
+        hovertemplate=f"Seçili: {current_pressure:g} {unit} → {range_km:.0f} km<extra></extra>",
+        name="Mevcut Basınç"
     ))
     fig_line.update_layout(
-        title="Basınç–Menzil İstatistiği",
-        xaxis_title=f"Lastik Basıncı ({unit})",
-        yaxis_title="Menzil (km)",
-        xaxis=dict(gridcolor=grid_col, zeroline=False),
-        yaxis=dict(gridcolor=grid_col, zeroline=False),
+        title=dict(text="Basınç–Menzil Eğrisi", font=dict(size=15, color=fg_main)),
+        xaxis=dict(
+            title=f"Lastik Basıncı ({unit})",
+            gridcolor=grid_col,
+            zeroline=False,
+            showline=True,
+            linecolor=line_col
+        ),
+        yaxis=dict(
+            title="Tahmini Menzil (km)",
+            gridcolor=grid_col,
+            zeroline=False,
+            range=[float(np.min(y_vals)) - y_pad, float(np.max(y_vals)) + y_pad]
+        ),
+        font=chart_font,
         template=tpl,
         paper_bgcolor=bg_card,
         plot_bgcolor=bg_card,
-        height=360,
-        margin=dict(l=16, r=16, t=46, b=16),
+        height=375,
+        margin=dict(l=16, r=16, t=52, b=16),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
     )
     st.plotly_chart(fig_line, use_container_width=True)
@@ -540,15 +593,15 @@ with g_left:
 with g_right:
     if unit == "PSI":
         scenarios = [
-            ("Düşük (28 PSI)", 28.0),
-            ("İdeal", ref_pressure),
-            ("Yüksek (44 PSI)", 44.0)
+            ("Düşük\n28 PSI", 28.0),
+            ("İdeal\nFabrika", ref_pressure),
+            ("Yüksek\n44 PSI", 44.0)
         ]
     else:
         scenarios = [
-            ("Düşük (1.9 bar)", 1.9),
-            ("İdeal", ref_pressure),
-            ("Yüksek (3.0 bar)", 3.0)
+            ("Düşük\n1.9 bar", 1.9),
+            ("İdeal\nFabrika", ref_pressure),
+            ("Yüksek\n3.0 bar", 3.0)
         ]
 
     s_names = [s[0] for s in scenarios]
@@ -556,26 +609,40 @@ with g_right:
         float(simulate_ev(s[1], ref_pressure, speed_kmh, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["range_km"])
         for s in scenarios
     ]
+    s_cons = [
+        float(simulate_ev(s[1], ref_pressure, speed_kmh, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)["cons_100km"])
+        for s in scenarios
+    ]
 
     fig_sc = go.Figure()
     fig_sc.add_trace(go.Bar(
         x=s_names,
         y=s_ranges,
-        name="Menzil (km)",
-        marker_color=[warn_col, pos_col, accent],
-        text=[f"{v:.0f} km" for v in s_ranges],
-        textposition="outside"
+        width=0.46,
+        marker=dict(
+            color=[warn_col, pos_col, accent],
+            line=dict(width=0)
+        ),
+        text=[f"{v:.0f} km<br><span style='font-size:11px;color:{fg_sub};'>{c:.1f} kWh/100</span>" for v, c in zip(s_ranges, s_cons)],
+        textposition="outside",
+        hovertemplate="%{x}<br>Menzil: %{y:.0f} km<extra></extra>",
+        name="Menzil"
     ))
     fig_sc.update_layout(
-        title="Basınç Senaryoları Karşılaştırması",
-        yaxis_title="Menzil (km)",
-        xaxis=dict(gridcolor=grid_col, zeroline=False),
-        yaxis=dict(gridcolor=grid_col, zeroline=False, range=[0, max(s_ranges) * 1.18]),
+        title=dict(text="Basınç Senaryoları", font=dict(size=15, color=fg_main)),
+        yaxis=dict(
+            title="Tahmini Menzil (km)",
+            gridcolor=grid_col,
+            zeroline=False,
+            range=[0, max(s_ranges) * 1.24]
+        ),
+        xaxis=dict(gridcolor="rgba(0,0,0,0)", zeroline=False, showline=True, linecolor=line_col),
+        font=chart_font,
         template=tpl,
         paper_bgcolor=bg_card,
         plot_bgcolor=bg_card,
-        height=360,
-        margin=dict(l=16, r=16, t=46, b=16),
+        height=375,
+        margin=dict(l=16, r=16, t=52, b=16),
         showlegend=False
     )
     st.plotly_chart(fig_sc, use_container_width=True)
@@ -584,7 +651,12 @@ st.write("")
 
 # --- Senaryo Özet Tablosu ---
 summary_rows = []
-for label_s, p_val in scenarios:
+table_scenarios = [
+    ("Düşük Basınç", 28.0 if unit == "PSI" else 1.9),
+    ("Fabrika İdeal", ref_pressure),
+    ("Yüksek Basınç", 44.0 if unit == "PSI" else 3.0)
+]
+for label_s, p_val in table_scenarios:
     res_s = simulate_ev(p_val, ref_pressure, speed_kmh, mass, battery_kwh, cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff)
     r_s = float(res_s["range_km"])
     c_s = float(res_s["cons_100km"])
