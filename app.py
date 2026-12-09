@@ -899,14 +899,10 @@ st.markdown(f"""
 chart_font = dict(family="Inter, system-ui, sans-serif", color=fg_main, size=12)
 
 # --- Sekme Ayırma Başlığı & 3 Modern Sekme ---
-st.markdown(f"""
+st.markdown("""
 <div class="tab-zone-wrap">
     <div class="tab-zone-header">
         <span>Modüller</span>
-        <span>
-            <span style="color:{col_primary};">■</span> Soğuk Mavi &nbsp;&nbsp;
-            <span style="color:{col_secondary};">■</span> Kırmızı
-        </span>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -1189,7 +1185,7 @@ with tab_vs:
     sel_col_a, sel_col_b = st.columns(2, gap="large")
 
     with sel_col_a:
-        car_a_name = st.selectbox("Araç A (Soğuk Mavi)", all_cars, index=idx_a, key="vs_car_a")
+        car_a_name = st.selectbox("Araç A", all_cars, index=idx_a, key="vs_car_a")
         car_a = EV_PROFILES[car_a_name]
         ref_a = float(car_a["ref_psi"] if unit == "PSI" else car_a["ref_bar"])
         if unit == "PSI":
@@ -1204,7 +1200,7 @@ with tab_vs:
             )
 
     with sel_col_b:
-        car_b_name = st.selectbox("Araç B (Kırmızı)", all_cars, index=idx_b, key="vs_car_b")
+        car_b_name = st.selectbox("Araç B", all_cars, index=idx_b, key="vs_car_b")
         car_b = EV_PROFILES[car_b_name]
         ref_b = float(car_b["ref_psi"] if unit == "PSI" else car_b["ref_bar"])
         if unit == "PSI":
