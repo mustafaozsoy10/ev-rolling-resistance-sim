@@ -11,21 +11,40 @@ st.set_page_config(
 
 # --- Araç & Paket Veritabanı ---
 EV_PROFILES = {
-    "Togg T10F V2 Uzun Menzil (RWD)": {
-        "segment": "C-Fastback • RWD",
+    "Togg T10F": {
+        "segment": "C-Fastback • RWD / AWD",
         "ref_bar": 2.5,
         "ref_psi": 36.0,
         "c_rr_ref": 0.0095,
         "tire": "235/45 R19",
         "variants": {
-            "Standart / Uzun Menzil": {
+            "Standart Menzil": {
+                "mass": 1930,
+                "battery": 52.4,
+                "cd": 0.24,
+                "area": 2.38,
+                "wltp_km": 350,
+                "bat_model": {
+                    "pack_name": "Siro / Farasis 52.4 kWh Standart Batarya Paketi",
+                    "chemistry": "NMC (Nikel Manganez Kobalt)",
+                    "architecture": "400 V",
+                    "nominal_v": "360–400 V",
+                    "form_factor": "Pouch (Kese Tipi)",
+                    "topology": "6 Modül • Sıvı Soğutmalı Zemin Paketi",
+                    "rows": 2,
+                    "cols": 3,
+                    "dc_max": "150 kW DC (%20-80 ~28 dk)",
+                    "note": "52.4 kWh standart batarya ve 0.24 Cd fastback gövde ile dengeli menzil ve daha düşük kütle sunar."
+                }
+            },
+            "Long Range": {
                 "mass": 2090,
                 "battery": 88.5,
                 "cd": 0.24,
                 "area": 2.38,
                 "wltp_km": 623,
                 "bat_model": {
-                    "pack_name": "Siro / Farasis 88.5 kWh Batarya Paketi",
+                    "pack_name": "Siro / Farasis 88.5 kWh Uzun Menzil Batarya Paketi",
                     "chemistry": "NMC (Nikel Manganez Kobalt)",
                     "architecture": "400 V",
                     "nominal_v": "360–400 V",
@@ -36,17 +55,8 @@ EV_PROFILES = {
                     "dc_max": "180 kW DC (%20-80 ~27 dk)",
                     "note": "0.24 Cd fastback gövde ve 88.5 kWh Siro batarya ile 623 km'ye kadar WLTP menzil sunar."
                 }
-            }
-        }
-    },
-    "Togg T10F V2 4More (AWD)": {
-        "segment": "C-Fastback • AWD",
-        "ref_bar": 2.6,
-        "ref_psi": 38.0,
-        "c_rr_ref": 0.0098,
-        "tire": "235/45 R19",
-        "variants": {
-            "Standart Paket": {
+            },
+            "4More (AWD Long Range)": {
                 "mass": 2219,
                 "battery": 88.5,
                 "cd": 0.24,
@@ -67,21 +77,40 @@ EV_PROFILES = {
             }
         }
     },
-    "Togg T10X V2 Uzun Menzil": {
+    "Togg T10X": {
         "segment": "C-SUV • RWD",
         "ref_bar": 2.5,
         "ref_psi": 36.0,
         "c_rr_ref": 0.0105,
         "tire": "235/50 R19",
         "variants": {
-            "Standart / Uzun Menzil": {
+            "Standart Menzil": {
+                "mass": 1950,
+                "battery": 52.4,
+                "cd": 0.29,
+                "area": 2.55,
+                "wltp_km": 314,
+                "bat_model": {
+                    "pack_name": "Siro / Farasis 52.4 kWh Standart Batarya Paketi",
+                    "chemistry": "NMC (Nikel Manganez Kobalt)",
+                    "architecture": "400 V",
+                    "nominal_v": "360–400 V",
+                    "form_factor": "Pouch (Kese Tipi)",
+                    "topology": "6 Modül • Sıvı Soğutmalı Taban Plakası",
+                    "rows": 2,
+                    "cols": 3,
+                    "dc_max": "150 kW DC (%20-80 ~28 dk)",
+                    "note": "52.4 kWh batarya ile 314 km WLTP menzil sunar; şehir içi ve günlük kullanım odaklı pakettir."
+                }
+            },
+            "Long Range": {
                 "mass": 2126,
                 "battery": 88.5,
                 "cd": 0.29,
                 "area": 2.55,
                 "wltp_km": 523,
                 "bat_model": {
-                    "pack_name": "Siro / Farasis Yüksek Enerji Paketi",
+                    "pack_name": "Siro / Farasis 88.5 kWh Uzun Menzil Paketi",
                     "chemistry": "NMC (Nikel Manganez Kobalt)",
                     "architecture": "400 V",
                     "nominal_v": "360–400 V",
@@ -90,7 +119,7 @@ EV_PROFILES = {
                     "rows": 2,
                     "cols": 4,
                     "dc_max": "180 kW DC (%20-80 ~28 dk)",
-                    "note": "Günlük kullanımda %80 şarj sınırı NMC katot ömrünü korur; yüksek enerji yoğunluğu sunar."
+                    "note": "88.5 kWh batarya ile 523 km WLTP menzil sağlar; uzun yol ve yüksek enerji kapasitesi sunar."
                 }
             }
         }
@@ -189,14 +218,33 @@ EV_PROFILES = {
             }
         }
     },
-    "Tesla Model S Plaid": {
-        "segment": "E-Sedan • Tri-Motor AWD",
+    "Tesla Model S": {
+        "segment": "E-Sedan • AWD / Tri-Motor",
         "ref_bar": 2.9,
         "ref_psi": 42.0,
         "c_rr_ref": 0.0092,
         "tire": "265/35 R21 • Ön: 255/35 R21",
         "variants": {
-            "Plaid Paket": {
+            "Standart Menzil": {
+                "mass": 2069,
+                "battery": 75.0,
+                "cd": 0.208,
+                "area": 2.34,
+                "wltp_km": 510,
+                "bat_model": {
+                    "pack_name": "Tesla 75 kWh Sınıfı Standart Paket",
+                    "chemistry": "NMC Lityum-İyon",
+                    "architecture": "400 V Sınıfı",
+                    "nominal_v": "350–400 V",
+                    "form_factor": "Silindirik Hücreler",
+                    "topology": "4 Modül • Sıvı Soğutmalı Paket",
+                    "rows": 1,
+                    "cols": 4,
+                    "dc_max": "200 kW DC (Supercharger)",
+                    "note": "Daha düşük batarya kütlesi ve 0.208 Cd aerodinamik yapı ile dengeli uzun yol performansı sunar."
+                }
+            },
+            "Long Range (Plaid)": {
                 "mass": 2197,
                 "battery": 95.0,
                 "cd": 0.208,
@@ -217,14 +265,14 @@ EV_PROFILES = {
             }
         }
     },
-    "Opel Corsa-e (50 kWh / 136 hp)": {
+    "Opel Corsa Electric": {
         "segment": "B-Hatchback • FWD",
         "ref_bar": 2.5,
         "ref_psi": 36.0,
         "c_rr_ref": 0.0102,
         "tire": "195/55 R16 • Tam yük arka: 3.1 bar / 45 PSI",
         "variants": {
-            "Standart Paket": {
+            "Standart Menzil (50 kWh)": {
                 "mass": 1530,
                 "battery": 46.3,
                 "cd": 0.29,
@@ -241,6 +289,25 @@ EV_PROFILES = {
                     "cols": 4,
                     "dc_max": "100 kW DC (%10-80 ~28-30 dk)",
                     "note": "Koltuk altı ve şaft tüneline dağıtılmış 12 bağımsız prizmatik modülden oluşur."
+                }
+            },
+            "Long Range (54 kWh)": {
+                "mass": 1545,
+                "battery": 50.8,
+                "cd": 0.285,
+                "area": 2.13,
+                "wltp_km": 405,
+                "bat_model": {
+                    "pack_name": "Stellantis Yeni Nesil 54 kWh (Brüt) / 50.8 kWh (Net)",
+                    "chemistry": "NCM 811 Yüksek Yoğunluk",
+                    "architecture": "400 V",
+                    "nominal_v": "400 V",
+                    "form_factor": "Prizmatik Hücreler",
+                    "topology": "17 Modül • Yüksek Verimli Paket",
+                    "rows": 3,
+                    "cols": 6,
+                    "dc_max": "100 kW DC (%20-80 ~25 dk)",
+                    "note": "Güncellenmiş batarya kimyası ve daha verimli güç aktarımı ile 405 km WLTP menzile ulaşır."
                 }
             }
         }
@@ -292,21 +359,40 @@ EV_PROFILES = {
             }
         }
     },
-    "BYD Seal Excellence AWD": {
-        "segment": "D-Sedan • AWD",
+    "BYD Seal": {
+        "segment": "D-Sedan • RWD / AWD",
         "ref_bar": 2.7,
         "ref_psi": 39.0,
         "c_rr_ref": 0.0090,
         "tire": "235/45 R19",
         "variants": {
-            "Excellence AWD": {
+            "Standart Menzil (Design RWD)": {
+                "mass": 1970,
+                "battery": 61.4,
+                "cd": 0.219,
+                "area": 2.28,
+                "wltp_km": 460,
+                "bat_model": {
+                    "pack_name": "BYD Blade CTB 61.4 kWh Standart Paket",
+                    "chemistry": "LFP (Lityum Demir Fosfat)",
+                    "architecture": "400 V Sınıfı",
+                    "nominal_v": "409.6 V",
+                    "form_factor": "Uzun Prizmatik Blade",
+                    "topology": "CTB Şasi Entegre Blade Paket",
+                    "rows": 1,
+                    "cols": 10,
+                    "dc_max": "110 kW DC (%30-80 ~26 dk)",
+                    "note": "Daha hafif RWD gövde ve Blade LFP batarya ile %100 şarj uyumlu, verimli sürüş sunar."
+                }
+            },
+            "Long Range (Excellence AWD)": {
                 "mass": 2185,
                 "battery": 82.5,
                 "cd": 0.219,
                 "area": 2.28,
                 "wltp_km": 520,
                 "bat_model": {
-                    "pack_name": "BYD Blade CTB (Cell-to-Body) Paketi",
+                    "pack_name": "BYD Blade CTB 82.5 kWh Yüksek Kapasite Paketi",
                     "chemistry": "LFP (Lityum Demir Fosfat)",
                     "architecture": "800 V Sınıfı",
                     "nominal_v": "550.4 V",
@@ -314,20 +400,39 @@ EV_PROFILES = {
                     "topology": "Modülsüz CTB • 172s1p Tek Sıra",
                     "rows": 1,
                     "cols": 12,
-                    "dc_max": "150 kW DC (%10-80 ~36-37 dk)",
-                    "note": "Ara modül olmadan doğrudan şasiye entegre 172 bıçak hücre; yüksek ısıl güvenlik ve %100 şarj uyumu."
+                    "dc_max": "150 kW DC (%30-80 ~26 dk)",
+                    "note": "82.5 kWh Blade batarya ve çift motorlu AWD çekiş ile 520 km WLTP karma menzil sunar."
                 }
             }
         }
     },
-    "Porsche Taycan Performance Plus": {
-        "segment": "Sport Sedan • RWD",
+    "Porsche Taycan": {
+        "segment": "Sport Sedan • RWD / AWD",
         "ref_bar": 2.7,
         "ref_psi": 39.0,
         "c_rr_ref": 0.0100,
         "tire": "245/45 R20",
         "variants": {
-            "Performance Plus": {
+            "Standart Menzil": {
+                "mass": 2130,
+                "battery": 71.0,
+                "cd": 0.22,
+                "area": 2.33,
+                "wltp_km": 431,
+                "bat_model": {
+                    "pack_name": "Porsche J1 Performance Battery (79.2 kWh Brüt / ~71 kWh Net)",
+                    "chemistry": "NMC",
+                    "architecture": "800 V",
+                    "nominal_v": "725 V",
+                    "form_factor": "Pouch Hücreler",
+                    "topology": "28 Modül • 800V Mimari",
+                    "rows": 3,
+                    "cols": 10,
+                    "dc_max": "225 kW DC (%5-80 ~22 dk)",
+                    "note": "Daha hafif batarya paketi sayesinde viraj tepkileri daha çevik olan standart menzil versiyon."
+                }
+            },
+            "Long Range (Performance Plus)": {
                 "mass": 2220,
                 "battery": 83.7,
                 "cd": 0.22,
@@ -395,14 +500,33 @@ EV_PROFILES = {
             }
         }
     },
-    "Volvo EX30 Single Motor Extended": {
-        "segment": "B-SUV • RWD",
+    "Volvo EX30": {
+        "segment": "B-SUV • RWD / AWD",
         "ref_bar": 2.6,
         "ref_psi": 38.0,
         "c_rr_ref": 0.0098,
         "tire": "225/55 R18",
         "variants": {
-            "Extended Range": {
+            "Standart Menzil (LFP)": {
+                "mass": 1795,
+                "battery": 49.0,
+                "cd": 0.28,
+                "area": 2.42,
+                "wltp_km": 337,
+                "bat_model": {
+                    "pack_name": "Geely SEA2 Standart Menzil 51 kWh (Brüt) / 49 kWh (Net)",
+                    "chemistry": "LFP (Lityum Demir Fosfat)",
+                    "architecture": "400 V",
+                    "nominal_v": "400 V",
+                    "form_factor": "Prizmatik LFP Hücreler",
+                    "topology": "SEA2 Standart Zemin Paketi",
+                    "rows": 2,
+                    "cols": 5,
+                    "dc_max": "134 kW DC (%10-80 ~26 dk)",
+                    "note": "Şehir içi kullanım ve günlük şarj rutinleri için uygun LFP standart paket."
+                }
+            },
+            "Long Range (Extended)": {
                 "mass": 1830,
                 "battery": 64.0,
                 "cd": 0.28,
@@ -423,14 +547,33 @@ EV_PROFILES = {
             }
         }
     },
-    "Renault Megane E-Tech EV60": {
+    "Renault Megane E-Tech": {
         "segment": "C-Hatchback • FWD",
         "ref_bar": 2.4,
         "ref_psi": 35.0,
         "c_rr_ref": 0.0098,
         "tire": "195/60 R18",
         "variants": {
-            "EV60 Paket": {
+            "Standart Menzil (EV40)": {
+                "mass": 1588,
+                "battery": 40.0,
+                "cd": 0.29,
+                "area": 2.31,
+                "wltp_km": 300,
+                "bat_model": {
+                    "pack_name": "AmpR Medium EV40 (40 kWh Net)",
+                    "chemistry": "NMC (LG Energy Solution)",
+                    "architecture": "400 V",
+                    "nominal_v": "352 V",
+                    "form_factor": "Pouch Hücreler",
+                    "topology": "8 Modül • İnce Zemin Paketi",
+                    "rows": 2,
+                    "cols": 4,
+                    "dc_max": "85 kW DC (%15-80 ~35 dk)",
+                    "note": "Düşük ağırlık ve kompakt batarya ile şehir içi pratik sürüş odaklı EV40 paketi."
+                }
+            },
+            "Long Range (EV60)": {
                 "mass": 1636,
                 "battery": 60.0,
                 "cd": 0.29,
@@ -688,8 +831,7 @@ with h_col2:
     chosen_variant = st.selectbox(
         "Menzil / Batarya Paketi",
         variant_names,
-        key=var_state_key,
-        disabled=(len(variant_names) == 1)
+        key=var_state_key
     )
 
 var_data = car["variants"][chosen_variant]
@@ -1354,7 +1496,7 @@ with tab_vs:
 
     all_cars = list(EV_PROFILES.keys())
     idx_a = all_cars.index(chosen)
-    idx_b = 3 if idx_a != 3 else 4
+    idx_b = 2 if idx_a != 2 else 3
 
     sel_col_a, sel_col_b = st.columns(2, gap="large")
 
@@ -1368,7 +1510,7 @@ with tab_vs:
         if "vs_var_a" not in st.session_state or st.session_state["vs_var_a"] not in vars_a:
             st.session_state["vs_var_a"] = def_va
         with va_c2:
-            var_a_name = st.selectbox("Paket A", vars_a, key="vs_var_a", disabled=(len(vars_a) == 1))
+            var_a_name = st.selectbox("Paket A", vars_a, key="vs_var_a")
         var_a = car_a["variants"][var_a_name]
 
         ref_a = float(car_a["ref_psi"] if unit == "PSI" else car_a["ref_bar"])
@@ -1393,7 +1535,7 @@ with tab_vs:
         if "vs_var_b" not in st.session_state or st.session_state["vs_var_b"] not in vars_b:
             st.session_state["vs_var_b"] = def_vb
         with vb_c2:
-            var_b_name = st.selectbox("Paket B", vars_b, key="vs_var_b", disabled=(len(vars_b) == 1))
+            var_b_name = st.selectbox("Paket B", vars_b, key="vs_var_b")
         var_b = car_b["variants"][var_b_name]
 
         ref_b = float(car_b["ref_psi"] if unit == "PSI" else car_b["ref_bar"])
