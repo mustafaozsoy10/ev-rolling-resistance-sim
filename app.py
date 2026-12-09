@@ -504,41 +504,46 @@ st.markdown(f"""
         background-color: {bg_card};
         border: 1px solid {line_col};
         border-radius: 14px;
-        padding: 1.1rem 1.25rem;
+        padding: 1.25rem 1.35rem;
     }}
     .cmp-title {{
-        font-size: 1rem;
+        font-size: 1.05rem;
         font-weight: 700;
         color: {fg_main};
         margin-bottom: 0.25rem;
     }}
     .cmp-sub {{
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         color: {fg_sub};
-        margin-bottom: 0.85rem;
+        margin-bottom: 0.95rem;
     }}
     .cmp-metrics {{
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.6rem;
+        gap: 0.7rem;
+    }}
+    @media (max-width: 600px) {{
+        .cmp-metrics {{
+            grid-template-columns: 1fr;
+        }}
     }}
     .cmp-box {{
         background-color: {bg_elev};
         border: 1px solid {line_col};
         border-radius: 10px;
-        padding: 0.6rem 0.75rem;
+        padding: 0.7rem 0.85rem;
     }}
     .cmp-k {{
-        font-size: 0.68rem;
+        font-size: 0.69rem;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         color: {fg_sub};
     }}
     .cmp-v {{
-        font-size: 1.02rem;
+        font-size: 1.04rem;
         font-weight: 700;
         color: {fg_main};
-        margin-top: 0.15rem;
+        margin-top: 0.2rem;
         font-variant-numeric: tabular-nums;
     }}
     .bat-panel {{
@@ -745,7 +750,7 @@ st.markdown(f"""
 
 chart_font = dict(family="Inter, -apple-system, BlinkMacSystemFont, sans-serif", color=fg_main, size=12)
 
-# --- EN ÜSTTE: İKİ ARAÇ YAN YANA KIYASLAMA ---
+# --- EN ÜSTTE: İKİ ARAÇ YAN YANA KIYASLAMA (GRAFİKSİZ, FERAH) ---
 st.markdown("### ⚖️ İki Araç Yan Yana Kıyaslama")
 all_cars = list(EV_PROFILES.keys())
 default_b_idx = 4 if all_cars[0] != "BYD Seal Excellence AWD" else 2
@@ -824,51 +829,16 @@ with cmp_col_b:
 
 st.write("")
 
-cmp_g1, cmp_g2 = st.columns([1.15, 1.35], gap="large")
-with cmp_g1:
-    fig_cmp = go.Figure()
-    fig_cmp.add_trace(go.Bar(
-        name=chosen,
-        x=["Tahmini Menzil (km)", "Tüketim (kWh/100km)"],
-        y=[range_km, cons_kwh],
-        marker_color=accent,
-        text=[f"{range_km:.0f} km", f"{cons_kwh:.1f}"],
-        textposition="outside"
-    ))
-    fig_cmp.add_trace(go.Bar(
-        name=compare_car_name,
-        x=["Tahmini Menzil (km)", "Tüketim (kWh/100km)"],
-        y=[range_b, cons_b],
-        marker_color=car_b["accent"],
-        text=[f"{range_b:.0f} km", f"{cons_b:.1f}"],
-        textposition="outside"
-    ))
-    fig_cmp.update_layout(
-        barmode="group",
-        title=dict(text="Menzil & Tüketim Karşılaştırması", font=dict(size=14, color=fg_main)),
-        yaxis=dict(gridcolor=grid_col, zeroline=False, range=[0, max(range_km, range_b) * 1.22]),
-        xaxis=dict(gridcolor="rgba(0,0,0,0)", zeroline=False, showline=True, linecolor=line_col),
-        font=chart_font,
-        template=tpl,
-        paper_bgcolor=bg_card,
-        plot_bgcolor=bg_card,
-        height=310,
-        margin=dict(l=14, r=14, t=46, b=14),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
-    )
-    st.plotly_chart(fig_cmp, use_container_width=True)
-
-with cmp_g2:
-    cmp_rows = [
-        {"Kriter": "Batarya Kimyası", "Araç A": bat["chemistry"], "Araç B": bat_b["chemistry"]},
-        {"Kriter": "Voltaj Mimarisi", "Araç A": f"{bat['architecture']} ({bat['nominal_v']})", "Araç B": f"{bat_b['architecture']} ({bat_b['nominal_v']})"},
-        {"Kriter": "Paket Topolojisi", "Araç A": bat["topology"], "Araç B": bat_b["topology"]},
-        {"Kriter": "Net Batarya / Kütle", "Araç A": f"{battery_kwh:.1f} kWh / {mass} kg", "Araç B": f"{float(car_b['battery']):.1f} kWh / {int(car_b['mass'])} kg"},
-        {"Kriter": "Cd / Ön Alan", "Araç A": f"{cd:.3f} / {frontal_area:.2f} m²", "Araç B": f"{float(car_b['cd']):.3f} / {float(car_b['area']):.2f} m²"},
-        {"Kriter": "Tahmini Menzil", "Araç A": f"{range_km:.0f} km", "Araç B": f"{range_b:.0f} km ({range_b - range_km:+.0f} km)"},
-        {"Kriter": "Enerji Tüketimi", "Araç A": f"{cons_kwh:.1f} kWh/100km", "Araç B": f"{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})"},
-    ]
-    st.dataframe(cmp_rows, use_container_width=True, hide_index=True)
+cmp_rows = [
+    {"Kriter": "Batarya Kimyası", "Araç A": bat["chemistry"], "Araç B": bat_b["chemistry"]},
+    {"Kriter": "Voltaj Mimarisi", "Araç A": f"{bat['architecture']} ({bat['nominal_v']})", "Araç B": f"{bat_b['architecture']} ({bat_b['nominal_v']})"},
+    {"Kriter": "Paket Topolojisi", "Araç A": bat["topology"], "Araç B": bat_b["topology"]},
+    {"Kriter": "Net Batarya / Kütle", "Araç A": f"{battery_kwh:.1f} kWh / {mass} kg", "Araç B": f"{float(car_b['battery']):.1f} kWh / {int(car_b['mass'])} kg"},
+    {"Kriter": "Cd / Ön Alan", "Araç A": f"{cd:.3f} / {frontal_area:.2f} m²", "Araç B": f"{float(car_b['cd']):.3f} / {float(car_b['area']):.2f} m²"},
+    {"Kriter": "Tahmini Menzil", "Araç A": f"{range_km:.0f} km", "Araç B": f"{range_b:.0f} km ({range_b - range_km:+.0f} km)"},
+    {"Kriter": "Enerji Tüketimi", "Araç A": f"{cons_kwh:.1f} kWh/100km", "Araç B": f"{cons_b:.1f} kWh/100km ({cons_b - cons_kwh:+.1f})"},
+]
+st.dataframe(cmp_rows, use_container_width=True, hide_index=True)
 
 st.divider()
 
