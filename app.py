@@ -289,7 +289,6 @@ st.sidebar.divider()
 
 unit = st.sidebar.radio("Basınç Birimi", ["PSI", "bar"], horizontal=True)
 
-# Ön seçim durumu (en üstteki seçici ile senkronize)
 if "selected_car" not in st.session_state:
     st.session_state["selected_car"] = list(EV_PROFILES.keys())[0]
 
@@ -513,9 +512,9 @@ st.markdown(f"""
         font-variant-numeric: tabular-nums;
     }}
     .stat-foot {{
-        font-size: 0.81rem;
-        color: {fg_sub};
-        margin-top: 0.4rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-top: 0.45rem;
         font-variant-numeric: tabular-nums;
     }}
     .pressure-bar-wrap {{
@@ -653,6 +652,16 @@ else:
     status_label = f"Yüksek Basınç ({p_diff_pct:+.1f}%)"
     status_col = warn_col
 
+if round(diff_km) < 0:
+    range_diff_text = f"{diff_km:.0f} km fark (İdeal: {ideal_km:.0f} km)"
+    range_diff_col = neg_col
+elif round(diff_km) > 0:
+    range_diff_text = f"{diff_km:+.0f} km fark (İdeal: {ideal_km:.0f} km)"
+    range_diff_col = pos_col
+else:
+    range_diff_text = f"0 km fark (İdeal: {ideal_km:.0f} km)"
+    range_diff_col = fg_sub
+
 with top_badge_col:
     st.markdown(
         f"<div style='text-align:right;padding-bottom:0.45rem;'>"
@@ -702,7 +711,6 @@ with b_left:
     """, unsafe_allow_html=True)
 
 with b_right:
-    # Seçilen aracın gerçek modül/hücre topolojisine göre batarya paket diyagramı
     rows = bat["rows"]
     cols = bat["cols"]
     c_rate = total_kw / max(battery_kwh, 1.0)
@@ -751,13 +759,12 @@ with b_right:
 # --- İnce Basınç Sapma Çubuğu ---
 p_min_bar, p_max_bar = (24.0, 46.0) if unit == "PSI" else (1.6, 3.2)
 bar_fill_pct = float(np.clip(((current_pressure - p_min_bar) / (p_max_bar - p_min_bar)) * 100.0, 4.0, 100.0))
-delta_color = pos_col if diff_km >= 0 else neg_col
 
 st.markdown(f"""
 <div class="pressure-bar-wrap">
     <div class="pressure-bar-head">
         <span>Lastik Basıncı: <strong style="color:{fg_main};">{current_pressure:g} {unit}</strong> (Fabrika Referansı: {ref_pressure:g} {unit} • {car['tire']})</span>
-        <span>Menzil Etkisi: <strong style="color:{delta_color};">{diff_km:+.0f} km ({diff_pct:+.1f}%)</strong></span>
+        <span>Menzil Farkı: <strong style="color:{range_diff_col};">{diff_km:+.0f} km ({diff_pct:+.1f}%)</strong></span>
     </div>
     <div class="track">
         <div class="fill" style="width:{bar_fill_pct:.1f}%; background-color:{status_col};"></div>
@@ -774,7 +781,7 @@ with c1:
     <div class="stat-card">
         <div class="stat-label">Tahmini Menzil</div>
         <div class="stat-val">{range_km:.0f} <span style="font-size:1rem;font-weight:500;color:{fg_sub};">km</span></div>
-        <div class="stat-foot" style="color:{delta_color};">{diff_km:+.0f} km vs. ideal ({ideal_km:.0f} km)</div>
+        <div class="stat-foot" style="color:{range_diff_col};">{range_diff_text}</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -783,7 +790,7 @@ with c2:
     <div class="stat-card">
         <div class="stat-label">Enerji Tüketimi</div>
         <div class="stat-val">{cons_kwh:.1f} <span style="font-size:0.95rem;font-weight:500;color:{fg_sub};">kWh/100km</span></div>
-        <div class="stat-foot">Anlık batarya çıkışı: {total_kw:.1f} kW</div>
+        <div class="stat-foot" style="color:{fg_sub};">Anlık batarya çıkışı: {total_kw:.1f} kW</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -792,7 +799,7 @@ with c3:
     <div class="stat-card">
         <div class="stat-label">Yuvarlanma Direnci</div>
         <div class="stat-val">{c_rr_now:.4f} <span style="font-size:0.95rem;font-weight:500;color:{fg_sub};">C_rr</span></div>
-        <div class="stat-foot">{f_rr_now:.0f} N &nbsp;•&nbsp; {p_rr_now:.2f} kW (%{rr_share:.0f} pay)</div>
+        <div class="stat-foot" style="color:{fg_sub};">{f_rr_now:.0f} N &nbsp;•&nbsp; {p_rr_now:.2f} kW (%{rr_share:.0f} pay)</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -801,7 +808,7 @@ with c4:
     <div class="stat-card">
         <div class="stat-label">Aerodinamik Yük</div>
         <div class="stat-val">{p_aero_now:.2f} <span style="font-size:1rem;font-weight:500;color:{fg_sub};">kW</span></div>
-        <div class="stat-foot">{curr['f_aero']:.0f} N @ {speed_kmh} km/s (%{100 - rr_share:.0f} pay)</div>
+        <div class="stat-foot" style="color:{fg_sub};">{curr['f_aero']:.0f} N @ {speed_kmh} km/s (%{100 - rr_share:.0f} pay)</div>
     </div>
     """, unsafe_allow_html=True)
 
