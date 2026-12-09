@@ -512,9 +512,10 @@ st.markdown(f"""
         font-variant-numeric: tabular-nums;
     }}
     .stat-foot {{
-        font-size: 0.82rem;
+        font-size: 0.81rem;
         font-weight: 600;
-        margin-top: 0.45rem;
+        margin-top: 0.42rem;
+        line-height: 1.35;
         font-variant-numeric: tabular-nums;
     }}
     .pressure-bar-wrap {{
@@ -527,6 +528,8 @@ st.markdown(f"""
     .pressure-bar-head {{
         display: flex;
         justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
         font-size: 0.84rem;
         color: {fg_sub};
         margin-bottom: 0.5rem;
@@ -623,13 +626,21 @@ curr = simulate_ev(
     current_pressure, ref_pressure, speed_kmh, mass, battery_kwh,
     cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
 )
-ideal = simulate_ev(
+# 1) Sadece mevcut sürüş/klima/sıcaklık koşullarında ideal lastik basıncı menzili
+ideal_p = simulate_ev(
     ref_pressure, ref_pressure, speed_kmh, mass, battery_kwh,
     cd, frontal_area, c_rr_ref, slope_deg, temp_c, aux_kw, drivetrain_eff
 )
+# 2) Standart baz koşul (ideal basınç, 90 km/s, 0° eğim, 20°C, 0.8 kW baz kabin/klima)
+base_cond = simulate_ev(
+    ref_pressure, ref_pressure, 90.0, mass, battery_kwh,
+    cd, frontal_area, c_rr_ref, 0.0, 20.0, 0.8, drivetrain_eff
+)
 
 range_km = float(curr["range_km"])
-ideal_km = float(ideal["range_km"])
+ideal_p_km = float(ideal_p["range_km"])
+base_km = float(base_cond["range_km"])
+
 cons_kwh = float(curr["cons_100km"])
 total_kw = float(curr["total_kw"])
 eff_bat_now = float(curr["eff_bat_kwh"])
@@ -638,8 +649,12 @@ f_rr_now = float(curr["f_rr"])
 p_rr_now = float(curr["p_rr_kw"])
 p_aero_now = float(curr["p_aero_kw"])
 
-diff_km = range_km - ideal_km
-diff_pct = (diff_km / max(ideal_km, 1.0)) * 100.0
+diff_p_km = range_km - ideal_p_km
+diff_p_pct = (diff_p_km / max(ideal_p_km, 1.0)) * 100.0
+
+diff_base_km = range_km - base_km
+diff_base_pct = (diff_base_km / max(base_km, 1.0)) * 100.0
+
 p_diff_pct = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
 
 if abs(p_diff_pct) <= 3.0:
@@ -652,15 +667,16 @@ else:
     status_label = f"Yüksek Basınç ({p_diff_pct:+.1f}%)"
     status_col = warn_col
 
-if round(diff_km) < 0:
-    range_diff_text = f"{diff_km:.0f} km fark (İdeal: {ideal_km:.0f} km)"
-    range_diff_col = neg_col
-elif round(diff_km) > 0:
-    range_diff_text = f"{diff_km:+.0f} km fark (İdeal: {ideal_km:.0f} km)"
-    range_diff_col = pos_col
+# Klima / hız / sıcaklık / eğim dahil toplam fark öncelikli gösterilir; eşitse basınç farkı gösterilir
+if round(diff_base_km) != 0:
+    main_diff_text = f"{diff_base_km:+.0f} km vs. baz koşul ({base_km:.0f} km • {diff_base_pct:+.1f}%)"
+    main_diff_col = neg_col if diff_base_km < 0 else pos_col
+elif round(diff_p_km) != 0:
+    main_diff_text = f"{diff_p_km:+.0f} km vs. ideal basınç ({ideal_p_km:.0f} km)"
+    main_diff_col = neg_col if diff_p_km < 0 else pos_col
 else:
-    range_diff_text = f"0 km fark (İdeal: {ideal_km:.0f} km)"
-    range_diff_col = fg_sub
+    main_diff_text = f"0 km fark (Baz koşul: {base_km:.0f} km)"
+    main_diff_col = fg_sub
 
 with top_badge_col:
     st.markdown(
@@ -759,12 +775,17 @@ with b_right:
 # --- İnce Basınç Sapma Çubuğu ---
 p_min_bar, p_max_bar = (24.0, 46.0) if unit == "PSI" else (1.6, 3.2)
 bar_fill_pct = float(np.clip(((current_pressure - p_min_bar) / (p_max_bar - p_min_bar)) * 100.0, 4.0, 100.0))
+p_diff_col = neg_col if diff_p_km < 0 else (pos_col if diff_p_km > 0 else fg_sub)
 
 st.markdown(f"""
 <div class="pressure-bar-wrap">
     <div class="pressure-bar-head">
         <span>Lastik Basıncı: <strong style="color:{fg_main};">{current_pressure:g} {unit}</strong> (Fabrika Referansı: {ref_pressure:g} {unit} • {car['tire']})</span>
-        <span>Menzil Farkı: <strong style="color:{range_diff_col};">{diff_km:+.0f} km ({diff_pct:+.1f}%)</strong></span>
+        <span>
+            Basınç Farkı: <strong style="color:{p_diff_col};">{diff_p_km:+.0f} km ({diff_p_pct:+.1f}%)</strong>
+            &nbsp;•&nbsp;
+            Baz Koşul Farkı: <strong style="color:{main_diff_col};">{diff_base_km:+.0f} km ({diff_base_pct:+.1f}%)</strong>
+        </span>
     </div>
     <div class="track">
         <div class="fill" style="width:{bar_fill_pct:.1f}%; background-color:{status_col};"></div>
@@ -781,7 +802,7 @@ with c1:
     <div class="stat-card">
         <div class="stat-label">Tahmini Menzil</div>
         <div class="stat-val">{range_km:.0f} <span style="font-size:1rem;font-weight:500;color:{fg_sub};">km</span></div>
-        <div class="stat-foot" style="color:{range_diff_col};">{range_diff_text}</div>
+        <div class="stat-foot" style="color:{main_diff_col};">{main_diff_text}</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -790,7 +811,7 @@ with c2:
     <div class="stat-card">
         <div class="stat-label">Enerji Tüketimi</div>
         <div class="stat-val">{cons_kwh:.1f} <span style="font-size:0.95rem;font-weight:500;color:{fg_sub};">kWh/100km</span></div>
-        <div class="stat-foot" style="color:{fg_sub};">Anlık batarya çıkışı: {total_kw:.1f} kW</div>
+        <div class="stat-foot" style="color:{fg_sub};">Klima/Kabin: {aux_kw:.1f} kW • Toplam: {total_kw:.1f} kW</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -961,7 +982,7 @@ for label_s, p_val in table_scenarios:
         "C_rr": f"{crr_s:.4f}",
         "Tüketim": f"{c_s:.1f} kWh/100km",
         "Tahmini Menzil": f"{r_s:.0f} km",
-        "İdeale Göre Fark": f"{r_s - ideal_km:+.0f} km"
+        "Baz Koşula Fark": f"{r_s - base_km:+.0f} km"
     })
 
 st.dataframe(summary_rows, use_container_width=True, hide_index=True)
