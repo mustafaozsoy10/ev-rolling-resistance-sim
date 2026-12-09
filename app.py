@@ -25,6 +25,7 @@ EV_PROFILES = {
                 "area": 2.38,
                 "wltp_km": 350,
                 "dc_kw": 150.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 28,
                 "bat_model": {
                     "pack_name": "Siro / Farasis 52.4 kWh Standart Batarya Paketi",
@@ -46,6 +47,7 @@ EV_PROFILES = {
                 "area": 2.38,
                 "wltp_km": 623,
                 "dc_kw": 180.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 27,
                 "bat_model": {
                     "pack_name": "Siro / Farasis 88.5 kWh Uzun Menzil Batarya Paketi",
@@ -67,6 +69,7 @@ EV_PROFILES = {
                 "area": 2.38,
                 "wltp_km": 523,
                 "dc_kw": 180.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 28,
                 "bat_model": {
                     "pack_name": "Siro / Farasis 88.5 kWh Çift Motor Paketi",
@@ -97,6 +100,7 @@ EV_PROFILES = {
                 "area": 2.55,
                 "wltp_km": 314,
                 "dc_kw": 150.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 28,
                 "bat_model": {
                     "pack_name": "Siro / Farasis 52.4 kWh Standart Batarya Paketi",
@@ -118,6 +122,7 @@ EV_PROFILES = {
                 "area": 2.55,
                 "wltp_km": 523,
                 "dc_kw": 180.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 28,
                 "bat_model": {
                     "pack_name": "Siro / Farasis 88.5 kWh Uzun Menzil Paketi",
@@ -148,6 +153,7 @@ EV_PROFILES = {
                 "area": 2.46,
                 "wltp_km": 455,
                 "dc_kw": 170.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 25,
                 "bat_model": {
                     "pack_name": "Tesla Standart Menzil LFP Paket (60 kWh Net)",
@@ -169,6 +175,7 @@ EV_PROFILES = {
                 "area": 2.46,
                 "wltp_km": 542,
                 "dc_kw": 250.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 24,
                 "bat_model": {
                     "pack_name": "Tesla Long Range Paket (75 kWh Net)",
@@ -199,6 +206,7 @@ EV_PROFILES = {
                 "area": 2.22,
                 "wltp_km": 513,
                 "dc_kw": 170.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 24,
                 "bat_model": {
                     "pack_name": "Tesla Standart Menzil LFP Paket (57.5 kWh Net)",
@@ -220,6 +228,7 @@ EV_PROFILES = {
                 "area": 2.22,
                 "wltp_km": 629,
                 "dc_kw": 250.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 23,
                 "bat_model": {
                     "pack_name": "Tesla 2170 Silindirik Long Range Paket (75 kWh Net)",
@@ -250,6 +259,7 @@ EV_PROFILES = {
                 "area": 2.34,
                 "wltp_km": 510,
                 "dc_kw": 200.0,
+                "ac_kw": 16.5,
                 "charge_20_80_min": 26,
                 "bat_model": {
                     "pack_name": "Tesla 75 kWh Sınıfı Standart Paket",
@@ -271,6 +281,7 @@ EV_PROFILES = {
                 "area": 2.34,
                 "wltp_km": 611,
                 "dc_kw": 250.0,
+                "ac_kw": 16.5,
                 "charge_20_80_min": 28,
                 "bat_model": {
                     "pack_name": "Tesla Yüksek Güçlü 100 kWh (95 kWh Net) Paket",
@@ -301,6 +312,7 @@ EV_PROFILES = {
                 "area": 2.13,
                 "wltp_km": 337,
                 "dc_kw": 100.0,
+                "ac_kw": 7.4,
                 "charge_20_80_min": 27,
                 "bat_model": {
                     "pack_name": "Stellantis e-CMP 50 kWh (Brüt) / 46.3 kWh (Net)",
@@ -322,6 +334,7 @@ EV_PROFILES = {
                 "area": 2.13,
                 "wltp_km": 405,
                 "dc_kw": 100.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 26,
                 "bat_model": {
                     "pack_name": "Stellantis Yeni Nesil 54 kWh (Brüt) / 50.8 kWh (Net)",
@@ -352,6 +365,7 @@ EV_PROFILES = {
                 "area": 2.58,
                 "wltp_km": 384,
                 "dc_kw": 175.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 18,
                 "bat_model": {
                     "pack_name": "Hyundai E-GMP Standart Paket (58 kWh Net)",
@@ -373,6 +387,7 @@ EV_PROFILES = {
                 "area": 2.58,
                 "wltp_km": 507,
                 "dc_kw": 233.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 18,
                 "bat_model": {
                     "pack_name": "Hyundai E-GMP 800V Long Range Paket (77.4 kWh Net)",
@@ -403,6 +418,7 @@ EV_PROFILES = {
                 "area": 2.28,
                 "wltp_km": 460,
                 "dc_kw": 110.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 27,
                 "bat_model": {
                     "pack_name": "BYD Blade CTB 61.4 kWh Standart Paket",
@@ -424,6 +440,7 @@ EV_PROFILES = {
                 "area": 2.28,
                 "wltp_km": 520,
                 "dc_kw": 150.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 28,
                 "bat_model": {
                     "pack_name": "BYD Blade CTB 82.5 kWh Yüksek Kapasite Paketi",
@@ -454,6 +471,7 @@ EV_PROFILES = {
                 "area": 2.33,
                 "wltp_km": 431,
                 "dc_kw": 225.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 21,
                 "bat_model": {
                     "pack_name": "Porsche J1 Performance Battery (79.2 kWh Brüt / ~71 kWh Net)",
@@ -475,6 +493,7 @@ EV_PROFILES = {
                 "area": 2.33,
                 "wltp_km": 503,
                 "dc_kw": 270.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 22,
                 "bat_model": {
                     "pack_name": "Porsche J1 Performance Battery Plus (93.4 kWh Brüt)",
@@ -505,6 +524,7 @@ EV_PROFILES = {
                 "area": 2.54,
                 "wltp_km": 394,
                 "dc_kw": 175.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 18,
                 "bat_model": {
                     "pack_name": "Kia E-GMP Standart Paket (58 kWh Net)",
@@ -526,6 +546,7 @@ EV_PROFILES = {
                 "area": 2.54,
                 "wltp_km": 528,
                 "dc_kw": 233.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 18,
                 "bat_model": {
                     "pack_name": "Kia E-GMP 800V Long Range Paket (77.4 kWh Net)",
@@ -556,6 +577,7 @@ EV_PROFILES = {
                 "area": 2.42,
                 "wltp_km": 337,
                 "dc_kw": 134.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 25,
                 "bat_model": {
                     "pack_name": "Geely SEA2 Standart Menzil 51 kWh (Brüt) / 49 kWh (Net)",
@@ -577,6 +599,7 @@ EV_PROFILES = {
                 "area": 2.42,
                 "wltp_km": 476,
                 "dc_kw": 153.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 27,
                 "bat_model": {
                     "pack_name": "Geely SEA2 Extended Range 69 kWh (Brüt) / 64 kWh (Net)",
@@ -607,6 +630,7 @@ EV_PROFILES = {
                 "area": 2.31,
                 "wltp_km": 300,
                 "dc_kw": 85.0,
+                "ac_kw": 7.4,
                 "charge_20_80_min": 29,
                 "bat_model": {
                     "pack_name": "AmpR Medium EV40 (40 kWh Net)",
@@ -628,6 +652,7 @@ EV_PROFILES = {
                 "area": 2.31,
                 "wltp_km": 450,
                 "dc_kw": 130.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 31,
                 "bat_model": {
                     "pack_name": "AmpR Medium (CMF-EV) 110 mm Ultra İnce Paket",
@@ -658,6 +683,7 @@ EV_PROFILES = {
                 "area": 2.40,
                 "wltp_km": 400,
                 "dc_kw": 150.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 27,
                 "bat_model": {
                     "pack_name": "Kullanıcı Tanımlı Standart Paket",
@@ -679,6 +705,7 @@ EV_PROFILES = {
                 "area": 2.40,
                 "wltp_km": 540,
                 "dc_kw": 220.0,
+                "ac_kw": 11.0,
                 "charge_20_80_min": 25,
                 "bat_model": {
                     "pack_name": "Kullanıcı Tanımlı Long Range Paket",
@@ -711,14 +738,15 @@ CITY_ROUTES = {
     "Özel Mesafe Gir (Manuel)": 250
 }
 
-def estimate_charge_times(bat_kwh, dc_max_kw, min_20_80, temp_celsius):
-    # Soğuk havada batarya ısıtma ve yavaş şarj etkisi
+def estimate_charge_times(bat_kwh, dc_max_kw, ac_max_kw, min_20_80, temp_celsius):
     cold_factor = 1.0 + max(15.0 - temp_celsius, 0.0) * 0.015
     t_20_80 = min_20_80 * cold_factor
-    # %10-%100 için %80 sonrası güç düşüşü (tapering) hesaba katılır
-    avg_kw = max(dc_max_kw * 0.58, 25.0)
-    t_10_100 = ((bat_kwh * 0.90) / avg_kw) * 60.0 * cold_factor
-    return int(round(t_20_80)), int(round(t_10_100))
+    # DC %10-%100: %80 sonrası güç düşüşü (tapering) hesaba katılır
+    avg_dc_kw = max(dc_max_kw * 0.58, 25.0)
+    t_dc_10_100 = ((bat_kwh * 0.90) / avg_dc_kw) * 60.0 * cold_factor
+    # AC %0-%100: yerleşik şarj cihazı + %92 şarj verimi
+    t_ac_0_100 = (bat_kwh / max(ac_max_kw * 0.92, 3.0)) * 60.0
+    return int(round(t_20_80)), int(round(t_dc_10_100)), int(round(t_ac_0_100))
 
 def format_mins(mins):
     if mins < 60:
@@ -940,8 +968,9 @@ f_rr_now = float(curr["f_rr"])
 p_rr_now = float(curr["p_rr_kw"])
 p_aero_now = float(curr["p_aero_kw"])
 
-t20_80_curr, t10_100_curr = estimate_charge_times(
-    battery_kwh, float(var_data["dc_kw"]), int(var_data["charge_20_80_min"]), temp_c
+t20_80_curr, t_dc_100_curr, t_ac_100_curr = estimate_charge_times(
+    battery_kwh, float(var_data["dc_kw"]), float(var_data["ac_kw"]),
+    int(var_data["charge_20_80_min"]), temp_c
 )
 
 diff_p_km = range_km - ideal_p_km
@@ -1353,9 +1382,9 @@ with tab_hud:
             <div class="hud-sub">100 km maliyeti: <strong style="color:{col_secondary};">{(cons_kwh * kwh_price):.1f} TL</strong> ({total_kw:.1f} kW)</div>
         </div>
         <div class="hud-tile">
-            <div class="hud-lbl">DC Dolum Süresi (%20–%80)</div>
-            <div class="hud-num">{t20_80_curr} <span style="font-size:0.9rem;color:{fg_sub};">dk</span></div>
-            <div class="hud-sub">%10–%100 tam dolum: <strong>{format_mins(t10_100_curr)}</strong> ({int(var_data['dc_kw'])} kW)</div>
+            <div class="hud-lbl">%100 Tam Şarj Süresi</div>
+            <div class="hud-num">{format_mins(t_dc_100_curr)} <span style="font-size:0.82rem;color:{fg_sub};">DC</span></div>
+            <div class="hud-sub">AC ({int(var_data['ac_kw'])} kW): <strong>{format_mins(t_ac_100_curr)}</strong> • %20–80: {t20_80_curr} dk</div>
         </div>
         <div class="hud-tile">
             <div class="hud-lbl">Lastik Basıncı & C_rr</div>
@@ -1375,10 +1404,10 @@ with tab_hud:
                 <span style="color:{col_primary};font-weight:600;font-size:0.8rem;">{bat['architecture']} • {battery_kwh:.1f} kWh</span>
             </div>
             <div class="spec-line"><span class="spec-k">Seçili Paket</span><span class="spec-v">{chosen_variant} ({mass} kg)</span></div>
+            <div class="spec-line"><span class="spec-k">%100 Tam Şarj (DC %10–%100)</span><span class="spec-v" style="color:{col_primary};">{format_mins(t_dc_100_curr)} ({int(var_data['dc_kw'])} kW maks.)</span></div>
+            <div class="spec-line"><span class="spec-k">%100 Tam Şarj (AC %0–%100)</span><span class="spec-v">{format_mins(t_ac_100_curr)} ({var_data['ac_kw']:g} kW AC)</span></div>
+            <div class="spec-line"><span class="spec-k">Hızlı Şarj (%20–%80 DC)</span><span class="spec-v">{t20_80_curr} dk</span></div>
             <div class="spec-line"><span class="spec-k">Hücre Kimyası</span><span class="spec-v">{bat['chemistry']}</span></div>
-            <div class="spec-line"><span class="spec-k">Nominal Voltaj</span><span class="spec-v">{bat['nominal_v']}</span></div>
-            <div class="spec-line"><span class="spec-k">DC Şarj Süresi (%20–%80 / %10–%100)</span><span class="spec-v" style="color:{col_primary};">{t20_80_curr} dk / {format_mins(t10_100_curr)}</span></div>
-            <div class="spec-line"><span class="spec-k">Maks. DC Hızlı Şarj</span><span class="spec-v">{bat['dc_max']}</span></div>
             <div class="spec-line"><span class="spec-k">Sıcaklıkta Aktif Kapasite ({temp_c}°C)</span><span class="spec-v">{eff_bat_now:.1f} kWh</span></div>
             <div style="margin-top:0.7rem;font-size:0.79rem;color:{fg_sub};">{bat['note']}</div>
         </div>
@@ -1480,7 +1509,7 @@ with tab_city:
     st.markdown(f"### {chosen} ({chosen_variant}) — Şehirler Arası Maliyet ve Menzil Rehberi")
     st.caption(
         f"Araç: **{chosen} — {chosen_variant}** • Hız: **{speed_kmh} km/s** • Basınç: **{current_pressure:g} {unit}** • "
-        f"Tarife: **{kwh_price:.2f} TL/kWh** • Menzil: **{range_km:.0f} km** • DC Dolum (%20–%80): **{t20_80_curr} dk**"
+        f"Tarife: **{kwh_price:.2f} TL/kWh** • Menzil: **{range_km:.0f} km** • %100 DC: **{format_mins(t_dc_100_curr)}**"
     )
 
     rc_left, rc_right = st.columns([1.4, 1], gap="large")
@@ -1502,7 +1531,7 @@ with tab_city:
     if route_km <= safe_single_charge_km:
         mola_count_sel = 0
         mola_header_txt = "Tek Şarjla Varır"
-        mola_sub_txt = f"Tam dolum: {format_mins(t10_100_curr)}"
+        mola_sub_txt = f"%100 DC dolum: {format_mins(t_dc_100_curr)}"
     else:
         mola_count_sel = int(np.ceil((route_km - safe_single_charge_km) / max(range_km * 0.70, 50.0)))
         mola_header_txt = f"~{mola_count_sel} Şarj Molası"
@@ -1543,7 +1572,7 @@ with tab_city:
         pct_bar = float(np.clip((cost_r / max(max_city_cost, 1.0)) * 100.0, 8.0, 100.0))
 
         if dist <= safe_single_charge_km:
-            badge_txt = f"Tek şarjla varış • Tam dolum {format_mins(t10_100_curr)}"
+            badge_txt = f"Tek şarjla varış • %100 DC {format_mins(t_dc_100_curr)}"
             badge_col = col_primary
         else:
             mola_r = int(np.ceil((dist - safe_single_charge_km) / max(range_km * 0.70, 50.0)))
@@ -1653,11 +1682,13 @@ with tab_vs:
     cost_b = ((c_b / 100.0) * route_km) * kwh_price
     bat_a, bat_b = var_a["bat_model"], var_b["bat_model"]
 
-    t20_80_a, t10_100_a = estimate_charge_times(
-        float(var_a["battery"]), float(var_a["dc_kw"]), int(var_a["charge_20_80_min"]), temp_c
+    t20_80_a, t_dc_100_a, t_ac_100_a = estimate_charge_times(
+        float(var_a["battery"]), float(var_a["dc_kw"]), float(var_a["ac_kw"]),
+        int(var_a["charge_20_80_min"]), temp_c
     )
-    t20_80_b, t10_100_b = estimate_charge_times(
-        float(var_b["battery"]), float(var_b["dc_kw"]), int(var_b["charge_20_80_min"]), temp_c
+    t20_80_b, t_dc_100_b, t_ac_100_b = estimate_charge_times(
+        float(var_b["battery"]), float(var_b["dc_kw"]), float(var_b["ac_kw"]),
+        int(var_b["charge_20_80_min"]), temp_c
     )
 
     if abs(r_a - r_b) < 1.0:
@@ -1667,12 +1698,12 @@ with tab_vs:
     else:
         win_range_title, win_range_sub, win_range_col = label_b, f"+{r_b - r_a:.0f} km daha fazla menzil", col_secondary
 
-    if abs(t20_80_a - t20_80_b) <= 1:
-        win_chg_title, win_chg_sub, win_chg_col = "Benzer Dolum Hızı", "%20–%80 süreleri yakın", fg_sub
-    elif t20_80_a < t20_80_b:
-        win_chg_title, win_chg_sub, win_chg_col = label_a, f"{t20_80_b - t20_80_a} dk daha hızlı (%20–%80)", col_primary
+    if abs(t_dc_100_a - t_dc_100_b) <= 2:
+        win_chg_title, win_chg_sub, win_chg_col = "Benzer %100 DC Süresi", "Tam dolum süreleri yakın", fg_sub
+    elif t_dc_100_a < t_dc_100_b:
+        win_chg_title, win_chg_sub, win_chg_col = label_a, f"%100 DC'de {format_mins(t_dc_100_b - t_dc_100_a)} daha hızlı", col_primary
     else:
-        win_chg_title, win_chg_sub, win_chg_col = label_b, f"{t20_80_a - t20_80_b} dk daha hızlı (%20–%80)", col_secondary
+        win_chg_title, win_chg_sub, win_chg_col = label_b, f"%100 DC'de {format_mins(t_dc_100_a - t_dc_100_b)} daha hızlı", col_secondary
 
     if abs(cost_a - cost_b) < 1.0:
         win_cost_title, win_cost_sub, win_cost_col = "Eşit Tutar", f"{route_km} km rotada aynı", fg_sub
@@ -1689,7 +1720,7 @@ with tab_vs:
             <div class="win-d" style="color:{win_range_col};">{win_range_sub}</div>
         </div>
         <div class="win-box">
-            <div class="win-k">DC Dolum Süresi (%20–%80)</div>
+            <div class="win-k">%100 Tam Şarj Süresi (DC)</div>
             <div class="win-v">{win_chg_title}</div>
             <div class="win-d" style="color:{win_chg_col};">{win_chg_sub}</div>
         </div>
@@ -1739,12 +1770,12 @@ with tab_vs:
             <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç A — {label_a}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_a['segment']} • {bat_a['architecture']} • {bat_a['chemistry']}</div>
             <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{col_primary};">{r_a:.0f} km / {var_a['wltp_km']} km</span></div>
-            <div class="spec-line"><span class="spec-k">DC Dolum (%20–%80 / %10–%100)</span><span class="spec-v" style="color:{col_primary};">{t20_80_a} dk / {format_mins(t10_100_a)}</span></div>
+            <div class="spec-line"><span class="spec-k">%100 Tam Şarj (DC / AC)</span><span class="spec-v" style="color:{col_primary};">{format_mins(t_dc_100_a)} / {format_mins(t_ac_100_a)}</span></div>
+            <div class="spec-line"><span class="spec-k">Hızlı Şarj (%20–%80 DC)</span><span class="spec-v">{t20_80_a} dk</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_a:.1f} kWh / 100 km</span></div>
             <div class="spec-line"><span class="spec-k">{route_km} km Rota Tutarı</span><span class="spec-v">{cost_a:,.0f} TL ({mola_a})</span></div>
             <div class="spec-line"><span class="spec-k">Basınç / C_rr</span><span class="spec-v">{p_a:g} {unit} • {float(sim_a['c_rr']):.4f}</span></div>
             <div class="spec-line"><span class="spec-k">Net Batarya / Kütle</span><span class="spec-v">{float(var_a['battery']):.1f} kWh / {int(var_a['mass'])} kg</span></div>
-            <div class="spec-line"><span class="spec-k">Maks. DC Hızlı Şarj</span><span class="spec-v">{bat_a['dc_max']}</span></div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -1756,12 +1787,12 @@ with tab_vs:
             <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç B — {label_b}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
             <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{col_secondary};">{r_b:.0f} km ({r_b - r_a:+.0f} km) / {var_b['wltp_km']} km</span></div>
-            <div class="spec-line"><span class="spec-k">DC Dolum (%20–%80 / %10–%100)</span><span class="spec-v" style="color:{col_secondary};">{t20_80_b} dk / {format_mins(t10_100_b)}</span></div>
+            <div class="spec-line"><span class="spec-k">%100 Tam Şarj (DC / AC)</span><span class="spec-v" style="color:{col_secondary};">{format_mins(t_dc_100_b)} / {format_mins(t_ac_100_b)}</span></div>
+            <div class="spec-line"><span class="spec-k">Hızlı Şarj (%20–%80 DC)</span><span class="spec-v">{t20_80_b} dk</span></div>
             <div class="spec-line"><span class="spec-k">Enerji Tüketimi</span><span class="spec-v">{c_b:.1f} kWh / 100 km ({c_b - c_a:+.1f})</span></div>
             <div class="spec-line"><span class="spec-k">{route_km} km Rota Tutarı</span><span class="spec-v">{cost_b:,.0f} TL ({cost_b - cost_a:+.0f} TL • {mola_b})</span></div>
             <div class="spec-line"><span class="spec-k">Basınç / C_rr</span><span class="spec-v">{p_b:g} {unit} • {float(sim_b['c_rr']):.4f}</span></div>
             <div class="spec-line"><span class="spec-k">Net Batarya / Kütle</span><span class="spec-v">{float(var_b['battery']):.1f} kWh / {int(var_b['mass'])} kg</span></div>
-            <div class="spec-line"><span class="spec-k">Maks. DC Hızlı Şarj</span><span class="spec-v">{bat_b['dc_max']}</span></div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -1788,8 +1819,8 @@ with tab_vs:
                 <span style="font-size:0.8rem;font-weight:600;color:{cheaper_col};">{cheaper_txt}</span>
             </div>
             <div class="route-meta">
-                <span><strong style="color:{col_primary};">A ({label_a}):</strong> {ca_city:,.0f} TL ({t20_80_a} dk DC)</span>
-                <span><strong style="color:{col_secondary};">B ({label_b}):</strong> {cb_city:,.0f} TL ({t20_80_b} dk DC)</span>
+                <span><strong style="color:{col_primary};">A ({label_a}):</strong> {ca_city:,.0f} TL (%100 DC: {format_mins(t_dc_100_a)})</span>
+                <span><strong style="color:{col_secondary};">B ({label_b}):</strong> {cb_city:,.0f} TL (%100 DC: {format_mins(t_dc_100_b)})</span>
             </div>
         </div>
         """, unsafe_allow_html=True)
