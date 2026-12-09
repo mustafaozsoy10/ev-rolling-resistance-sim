@@ -750,7 +750,6 @@ def estimate_charge_times(bat_kwh, station_kw, station_type, ac_max_kw, dc_max_k
     cold_factor = 1.0 + max(15.0 - temp_celsius, 0.0) * 0.015
     if station_type == "DC":
         eff_kw = min(float(station_kw), float(dc_max_kw))
-        # İstasyon hızı aracın referans DC hızından düşükse süre orantılı uzar
         speed_ratio = max(float(dc_max_kw) / max(eff_kw, 10.0), 1.0)
         t_20_80 = min_20_80 * speed_ratio * cold_factor
         avg_dc_kw = max(eff_kw * 0.58, 15.0)
@@ -795,7 +794,7 @@ crit_box_bg = "rgba(239, 68, 68, 0.09)"
 
 # --- Kenar Çubuğu ---
 st.sidebar.markdown("## Parametreler")
-st.sidebar.caption("Sürüş, basınç, şarj gücü ve tarife girdileri.")
+st.sidebar.caption("Sürüş, basınç ve enerji tarifesi girdileri.")
 st.sidebar.divider()
 
 unit = st.sidebar.radio("Basınç Birimi", ["PSI", "bar"], horizontal=True)
@@ -835,14 +834,6 @@ temp_c = st.sidebar.slider("Sıcaklık (°C)", min_value=-10, max_value=40, valu
 aux_kw = st.sidebar.slider("Kabin / Klima (kW)", min_value=0.0, max_value=5.0, value=0.8, step=0.2)
 
 st.sidebar.divider()
-
-station_choice = st.sidebar.selectbox(
-    "İstasyon Gücü",
-    list(STATION_POWER_OPTIONS.keys()),
-    index=3
-)
-station_kw, station_type = STATION_POWER_OPTIONS[station_choice]
-
 tariff_mode = st.sidebar.selectbox(
     "Elektrik Tarifesi",
     [
@@ -965,6 +956,10 @@ if not is_custom:
     frontal_area = float(var_data["area"])
     c_rr_ref = float(car["c_rr_ref"])
     ref_pressure = float(car["ref_psi"] if unit == "PSI" else car["ref_bar"])
+
+if "station_choice" not in st.session_state:
+    st.session_state["station_choice"] = "150 kW (Hızlı DC)"
+station_kw, station_type = STATION_POWER_OPTIONS[st.session_state["station_choice"]]
 
 curr = simulate_ev(
     current_pressure, ref_pressure, speed_kmh, mass, battery_kwh,
@@ -1141,6 +1136,13 @@ st.markdown(f"""
         color: {fg_sub};
         margin-top: 0.3rem;
         font-variant-numeric: tabular-nums;
+    }}
+    .charge-box {{
+        background: {bg_card};
+        border: 1px solid {line_col};
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        margin-bottom: 1.1rem;
     }}
     .hud-panel {{
         background: {bg_card};
@@ -1408,7 +1410,7 @@ with tab_hud:
         <div class="hud-tile">
             <div class="hud-lbl">%100 Tam Şarj ({station_type})</div>
             <div class="hud-num">{format_mins(t_full_curr)}</div>
-            <div class="hud-sub">Aktif: <strong>{eff_charger_curr:g} kW</strong> • Araç mola (%20–80): {t20_80_curr} dk</div>
+            <div class="hud-sub">Aktif: <strong>{eff_charger_curr:g} kW</strong> • %20–80: {t20_80_curr} dk</div>
         </div>
         <div class="hud-tile">
             <div class="hud-lbl">Lastik Basıncı & C_rr</div>
@@ -1417,6 +1419,38 @@ with tab_hud:
         </div>
     </div>
     """, unsafe_allow_html=True)
+
+    # İstasyon Gücü Seçici (Şarj Dakikası Kutucuğunun Hemen Yanında)
+    st.markdown(f"""
+    <div class="charge-box">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:{fg_sub};margin-bottom:0.35rem;">
+            Şarj Süresi İstasyon Ayarı — %100 Dolum: <span style="color:{col_primary};">{format_mins(t_full_curr)}</span>
+        </div>
+    """, unsafe_allow_html=True)
+    ch_col1, ch_col2 = st.columns([1.3, 1.7], vertical_alignment="center")
+    with ch_col1:
+        st.selectbox(
+            "İstasyon Gücü",
+            list(STATION_POWER_OPTIONS.keys()),
+            key="station_choice",
+            label_visibility="collapsed"
+        )
+        station_kw, station_type = STATION_POWER_OPTIONS[st.session_state["station_choice"]]
+        t20_80_curr, t_full_curr, eff_charger_curr = estimate_charge_times(
+            battery_kwh, station_kw, station_type,
+            float(var_data["ac_kw"]), float(var_data["dc_kw"]),
+            int(var_data["charge_20_80_min"]), temp_c
+        )
+    with ch_col2:
+        st.markdown(
+            f"<div style='font-size:0.82rem;color:{fg_sub};'>"
+            f"Seçilen istasyon: <strong style='color:{fg_main};'>{st.session_state['station_choice']}</strong> • "
+            f"Araçta aktif güç: <strong style='color:{col_primary};'>{eff_charger_curr:g} kW</strong> • "
+            f"%100 süre: <strong style='color:{fg_main};'>{format_mins(t_full_curr)}</strong> ({t_full_curr} dk)"
+            f"</div>",
+            unsafe_allow_html=True
+        )
+    st.markdown("</div>", unsafe_allow_html=True)
 
     bat_c1, bat_c2 = st.columns([1.2, 1], gap="large")
 
@@ -1427,9 +1461,9 @@ with tab_hud:
                 <div class="hud-panel-title">{bat['pack_name']}</div>
                 <span style="color:{col_primary};font-weight:600;font-size:0.8rem;">{bat['architecture']} • {battery_kwh:.1f} kWh</span>
             </div>
-            <div class="spec-line"><span class="spec-k">Seçili İstasyon</span><span class="spec-v">{station_choice} (Aktif: {eff_charger_curr:g} kW)</span></div>
-            <div class="spec-line"><span class="spec-k">%100 Tam Şarj Süresi</span><span class="spec-v" style="color:{col_primary};">{format_mins(t_full_curr)}</span></div>
-            <div class="spec-line"><span class="spec-k">Araç Mola Süresi (%20–%80)</span><span class="spec-v">{t20_80_curr} dk</span></div>
+            <div class="spec-line"><span class="spec-k">Seçili Paket</span><span class="spec-v">{chosen_variant} ({mass} kg)</span></div>
+            <div class="spec-line"><span class="spec-k">%100 Tam Şarj Süresi</span><span class="spec-v" style="color:{col_primary};">{format_mins(t_full_curr)} ({t_full_curr} dk)</span></div>
+            <div class="spec-line"><span class="spec-k">Aktif İstasyon Gücü</span><span class="spec-v">{eff_charger_curr:g} kW ({st.session_state['station_choice']})</span></div>
             <div class="spec-line"><span class="spec-k">Araç Limiti (DC / AC)</span><span class="spec-v">{int(var_data['dc_kw'])} kW DC / {var_data['ac_kw']:g} kW AC</span></div>
             <div class="spec-line"><span class="spec-k">Hücre Kimyası</span><span class="spec-v">{bat['chemistry']}</span></div>
             <div class="spec-line"><span class="spec-k">Sıcaklıkta Aktif Kapasite ({temp_c}°C)</span><span class="spec-v">{eff_bat_now:.1f} kWh</span></div>
@@ -1626,7 +1660,7 @@ with tab_city:
 with tab_vs:
     st.markdown("### İki Araç Kıyaslama")
     st.caption(
-        f"Ortak koşullar: **{speed_kmh} km/s** • **{station_choice}** • "
+        f"Ortak koşullar: **{speed_kmh} km/s** • **{st.session_state['station_choice']}** • "
         f"**{kwh_price:.2f} TL/kWh** • Rota: **{selected_route} ({route_km} km)**"
     )
 
