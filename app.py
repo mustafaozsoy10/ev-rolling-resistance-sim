@@ -1,16 +1,167 @@
 import streamlit as st
 import numpy as np
 import plotly.graph_objects as go
-from ev_catalog import EV_CATALOG, get_car_names, get_catalog_table
 
 st.set_page_config(
-    page_title="EV Telemetri & Lastik Basıncı",
+    page_title="EV Telemetri & 3D Araç Simülasyonu",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-car_names = get_car_names()
+# --- Araç Teknik Veritabanı ---
+EV_PROFILES = {
+    "Togg T10X V2 Uzun Menzil": {
+        "body": "suv",
+        "segment": "C-SUV • RWD",
+        "mass": 2126,
+        "battery": 88.5,
+        "cd": 0.29,
+        "area": 2.55,
+        "ref_bar": 2.5,
+        "ref_psi": 36.0,
+        "c_rr_ref": 0.0105,
+        "wltp_km": 523,
+        "tire": "235/50 R19",
+        "accent": "#0284c7",
+        "fill_rgba": "rgba(2, 132, 199, 0.14)"
+    },
+    "Opel Corsa-e (50 kWh / 136 hp)": {
+        "body": "hatch",
+        "segment": "B-Hatchback • FWD",
+        "mass": 1530,
+        "battery": 45.0,
+        "cd": 0.29,
+        "area": 2.13,
+        "ref_bar": 2.5,
+        "ref_psi": 36.0,
+        "c_rr_ref": 0.0102,
+        "wltp_km": 337,
+        "tire": "195/55 R16 • Tam yük arka: 3.1 bar / 45 PSI",
+        "accent": "#d97706",
+        "fill_rgba": "rgba(217, 119, 6, 0.14)"
+    },
+    "Hyundai Ioniq 5 Long Range": {
+        "body": "suv",
+        "segment": "C-Crossover • RWD",
+        "mass": 1990,
+        "battery": 77.4,
+        "cd": 0.288,
+        "area": 2.58,
+        "ref_bar": 2.4,
+        "ref_psi": 35.0,
+        "c_rr_ref": 0.0095,
+        "wltp_km": 507,
+        "tire": "235/55 R19",
+        "accent": "#4f46e5",
+        "fill_rgba": "rgba(79, 70, 229, 0.14)"
+    },
+    "Tesla Model 3 Long Range": {
+        "body": "sedan",
+        "segment": "D-Sedan • AWD",
+        "mass": 1828,
+        "battery": 75.0,
+        "cd": 0.219,
+        "area": 2.22,
+        "ref_bar": 2.9,
+        "ref_psi": 42.0,
+        "c_rr_ref": 0.0085,
+        "wltp_km": 629,
+        "tire": "235/45 R18",
+        "accent": "#e11d48",
+        "fill_rgba": "rgba(225, 29, 72, 0.14)"
+    },
+    "BYD Seal Excellence AWD": {
+        "body": "sedan",
+        "segment": "D-Sedan • AWD",
+        "mass": 2185,
+        "battery": 82.5,
+        "cd": 0.219,
+        "area": 2.28,
+        "ref_bar": 2.7,
+        "ref_psi": 39.0,
+        "c_rr_ref": 0.0090,
+        "wltp_km": 520,
+        "tire": "235/45 R19",
+        "accent": "#0d9488",
+        "fill_rgba": "rgba(13, 148, 136, 0.14)"
+    },
+    "Porsche Taycan Performance Plus": {
+        "body": "sport",
+        "segment": "Sport Sedan • RWD",
+        "mass": 2220,
+        "battery": 83.7,
+        "cd": 0.22,
+        "area": 2.33,
+        "ref_bar": 2.7,
+        "ref_psi": 39.0,
+        "c_rr_ref": 0.0100,
+        "wltp_km": 503,
+        "tire": "245/45 R20",
+        "accent": "#b45309",
+        "fill_rgba": "rgba(180, 83, 9, 0.14)"
+    },
+    "Kia EV6 Long Range RWD": {
+        "body": "suv",
+        "segment": "C-Crossover • RWD",
+        "mass": 1985,
+        "battery": 77.4,
+        "cd": 0.28,
+        "area": 2.54,
+        "ref_bar": 2.5,
+        "ref_psi": 36.0,
+        "c_rr_ref": 0.0095,
+        "wltp_km": 528,
+        "tire": "235/55 R19",
+        "accent": "#2563eb",
+        "fill_rgba": "rgba(37, 99, 235, 0.14)"
+    },
+    "Volvo EX30 Single Motor Extended": {
+        "body": "suv",
+        "segment": "B-SUV • RWD",
+        "mass": 1830,
+        "battery": 64.0,
+        "cd": 0.28,
+        "area": 2.42,
+        "ref_bar": 2.6,
+        "ref_psi": 38.0,
+        "c_rr_ref": 0.0098,
+        "wltp_km": 476,
+        "tire": "225/55 R18",
+        "accent": "#0891b2",
+        "fill_rgba": "rgba(8, 145, 178, 0.14)"
+    },
+    "Renault Megane E-Tech EV60": {
+        "body": "hatch",
+        "segment": "C-Hatchback • FWD",
+        "mass": 1636,
+        "battery": 60.0,
+        "cd": 0.29,
+        "area": 2.31,
+        "ref_bar": 2.4,
+        "ref_psi": 35.0,
+        "c_rr_ref": 0.0098,
+        "wltp_km": 450,
+        "tire": "195/60 R18",
+        "accent": "#ca8a04",
+        "fill_rgba": "rgba(202, 138, 4, 0.14)"
+    },
+    "Özel Araç (Manuel Ayar)": {
+        "body": "sedan",
+        "segment": "Özel Konfigürasyon",
+        "mass": 1900,
+        "battery": 75.0,
+        "cd": 0.26,
+        "area": 2.40,
+        "ref_bar": 2.5,
+        "ref_psi": 36.0,
+        "c_rr_ref": 0.0100,
+        "wltp_km": 480,
+        "tire": "Standart EV Lastiği",
+        "accent": "#7c3aed",
+        "fill_rgba": "rgba(124, 58, 237, 0.14)"
+    }
+}
 
 # --- Kenar Çubuğu ---
 st.sidebar.markdown("### Telemetri Ayarları")
@@ -25,10 +176,10 @@ is_dark = theme_mode == "Carbon Dark"
 
 selected_car = st.sidebar.selectbox(
     "Araç Modeli",
-    car_names,
+    list(EV_PROFILES.keys()),
     index=0
 )
-car = EV_CATALOG[selected_car]
+car = EV_PROFILES[selected_car]
 accent = car["accent"]
 fill_rgba = car["fill_rgba"]
 is_custom = selected_car == "Özel Araç (Manuel Ayar)"
@@ -98,6 +249,8 @@ if is_dark:
     warn_col = "#fbbf24"
     band_rgba = "rgba(52, 211, 153, 0.12)"
     pill_bg = "rgba(255, 255, 255, 0.04)"
+    road_col = "#1e2638"
+    cabin_col = "#0b0f17"
 else:
     bg_main = "#f4f6fa"
     bg_sidebar = "#ffffff"
@@ -113,6 +266,8 @@ else:
     warn_col = "#d97706"
     band_rgba = "rgba(5, 150, 105, 0.11)"
     pill_bg = "rgba(15, 23, 42, 0.03)"
+    road_col = "#cbd5e1"
+    cabin_col = "#1e293b"
 
 st.markdown(f"""
 <style>
@@ -265,6 +420,142 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
+# --- 3D İnteraktif Araç Modeli Oluşturucu ---
+def build_3d_car_figure(body_type, body_color, pressure_ratio, v_kmh):
+    if body_type == "suv":
+        L, W, H_belt, H_roof = 4.60, 1.92, 0.96, 1.63
+        x_prof = np.array([-2.30, -2.26, -2.05, -1.75, -1.10, 0.95, 1.48, 2.08, 2.26, 2.30])
+        z_prof = np.array([0.36, 0.72, 0.92, 0.98, 1.63, 1.61, 1.04, 0.94, 0.68, 0.36])
+        cab_x = np.array([-1.70, -1.05, 0.90, 1.42])
+        cab_z = np.array([1.00, 1.60, 1.58, 1.05])
+        wheel_r, wheel_w = 0.37, 0.24
+        ax_f, ax_r = -1.40, 1.40
+    elif body_type == "hatch":
+        L, W, H_belt, H_roof = 4.06, 1.78, 0.84, 1.44
+        x_prof = np.array([-2.03, -2.00, -1.78, -1.48, -0.88, 0.95, 1.45, 1.88, 2.00, 2.03])
+        z_prof = np.array([0.31, 0.64, 0.80, 0.86, 1.44, 1.42, 0.92, 0.82, 0.60, 0.31])
+        cab_x = np.array([-1.42, -0.84, 0.90, 1.38])
+        cab_z = np.array([0.88, 1.41, 1.39, 0.93])
+        wheel_r, wheel_w = 0.32, 0.20
+        ax_f, ax_r = -1.27, 1.27
+    elif body_type == "sport":
+        L, W, H_belt, H_roof = 4.96, 1.97, 0.78, 1.37
+        x_prof = np.array([-2.48, -2.44, -2.15, -1.70, -0.95, 0.65, 1.55, 2.25, 2.45, 2.48])
+        z_prof = np.array([0.28, 0.56, 0.72, 0.80, 1.37, 1.36, 0.90, 0.80, 0.56, 0.28])
+        cab_x = np.array([-1.62, -0.90, 0.60, 1.45])
+        cab_z = np.array([0.82, 1.34, 1.33, 0.91])
+        wheel_r, wheel_w = 0.36, 0.26
+        ax_f, ax_r = -1.45, 1.45
+    else:  # sedan
+        L, W, H_belt, H_roof = 4.72, 1.86, 0.82, 1.44
+        x_prof = np.array([-2.36, -2.32, -2.05, -1.62, -0.92, 0.72, 1.52, 2.18, 2.33, 2.36])
+        z_prof = np.array([0.30, 0.60, 0.78, 0.84, 1.44, 1.43, 0.92, 0.84, 0.60, 0.30])
+        cab_x = np.array([-1.55, -0.88, 0.68, 1.44])
+        cab_z = np.array([0.86, 1.41, 1.40, 0.93])
+        wheel_r, wheel_w = 0.34, 0.23
+        ax_f, ax_r = -1.42, 1.42
+
+    fig = go.Figure()
+
+    # Zemin Platformu
+    gx = np.linspace(-3.1, 3.1, 12)
+    gy = np.linspace(-1.7, 1.7, 12)
+    GX, GY = np.meshgrid(gx, gy)
+    GZ = np.zeros_like(GX)
+    fig.add_trace(go.Surface(
+        x=GX, y=GY, z=GZ,
+        colorscale=[[0, road_col], [1, road_col]],
+        showscale=False,
+        opacity=0.45,
+        hoverinfo="skip"
+    ))
+
+    # Ana Araç Gövdesi (3D Yüzey)
+    y_body = np.linspace(-W / 2, W / 2, 18)
+    XB, YB = np.meshgrid(x_prof, y_body)
+    edge_taper = 1.0 - 0.14 * ((YB / (W / 2)) ** 2)
+    ZB = np.outer(np.ones_like(y_body), z_prof) * edge_taper
+    ZB = np.maximum(ZB, z_prof.min())
+
+    fig.add_trace(go.Surface(
+        x=XB, y=YB, z=ZB,
+        colorscale=[[0, body_color], [1, body_color]],
+        showscale=False,
+        opacity=0.92,
+        lighting=dict(ambient=0.55, diffuse=0.8, specular=0.65, roughness=0.25),
+        hoverinfo="skip"
+    ))
+
+    # Ön/Arka Cam ve Tavan Kabini
+    y_cab = np.linspace(-W * 0.39, W * 0.39, 12)
+    XC, YC = np.meshgrid(cab_x, y_cab)
+    ZC = np.outer(np.ones_like(y_cab), cab_z) + 0.015
+    fig.add_trace(go.Surface(
+        x=XC, y=YC, z=ZC,
+        colorscale=[[0, cabin_col], [1, cabin_col]],
+        showscale=False,
+        opacity=0.88,
+        hoverinfo="skip"
+    ))
+
+    # Basınca Duyarlı 4 Adet 3D Tekerlek
+    bulge = float(np.clip(1.0 + (1.0 - pressure_ratio) * 0.45, 0.90, 1.24))
+    squash = float(np.clip(1.0 - (1.0 - pressure_ratio) * 0.16, 0.88, 1.05))
+    tire_color = neg_col if pressure_ratio < 0.85 else (warn_col if pressure_ratio < 0.96 else "#181b20")
+
+    theta = np.linspace(0, 2 * np.pi, 32)
+    for wx in [ax_f, ax_r]:
+        for side in [-1, 1]:
+            wy_center = side * (W / 2 - wheel_w * 0.35)
+            ys = np.linspace(wy_center - (wheel_w * bulge) / 2, wy_center + (wheel_w * bulge) / 2, 6)
+            TH, YS = np.meshgrid(theta, ys)
+            XT = wx + wheel_r * np.cos(TH)
+            ZT = wheel_r * squash + wheel_r * squash * np.sin(TH)
+            ZT = np.maximum(ZT, 0.005)
+            fig.add_trace(go.Surface(
+                x=XT, y=YS, z=ZT,
+                colorscale=[[0, tire_color], [1, tire_color]],
+                showscale=False,
+                opacity=0.98,
+                hoverinfo="skip"
+            ))
+
+    # Hıza Göre 3D Aerodinamik Hava Akış Çizgileri
+    flow_alpha = float(np.clip((v_kmh - 30) / 120.0, 0.25, 0.95))
+    stream_x = np.linspace(-3.0, 3.0, 40)
+    for sy in [-0.65, 0.0, 0.65]:
+        sz = np.interp(stream_x, x_prof, z_prof, left=0.55, right=0.55) + 0.18
+        fig.add_trace(go.Scatter3d(
+            x=stream_x,
+            y=np.full_like(stream_x, sy),
+            z=sz,
+            mode="lines",
+            line=dict(color=body_color, width=3),
+            opacity=flow_alpha,
+            showlegend=False,
+            hoverinfo="skip"
+        ))
+
+    fig.update_layout(
+        title=dict(
+            text=f"3D Araç & Lastik Basıncı Modeli  •  {v_kmh} km/s (Döndürmek için sürükle)",
+            font=dict(size=14, color=fg_main)
+        ),
+        scene=dict(
+            xaxis=dict(visible=False, range=[-3.2, 3.2]),
+            yaxis=dict(visible=False, range=[-2.0, 2.0]),
+            zaxis=dict(visible=False, range=[0.0, 2.3]),
+            aspectmode="manual",
+            aspectratio=dict(x=1.85, y=1.05, z=0.68),
+            camera=dict(eye=dict(x=-1.55, y=-1.65, z=0.72)),
+            bgcolor=bg_card
+        ),
+        paper_bgcolor=bg_card,
+        height=340,
+        margin=dict(l=0, r=0, t=42, b=0)
+    )
+    return fig
+
 # --- Fizik ve İstatistik Hesabı ---
 def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grade_deg, temp_celsius, aux_power_kw, eff):
     g = 9.81
@@ -332,7 +623,8 @@ p_aero_now = float(curr["p_aero_kw"])
 
 diff_km = range_km - ideal_km
 diff_pct = (diff_km / max(ideal_km, 1.0)) * 100.0
-p_diff_pct = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
+p_ratio_now = current_pressure / max(ref_pressure, 0.1)
+p_diff_pct = (p_ratio_now - 1.0) * 100.0
 
 if abs(p_diff_pct) <= 3.0:
     status_label = "İdeal Aralık"
@@ -352,15 +644,15 @@ st.markdown(f"""
         <span class="hero-pill">{status_label}</span>
     </div>
     <div class="hero-specs">
-        {battery_kwh:.1f} kWh net &nbsp;•&nbsp; {mass} kg &nbsp;•&nbsp; Cd {cd:.3f} &nbsp;•&nbsp;
-        {speed_kmh} km/s &nbsp;•&nbsp; İdeal: {ref_pressure:g} {unit}
+        {car['segment']} &nbsp;•&nbsp; {battery_kwh:.1f} kWh net &nbsp;•&nbsp; {mass} kg &nbsp;•&nbsp;
+        Cd {cd:.3f} &nbsp;•&nbsp; İdeal: {ref_pressure:g} {unit}
     </div>
 </div>
 """, unsafe_allow_html=True)
 
-# --- Tüm Araçlar Kataloğu ---
-with st.expander(f"Tüm Araç Modelleri ({len(get_catalog_table())} Model Listeleniyor)", expanded=True):
-    st.dataframe(get_catalog_table(), use_container_width=True, hide_index=True)
+# --- 3D Araç Görünümü ---
+fig_3d = build_3d_car_figure(car["body"], accent, p_ratio_now, speed_kmh)
+st.plotly_chart(fig_3d, use_container_width=True)
 
 # --- İnce Basınç Sapma Çubuğu ---
 p_min_bar, p_max_bar = (24.0, 46.0) if unit == "PSI" else (1.6, 3.2)
@@ -422,9 +714,8 @@ with c4:
 st.write("")
 st.write("")
 
-# --- Yenilenmiş İstatistik Grafikleri ---
+# --- İstatistik Grafikleri ---
 g_left, g_right = st.columns([1.35, 1], gap="large")
-
 chart_font = dict(family="Inter, -apple-system, BlinkMacSystemFont, sans-serif", color=fg_main, size=12)
 
 with g_left:
@@ -524,10 +815,7 @@ with g_right:
         x=s_names,
         y=s_ranges,
         width=0.46,
-        marker=dict(
-            color=[warn_col, pos_col, accent],
-            line=dict(width=0)
-        ),
+        marker=dict(color=[warn_col, pos_col, accent], line=dict(width=0)),
         text=[f"{v:.0f} km<br><span style='font-size:11px;color:{fg_sub};'>{c:.1f} kWh/100</span>" for v, c in zip(s_ranges, s_cons)],
         textposition="outside",
         hovertemplate="%{x}<br>Menzil: %{y:.0f} km<extra></extra>",
