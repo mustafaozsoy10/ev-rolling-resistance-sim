@@ -1,9 +1,10 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import numpy as np
 import plotly.graph_objects as go
 
 st.set_page_config(
-    page_title="EV Telemetri & 3D Araç Simülasyonu",
+    page_title="EV Telemetri & Lastik Basıncı",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -12,7 +13,6 @@ st.set_page_config(
 # --- Araç Teknik Veritabanı ---
 EV_PROFILES = {
     "Togg T10X V2 Uzun Menzil": {
-        "body": "suv",
         "segment": "C-SUV • RWD",
         "mass": 2126,
         "battery": 88.5,
@@ -27,7 +27,6 @@ EV_PROFILES = {
         "fill_rgba": "rgba(2, 132, 199, 0.14)"
     },
     "Opel Corsa-e (50 kWh / 136 hp)": {
-        "body": "hatch",
         "segment": "B-Hatchback • FWD",
         "mass": 1530,
         "battery": 45.0,
@@ -42,7 +41,6 @@ EV_PROFILES = {
         "fill_rgba": "rgba(217, 119, 6, 0.14)"
     },
     "Hyundai Ioniq 5 Long Range": {
-        "body": "suv",
         "segment": "C-Crossover • RWD",
         "mass": 1990,
         "battery": 77.4,
@@ -57,7 +55,6 @@ EV_PROFILES = {
         "fill_rgba": "rgba(79, 70, 229, 0.14)"
     },
     "Tesla Model 3 Long Range": {
-        "body": "sedan",
         "segment": "D-Sedan • AWD",
         "mass": 1828,
         "battery": 75.0,
@@ -72,7 +69,6 @@ EV_PROFILES = {
         "fill_rgba": "rgba(225, 29, 72, 0.14)"
     },
     "BYD Seal Excellence AWD": {
-        "body": "sedan",
         "segment": "D-Sedan • AWD",
         "mass": 2185,
         "battery": 82.5,
@@ -87,7 +83,6 @@ EV_PROFILES = {
         "fill_rgba": "rgba(13, 148, 136, 0.14)"
     },
     "Porsche Taycan Performance Plus": {
-        "body": "sport",
         "segment": "Sport Sedan • RWD",
         "mass": 2220,
         "battery": 83.7,
@@ -102,7 +97,6 @@ EV_PROFILES = {
         "fill_rgba": "rgba(180, 83, 9, 0.14)"
     },
     "Kia EV6 Long Range RWD": {
-        "body": "suv",
         "segment": "C-Crossover • RWD",
         "mass": 1985,
         "battery": 77.4,
@@ -117,7 +111,6 @@ EV_PROFILES = {
         "fill_rgba": "rgba(37, 99, 235, 0.14)"
     },
     "Volvo EX30 Single Motor Extended": {
-        "body": "suv",
         "segment": "B-SUV • RWD",
         "mass": 1830,
         "battery": 64.0,
@@ -132,7 +125,6 @@ EV_PROFILES = {
         "fill_rgba": "rgba(8, 145, 178, 0.14)"
     },
     "Renault Megane E-Tech EV60": {
-        "body": "hatch",
         "segment": "C-Hatchback • FWD",
         "mass": 1636,
         "battery": 60.0,
@@ -147,7 +139,6 @@ EV_PROFILES = {
         "fill_rgba": "rgba(202, 138, 4, 0.14)"
     },
     "Özel Araç (Manuel Ayar)": {
-        "body": "sedan",
         "segment": "Özel Konfigürasyon",
         "mass": 1900,
         "battery": 75.0,
@@ -233,6 +224,14 @@ with st.sidebar.expander("Teknik Spesifikasyonlar"):
         )
     drivetrain_eff = 0.89
 
+show_3d = st.sidebar.checkbox("3D GLB Model Görüntüleyiciyi Göster", value=False)
+glb_url = st.sidebar.text_input(
+    "3D Model (.glb URL)",
+    value="https://threejs.org/examples/models/gltf/LittlestTokyo.glb",
+    disabled=not show_3d,
+    help="İstersen bir .glb araç modelinin doğrudan bağlantısını girebilirsin."
+)
+
 # --- Tema Değişkenleri ---
 if is_dark:
     bg_main = "#090b10"
@@ -249,8 +248,6 @@ if is_dark:
     warn_col = "#fbbf24"
     band_rgba = "rgba(52, 211, 153, 0.12)"
     pill_bg = "rgba(255, 255, 255, 0.04)"
-    road_col = "#1e2638"
-    cabin_col = "#0b0f17"
 else:
     bg_main = "#f4f6fa"
     bg_sidebar = "#ffffff"
@@ -266,8 +263,6 @@ else:
     warn_col = "#d97706"
     band_rgba = "rgba(5, 150, 105, 0.11)"
     pill_bg = "rgba(15, 23, 42, 0.03)"
-    road_col = "#cbd5e1"
-    cabin_col = "#1e293b"
 
 st.markdown(f"""
 <style>
@@ -420,142 +415,6 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
-# --- 3D İnteraktif Araç Modeli Oluşturucu ---
-def build_3d_car_figure(body_type, body_color, pressure_ratio, v_kmh):
-    if body_type == "suv":
-        L, W, H_belt, H_roof = 4.60, 1.92, 0.96, 1.63
-        x_prof = np.array([-2.30, -2.26, -2.05, -1.75, -1.10, 0.95, 1.48, 2.08, 2.26, 2.30])
-        z_prof = np.array([0.36, 0.72, 0.92, 0.98, 1.63, 1.61, 1.04, 0.94, 0.68, 0.36])
-        cab_x = np.array([-1.70, -1.05, 0.90, 1.42])
-        cab_z = np.array([1.00, 1.60, 1.58, 1.05])
-        wheel_r, wheel_w = 0.37, 0.24
-        ax_f, ax_r = -1.40, 1.40
-    elif body_type == "hatch":
-        L, W, H_belt, H_roof = 4.06, 1.78, 0.84, 1.44
-        x_prof = np.array([-2.03, -2.00, -1.78, -1.48, -0.88, 0.95, 1.45, 1.88, 2.00, 2.03])
-        z_prof = np.array([0.31, 0.64, 0.80, 0.86, 1.44, 1.42, 0.92, 0.82, 0.60, 0.31])
-        cab_x = np.array([-1.42, -0.84, 0.90, 1.38])
-        cab_z = np.array([0.88, 1.41, 1.39, 0.93])
-        wheel_r, wheel_w = 0.32, 0.20
-        ax_f, ax_r = -1.27, 1.27
-    elif body_type == "sport":
-        L, W, H_belt, H_roof = 4.96, 1.97, 0.78, 1.37
-        x_prof = np.array([-2.48, -2.44, -2.15, -1.70, -0.95, 0.65, 1.55, 2.25, 2.45, 2.48])
-        z_prof = np.array([0.28, 0.56, 0.72, 0.80, 1.37, 1.36, 0.90, 0.80, 0.56, 0.28])
-        cab_x = np.array([-1.62, -0.90, 0.60, 1.45])
-        cab_z = np.array([0.82, 1.34, 1.33, 0.91])
-        wheel_r, wheel_w = 0.36, 0.26
-        ax_f, ax_r = -1.45, 1.45
-    else:  # sedan
-        L, W, H_belt, H_roof = 4.72, 1.86, 0.82, 1.44
-        x_prof = np.array([-2.36, -2.32, -2.05, -1.62, -0.92, 0.72, 1.52, 2.18, 2.33, 2.36])
-        z_prof = np.array([0.30, 0.60, 0.78, 0.84, 1.44, 1.43, 0.92, 0.84, 0.60, 0.30])
-        cab_x = np.array([-1.55, -0.88, 0.68, 1.44])
-        cab_z = np.array([0.86, 1.41, 1.40, 0.93])
-        wheel_r, wheel_w = 0.34, 0.23
-        ax_f, ax_r = -1.42, 1.42
-
-    fig = go.Figure()
-
-    # Zemin Platformu
-    gx = np.linspace(-3.1, 3.1, 12)
-    gy = np.linspace(-1.7, 1.7, 12)
-    GX, GY = np.meshgrid(gx, gy)
-    GZ = np.zeros_like(GX)
-    fig.add_trace(go.Surface(
-        x=GX, y=GY, z=GZ,
-        colorscale=[[0, road_col], [1, road_col]],
-        showscale=False,
-        opacity=0.45,
-        hoverinfo="skip"
-    ))
-
-    # Ana Araç Gövdesi (3D Yüzey)
-    y_body = np.linspace(-W / 2, W / 2, 18)
-    XB, YB = np.meshgrid(x_prof, y_body)
-    edge_taper = 1.0 - 0.14 * ((YB / (W / 2)) ** 2)
-    ZB = np.outer(np.ones_like(y_body), z_prof) * edge_taper
-    ZB = np.maximum(ZB, z_prof.min())
-
-    fig.add_trace(go.Surface(
-        x=XB, y=YB, z=ZB,
-        colorscale=[[0, body_color], [1, body_color]],
-        showscale=False,
-        opacity=0.92,
-        lighting=dict(ambient=0.55, diffuse=0.8, specular=0.65, roughness=0.25),
-        hoverinfo="skip"
-    ))
-
-    # Ön/Arka Cam ve Tavan Kabini
-    y_cab = np.linspace(-W * 0.39, W * 0.39, 12)
-    XC, YC = np.meshgrid(cab_x, y_cab)
-    ZC = np.outer(np.ones_like(y_cab), cab_z) + 0.015
-    fig.add_trace(go.Surface(
-        x=XC, y=YC, z=ZC,
-        colorscale=[[0, cabin_col], [1, cabin_col]],
-        showscale=False,
-        opacity=0.88,
-        hoverinfo="skip"
-    ))
-
-    # Basınca Duyarlı 4 Adet 3D Tekerlek
-    bulge = float(np.clip(1.0 + (1.0 - pressure_ratio) * 0.45, 0.90, 1.24))
-    squash = float(np.clip(1.0 - (1.0 - pressure_ratio) * 0.16, 0.88, 1.05))
-    tire_color = neg_col if pressure_ratio < 0.85 else (warn_col if pressure_ratio < 0.96 else "#181b20")
-
-    theta = np.linspace(0, 2 * np.pi, 32)
-    for wx in [ax_f, ax_r]:
-        for side in [-1, 1]:
-            wy_center = side * (W / 2 - wheel_w * 0.35)
-            ys = np.linspace(wy_center - (wheel_w * bulge) / 2, wy_center + (wheel_w * bulge) / 2, 6)
-            TH, YS = np.meshgrid(theta, ys)
-            XT = wx + wheel_r * np.cos(TH)
-            ZT = wheel_r * squash + wheel_r * squash * np.sin(TH)
-            ZT = np.maximum(ZT, 0.005)
-            fig.add_trace(go.Surface(
-                x=XT, y=YS, z=ZT,
-                colorscale=[[0, tire_color], [1, tire_color]],
-                showscale=False,
-                opacity=0.98,
-                hoverinfo="skip"
-            ))
-
-    # Hıza Göre 3D Aerodinamik Hava Akış Çizgileri
-    flow_alpha = float(np.clip((v_kmh - 30) / 120.0, 0.25, 0.95))
-    stream_x = np.linspace(-3.0, 3.0, 40)
-    for sy in [-0.65, 0.0, 0.65]:
-        sz = np.interp(stream_x, x_prof, z_prof, left=0.55, right=0.55) + 0.18
-        fig.add_trace(go.Scatter3d(
-            x=stream_x,
-            y=np.full_like(stream_x, sy),
-            z=sz,
-            mode="lines",
-            line=dict(color=body_color, width=3),
-            opacity=flow_alpha,
-            showlegend=False,
-            hoverinfo="skip"
-        ))
-
-    fig.update_layout(
-        title=dict(
-            text=f"3D Araç & Lastik Basıncı Modeli  •  {v_kmh} km/s (Döndürmek için sürükle)",
-            font=dict(size=14, color=fg_main)
-        ),
-        scene=dict(
-            xaxis=dict(visible=False, range=[-3.2, 3.2]),
-            yaxis=dict(visible=False, range=[-2.0, 2.0]),
-            zaxis=dict(visible=False, range=[0.0, 2.3]),
-            aspectmode="manual",
-            aspectratio=dict(x=1.85, y=1.05, z=0.68),
-            camera=dict(eye=dict(x=-1.55, y=-1.65, z=0.72)),
-            bgcolor=bg_card
-        ),
-        paper_bgcolor=bg_card,
-        height=340,
-        margin=dict(l=0, r=0, t=42, b=0)
-    )
-    return fig
-
 # --- Fizik ve İstatistik Hesabı ---
 def simulate_ev(p_curr, p_ref, v_kmh, m_kg, bat_kwh, cd_val, area_m2, crr0, grade_deg, temp_celsius, aux_power_kw, eff):
     g = 9.81
@@ -623,8 +482,7 @@ p_aero_now = float(curr["p_aero_kw"])
 
 diff_km = range_km - ideal_km
 diff_pct = (diff_km / max(ideal_km, 1.0)) * 100.0
-p_ratio_now = current_pressure / max(ref_pressure, 0.1)
-p_diff_pct = (p_ratio_now - 1.0) * 100.0
+p_diff_pct = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
 
 if abs(p_diff_pct) <= 3.0:
     status_label = "İdeal Aralık"
@@ -644,15 +502,84 @@ st.markdown(f"""
         <span class="hero-pill">{status_label}</span>
     </div>
     <div class="hero-specs">
-        {car['segment']} &nbsp;•&nbsp; {battery_kwh:.1f} kWh net &nbsp;•&nbsp; {mass} kg &nbsp;•&nbsp;
-        Cd {cd:.3f} &nbsp;•&nbsp; İdeal: {ref_pressure:g} {unit}
+        {battery_kwh:.1f} kWh net &nbsp;•&nbsp; {mass} kg &nbsp;•&nbsp; Cd {cd:.3f} &nbsp;•&nbsp;
+        {speed_kmh} km/s &nbsp;•&nbsp; İdeal: {ref_pressure:g} {unit}
     </div>
 </div>
 """, unsafe_allow_html=True)
 
-# --- 3D Araç Görünümü ---
-fig_3d = build_3d_car_figure(car["body"], accent, p_ratio_now, speed_kmh)
-st.plotly_chart(fig_3d, use_container_width=True)
+# --- İsteğe Bağlı Gerçek GLB 3D Görüntüleyici ---
+if show_3d and glb_url.strip():
+    viewer_bg = "#11151f" if is_dark else "#ffffff"
+    viewer_fg = "#f3f6fb" if is_dark else "#0f172a"
+    components.html(f"""
+    <div id="wrap" style="width:100%;height:320px;border-radius:14px;overflow:hidden;border:1px solid {line_col};background:{viewer_bg};position:relative;">
+      <div id="status" style="position:absolute;top:10px;left:14px;z-index:2;font-family:Inter,sans-serif;font-size:12px;color:{viewer_fg};opacity:0.8;">
+        3D model yükleniyor...
+      </div>
+    </div>
+    <script type="importmap">
+      {{
+        "imports": {{
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }}
+      }}
+    </script>
+    <script type="module">
+      import * as THREE from 'three';
+      import {{ OrbitControls }} from 'three/addons/controls/OrbitControls.js';
+      import {{ GLTFLoader }} from 'three/addons/loaders/GLTFLoader.js';
+
+      const wrap = document.getElementById('wrap');
+      const statusEl = document.getElementById('status');
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 200);
+      camera.position.set(4, 2.5, 4);
+
+      const renderer = new THREE.WebGLRenderer({{ antialias: true, alpha: true }});
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      wrap.appendChild(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 1.2;
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.4));
+      const dir = new THREE.DirectionalLight(0xffffff, 1.6);
+      dir.position.set(5, 10, 7);
+      scene.add(dir);
+
+      const loader = new GLTFLoader();
+      loader.load(
+        {glb_url!r},
+        (gltf) => {{
+          const root = gltf.scene;
+          const box = new THREE.Box3().setFromObject(root);
+          const size = box.getSize(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          root.scale.setScalar(2.6 / maxDim);
+          const center = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
+          root.position.sub(center);
+          scene.add(root);
+          statusEl.textContent = '3D Sahne Hazır (Sürükleyerek döndürebilirsin)';
+        }},
+        undefined,
+        () => {{
+          statusEl.textContent = '3D .glb modeli yüklenemedi (bağlantı veya CORS engeli olabilir).';
+        }}
+      );
+
+      function animate() {{
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }}
+      animate();
+    </script>
+    """, height=330)
+    st.write("")
 
 # --- İnce Basınç Sapma Çubuğu ---
 p_min_bar, p_max_bar = (24.0, 46.0) if unit == "PSI" else (1.6, 3.2)
@@ -714,7 +641,7 @@ with c4:
 st.write("")
 st.write("")
 
-# --- İstatistik Grafikleri ---
+# --- Yenilenmiş İstatistik Grafikleri ---
 g_left, g_right = st.columns([1.35, 1], gap="large")
 chart_font = dict(family="Inter, -apple-system, BlinkMacSystemFont, sans-serif", color=fg_main, size=12)
 
