@@ -363,7 +363,7 @@ CITY_ROUTES = {
     "Özel Mesafe Gir (Manuel)": 250
 }
 
-# --- Sabit İki Renkli Ciddi Kurumsal Palet ---
+# --- Sabit İki Renkli Sade Kurumsal Palet ---
 bg_main = "#0b0e13"
 bg_sidebar = "#0f131a"
 bg_card = "#131822"
@@ -575,15 +575,15 @@ else:
 with h_col2:
     st.markdown(f"""
     <div style="text-align:right;padding-bottom:0.4rem;">
-        <span style="display:inline-block;padding:0.26rem 0.75rem;border-radius:6px;
-        border:1px solid {line_col};border-left:3px solid {col_primary};color:{fg_sub};background:{bg_card};
+        <span style="display:inline-block;padding:0.28rem 0.78rem;border-radius:999px;
+        border:1px solid {line_col};color:{fg_sub};background:{bg_card};
         font-size:0.75rem;font-weight:600;">
-            {car['segment']} &nbsp;|&nbsp; <span style="color:{status_col};">{status_label}</span>
+            {car['segment']} &nbsp;•&nbsp; <span style="color:{status_col};">{status_label}</span>
         </span>
     </div>
     """, unsafe_allow_html=True)
 
-# --- Sabit İki Renkli CSS & Gelişmiş Sekme Ayırma Alanı ---
+# --- Sade CSS: Modern Kapsül Sekmeler & Renk Çizgisiz Kutucuklar ---
 st.markdown(f"""
 <style>
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
@@ -603,60 +603,67 @@ st.markdown(f"""
     [data-testid="stExpander"] {{
         background-color: {bg_elev} !important;
         border: 1px solid {line_col} !important;
-        border-radius: 8px !important;
+        border-radius: 10px !important;
     }}
 
-    /* Sekme Ayırma Bölgesi */
+    /* Sekme Ayırma & Modern Kapsül Bar */
+    .tab-zone-wrap {{
+        margin-top: 0.9rem;
+        padding-top: 0.85rem;
+        border-top: 1px solid {line_col};
+    }}
     .tab-zone-header {{
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-size: 0.7rem;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        font-size: 0.69rem;
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: {fg_sub};
-        margin-top: 0.85rem;
-        margin-bottom: 0.4rem;
+        margin-bottom: 0.55rem;
+    }}
+    [data-testid="stTabHighlight"] {{
+        display: none !important;
     }}
     [data-baseweb="tab-list"] {{
-        display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.6rem;
-        background-color: {bg_sidebar};
-        padding: 0.45rem;
-        border-radius: 10px;
-        border: 1px solid {line_col};
-        border-bottom: 2px solid #2e3a4e;
-        margin-bottom: 1.35rem;
-    }}
-    @media (max-width: 768px) {{
-        [data-baseweb="tab-list"] {{
-            grid-template-columns: 1fr;
-        }}
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 0.35rem !important;
+        background-color: {bg_card} !important;
+        padding: 0.32rem !important;
+        border-radius: 12px !important;
+        border: 1px solid {line_col} !important;
+        margin-bottom: 1.3rem !important;
+        overflow-x: auto !important;
     }}
     [data-baseweb="tab"] {{
+        flex: 1 1 0 !important;
+        min-width: max-content !important;
         justify-content: center !important;
-        border-radius: 7px !important;
-        padding: 0.55rem 1rem !important;
-        background-color: {bg_card} !important;
-        border: 1px solid {line_col} !important;
+        border: none !important;
+        border-radius: 9px !important;
+        padding: 0.5rem 1.05rem !important;
+        background-color: transparent !important;
         color: {fg_sub} !important;
         font-weight: 600 !important;
-        font-size: 0.84rem !important;
-        transition: all 0.15s ease;
+        font-size: 0.83rem !important;
+        white-space: nowrap !important;
+        transition: background-color 0.15s ease, color 0.15s ease;
     }}
     [data-baseweb="tab"]:hover {{
         color: {fg_main} !important;
-        border-color: #3b4861 !important;
+        background-color: rgba(255, 255, 255, 0.03) !important;
     }}
     [aria-selected="true"] {{
         background-color: {bg_elev} !important;
-        color: {col_primary} !important;
-        border: 1px solid {col_primary} !important;
-        box-shadow: inset 0 -2px 0 {col_primary};
+        color: {fg_main} !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 -2px 0 {col_primary} !important;
     }}
 
+    /* Sade Kutucuklar (Kenar/Üst Renk Çizgisi Yok) */
     .hud-strip {{
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -671,7 +678,7 @@ st.markdown(f"""
     .hud-tile {{
         background: {bg_card};
         border: 1px solid {line_col};
-        border-radius: 8px;
+        border-radius: 10px;
         padding: 0.9rem 1.05rem;
     }}
     .hud-lbl {{
@@ -697,7 +704,7 @@ st.markdown(f"""
     .hud-panel {{
         background: {bg_card};
         border: 1px solid {line_col};
-        border-radius: 8px;
+        border-radius: 10px;
         padding: 1.1rem 1.25rem;
         margin-bottom: 1rem;
     }}
@@ -735,7 +742,7 @@ st.markdown(f"""
         text-align: right;
     }}
     .over-alert-box {{
-        border-radius: 8px;
+        border-radius: 10px;
         padding: 0.95rem 1.15rem;
         margin-bottom: 1.1rem;
     }}
@@ -762,7 +769,7 @@ st.markdown(f"""
     .over-item {{
         background-color: {bg_elev};
         border: 1px solid {line_col};
-        border-radius: 7px;
+        border-radius: 8px;
         padding: 0.65rem 0.8rem;
     }}
     .over-item-title {{
@@ -779,7 +786,7 @@ st.markdown(f"""
     .route-row-card {{
         background: {bg_card};
         border: 1px solid {line_col};
-        border-radius: 8px;
+        border-radius: 10px;
         padding: 0.82rem 1.05rem;
         margin-bottom: 0.6rem;
     }}
@@ -825,7 +832,7 @@ st.markdown(f"""
     .dual-card {{
         background: {bg_card};
         border: 1px solid {line_col};
-        border-radius: 8px;
+        border-radius: 10px;
         padding: 1.1rem 1.25rem;
     }}
     .win-banner {{
@@ -842,7 +849,7 @@ st.markdown(f"""
     .win-box {{
         background: {bg_card};
         border: 1px solid {line_col};
-        border-radius: 8px;
+        border-radius: 10px;
         padding: 0.8rem 1rem;
     }}
     .win-k {{
@@ -866,7 +873,7 @@ st.markdown(f"""
     .tug-card {{
         background: {bg_card};
         border: 1px solid {line_col};
-        border-radius: 8px;
+        border-radius: 10px;
         padding: 0.8rem 1.05rem;
         margin-bottom: 0.55rem;
     }}
@@ -892,18 +899,23 @@ st.markdown(f"""
 
 chart_font = dict(family="Inter, system-ui, sans-serif", color=fg_main, size=12)
 
-# --- Sekme Ayırma Başlığı & 3 Sekme ---
+# --- Sekme Ayırma Başlığı & 3 Modern Sekme ---
 st.markdown(f"""
-<div class="tab-zone-header">
-    <span>ANALİZ MODÜLLERİ</span>
-    <span style="color:{col_secondary};">ÇELİK MAVİSİ: BİRİNCİL • BAKIR: MALİYET / ARAÇ B</span>
+<div class="tab-zone-wrap">
+    <div class="tab-zone-header">
+        <span>Modüller</span>
+        <span>
+            <span style="color:{col_primary};">■</span> Birincil &nbsp;&nbsp;
+            <span style="color:{col_secondary};">■</span> Maliyet / Araç B
+        </span>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
 tab_hud, tab_city, tab_vs = st.tabs([
-    "01 • Menzil, Batarya & Lastik Analizi",
-    "02 • Şehir Maliyet Rehberi",
-    "03 • İki Araç Kıyaslama"
+    "Menzil, Batarya & Lastik",
+    "Şehir Maliyet Rehberi",
+    "İki Araç Kıyaslama"
 ])
 
 # ==============================================================================
@@ -919,7 +931,7 @@ with tab_hud:
         comfort_loss_est = min((p_diff_pct - 3.0) * 1.15, 38.0)
 
         st.markdown(f"""
-        <div class="over-alert-box" style="background-color:{box_bg}; border:1px solid {box_border}; border-left:3px solid {box_border};">
+        <div class="over-alert-box" style="background-color:{box_bg}; border:1px solid {box_border};">
             <div class="over-alert-title" style="color:{box_border};">
                 {sev_text} — Mevcut: {current_pressure:g} {unit} (Referansa göre {p_diff_pct:+.1f}%)
             </div>
@@ -946,12 +958,12 @@ with tab_hud:
 
     st.markdown(f"""
     <div class="hud-strip">
-        <div class="hud-tile" style="border-top:2px solid {col_primary};">
+        <div class="hud-tile">
             <div class="hud-lbl">Tahmini Menzil</div>
             <div class="hud-num">{range_km:.0f} <span style="font-size:0.9rem;color:{fg_sub};">km</span></div>
             <div class="hud-sub">Baz koşula göre: <strong style="color:{pos_col if diff_base_km >= 0 else neg_col};">{diff_base_km:+.0f} km</strong> ({diff_base_pct:+.1f}%)</div>
         </div>
-        <div class="hud-tile" style="border-top:2px solid {col_secondary};">
+        <div class="hud-tile">
             <div class="hud-lbl">Enerji Tüketimi & Maliyet</div>
             <div class="hud-num">{cons_kwh:.1f} <span style="font-size:0.88rem;color:{fg_sub};">kWh/100</span></div>
             <div class="hud-sub">100 km maliyeti: <strong style="color:{col_secondary};">{(cons_kwh * kwh_price):.1f} TL</strong> ({total_kw:.1f} kW)</div>
@@ -1105,12 +1117,12 @@ with tab_city:
 
     st.markdown(f"""
     <div class="hud-strip">
-        <div class="hud-tile" style="border-top:2px solid {col_secondary};">
+        <div class="hud-tile">
             <div class="hud-lbl">Rota Tutarı</div>
             <div class="hud-num">{trip_cost_tl:,.0f} <span style="font-size:0.88rem;color:{fg_sub};">TL</span></div>
             <div class="hud-sub">{route_km} km • {trip_kwh:.1f} kWh</div>
         </div>
-        <div class="hud-tile" style="border-top:2px solid {col_primary};">
+        <div class="hud-tile">
             <div class="hud-lbl">Km Başı Maliyet</div>
             <div class="hud-num">{(trip_cost_tl / max(route_km, 1)):.2f} <span style="font-size:0.88rem;color:{fg_sub};">TL/km</span></div>
             <div class="hud-sub">Birim tarife: {kwh_price:.2f} TL/kWh</div>
@@ -1178,7 +1190,7 @@ with tab_vs:
     sel_col_a, sel_col_b = st.columns(2, gap="large")
 
     with sel_col_a:
-        car_a_name = st.selectbox("Araç A (Çelik Mavisi)", all_cars, index=idx_a, key="vs_car_a")
+        car_a_name = st.selectbox("Araç A (Birincil)", all_cars, index=idx_a, key="vs_car_a")
         car_a = EV_PROFILES[car_a_name]
         ref_a = float(car_a["ref_psi"] if unit == "PSI" else car_a["ref_bar"])
         if unit == "PSI":
@@ -1193,7 +1205,7 @@ with tab_vs:
             )
 
     with sel_col_b:
-        car_b_name = st.selectbox("Araç B (Bakır)", all_cars, index=idx_b, key="vs_car_b")
+        car_b_name = st.selectbox("Araç B (İkincil)", all_cars, index=idx_b, key="vs_car_b")
         car_b = EV_PROFILES[car_b_name]
         ref_b = float(car_b["ref_psi"] if unit == "PSI" else car_b["ref_bar"])
         if unit == "PSI":
@@ -1247,17 +1259,17 @@ with tab_vs:
 
     st.markdown(f"""
     <div class="win-banner">
-        <div class="win-box" style="border-top:2px solid {win_range_col};">
+        <div class="win-box">
             <div class="win-k">Menzil Karşılaştırması</div>
             <div class="win-v">{win_range_title}</div>
             <div class="win-d" style="color:{win_range_col};">{win_range_sub}</div>
         </div>
-        <div class="win-box" style="border-top:2px solid {win_eff_col};">
+        <div class="win-box">
             <div class="win-k">Tüketim Karşılaştırması</div>
             <div class="win-v">{win_eff_title}</div>
             <div class="win-d" style="color:{win_eff_col};">{win_eff_sub}</div>
         </div>
-        <div class="win-box" style="border-top:2px solid {win_cost_col};">
+        <div class="win-box">
             <div class="win-k">Rota Maliyeti ({route_km} km)</div>
             <div class="win-v">{win_cost_title}</div>
             <div class="win-d" style="color:{win_cost_col};">{win_cost_sub}</div>
@@ -1299,7 +1311,7 @@ with tab_vs:
         safe_a = r_a * 0.90
         mola_a = "Tek şarjla varır" if route_km <= safe_a else f"~{int(np.ceil((route_km - safe_a) / max(r_a * 0.70, 50.0)))} şarj molası"
         st.markdown(f"""
-        <div class="dual-card" style="border-top:3px solid {col_primary};">
+        <div class="dual-card">
             <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç A — {car_a_name}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_a['segment']} • {bat_a['architecture']} • {bat_a['chemistry']}</div>
             <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{col_primary};">{r_a:.0f} km / {car_a['wltp_km']} km</span></div>
@@ -1316,7 +1328,7 @@ with tab_vs:
         safe_b = r_b * 0.90
         mola_b = "Tek şarjla varır" if route_km <= safe_b else f"~{int(np.ceil((route_km - safe_b) / max(r_b * 0.70, 50.0)))} şarj molası"
         st.markdown(f"""
-        <div class="dual-card" style="border-top:3px solid {col_secondary};">
+        <div class="dual-card">
             <div style="font-size:1rem;font-weight:700;color:{fg_main};">Araç B — {car_b_name}</div>
             <div style="font-size:0.78rem;color:{fg_sub};margin-bottom:0.8rem;">{car_b['segment']} • {bat_b['architecture']} • {bat_b['chemistry']}</div>
             <div class="spec-line"><span class="spec-k">Tahmini Menzil / WLTP</span><span class="spec-v" style="color:{col_secondary};">{r_b:.0f} km ({r_b - r_a:+.0f} km) / {car_b['wltp_km']} km</span></div>
