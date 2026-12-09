@@ -1,10 +1,11 @@
+import io
 import streamlit as st
-import streamlit.components.v1 as components
 import numpy as np
 import plotly.graph_objects as go
+from PIL import Image, ImageDraw, ImageFilter
 
 st.set_page_config(
-    page_title="EV Telemetri & 3D Araç Simülasyonu",
+    page_title="EV Telemetri & Lastik Basıncı",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -233,8 +234,6 @@ with st.sidebar.expander("Teknik Spesifikasyonlar"):
             f"- **WLTP:** `{car['wltp_km']} km`"
         )
     drivetrain_eff = 0.89
-
-show_3d = st.sidebar.checkbox("3D Kodlu Araç Görünümünü Göster", value=True)
 
 # --- Tema Değişkenleri ---
 if is_dark:
@@ -512,183 +511,6 @@ st.markdown(f"""
     </div>
 </div>
 """, unsafe_allow_html=True)
-
-# --- 100% Kodla Üretilen 3D Otomobil Sahnesi (Dış Model Dosyası Yok) ---
-if show_3d:
-    scene_bg = "#11151f" if is_dark else "#ffffff"
-    floor_col = "#1a2030" if is_dark else "#e6ebf3"
-    grid_line = "#262f45" if is_dark else "#cfd7e6"
-    label_col = "#f3f6fb" if is_dark else "#0f172a"
-    tire_alert = "#f87171" if p_ratio_now < 0.85 else ("#fbbf24" if p_ratio_now < 0.96 else "#1f242d")
-    squash = float(np.clip(1.0 - (1.0 - p_ratio_now) * 0.14, 0.90, 1.04))
-    bulge = float(np.clip(1.0 + (1.0 - p_ratio_now) * 0.35, 0.92, 1.20))
-
-    components.html(f"""
-    <div id="car3d" style="width:100%;height:330px;border-radius:14px;overflow:hidden;border:1px solid {line_col};background:{scene_bg};position:relative;">
-      <div style="position:absolute;top:11px;left:15px;z-index:2;font-family:Inter,sans-serif;font-size:12px;font-weight:600;color:{label_col};">
-        3D Kodlu Araç Modeli ({car['segment']}) • Sürükleyerek 360° döndür
-      </div>
-      <div style="position:absolute;bottom:10px;right:15px;z-index:2;font-family:Inter,sans-serif;font-size:11px;color:{label_col};opacity:0.75;">
-        Basınç: {current_pressure:g} {unit} • Hız: {speed_kmh} km/s
-      </div>
-    </div>
-    <script type="importmap">
-      {{
-        "imports": {{
-          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-        }}
-      }}
-    </script>
-    <script type="module">
-      import * as THREE from 'three';
-      import {{ OrbitControls }} from 'three/addons/controls/OrbitControls.js';
-
-      const container = document.getElementById('car3d');
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color('{scene_bg}');
-
-      const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
-      camera.position.set(4.6, 2.0, 4.8);
-
-      const renderer = new THREE.WebGLRenderer({{ antialias: true }});
-      renderer.setSize(container.clientWidth, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
-      container.appendChild(renderer.domElement);
-
-      const controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.target.set(0, 0.65, 0);
-      controls.autoRotate = true;
-      controls.autoRotateSpeed = 1.1;
-
-      scene.add(new THREE.AmbientLight(0xffffff, 1.3));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-      keyLight.position.set(6, 10, 6);
-      keyLight.castShadow = true;
-      scene.add(keyLight);
-
-      const rimLight = new THREE.DirectionalLight(0xffffff, 0.8);
-      rimLight.position.set(-6, 5, -6);
-      scene.add(rimLight);
-
-      const grid = new THREE.GridHelper(10, 20, '{grid_line}', '{grid_line}');
-      grid.position.y = 0.002;
-      scene.add(grid);
-
-      const bodyType = '{car["body"]}';
-      const paintMat = new THREE.MeshStandardMaterial({{
-        color: '{accent}',
-        metalness: 0.45,
-        roughness: 0.28
-      }});
-      const darkTrimMat = new THREE.MeshStandardMaterial({{
-        color: '#141820',
-        metalness: 0.2,
-        roughness: 0.65
-      }});
-      const glassMat = new THREE.MeshPhysicalMaterial({{
-        color: '#0f172a',
-        metalness: 0.1,
-        roughness: 0.08,
-        clearcoat: 1.0
-      }});
-      const tireMat = new THREE.MeshStandardMaterial({{
-        color: '{tire_alert}',
-        roughness: 0.85,
-        metalness: 0.05
-      }});
-      const rimMat = new THREE.MeshStandardMaterial({{
-        color: '#e2e8f0',
-        metalness: 0.85,
-        roughness: 0.2
-      }});
-      const lightMat = new THREE.MeshStandardMaterial({{
-        color: '#ffffff',
-        emissive: '#e0f2fe',
-        emissiveIntensity: 0.6
-      }});
-
-      const carGroup = new THREE.Group();
-
-      const cfg = {{
-        suv:   {{ len: 4.3, wid: 1.85, lowerH: 0.52, cabLen: 2.1, cabH: 0.56, cabZ: 0.12, wheelR: 0.37, axleX: 1.35 }},
-        hatch: {{ len: 3.9, wid: 1.74, lowerH: 0.46, cabLen: 1.95, cabH: 0.48, cabZ: 0.08, wheelR: 0.32, axleX: 1.22 }},
-        sport: {{ len: 4.6, wid: 1.92, lowerH: 0.38, cabLen: 2.05, cabH: 0.42, cabZ: 0.05, wheelR: 0.35, axleX: 1.42 }},
-        sedan: {{ len: 4.45, wid: 1.82, lowerH: 0.44, cabLen: 2.05, cabH: 0.46, cabZ: 0.06, wheelR: 0.34, axleX: 1.38 }}
-      }}[bodyType] || {{ len: 4.4, wid: 1.8, lowerH: 0.45, cabLen: 2.0, cabH: 0.46, cabZ: 0.06, wheelR: 0.34, axleX: 1.35 }};
-
-      const baseY = cfg.wheelR * {squash} * 0.72;
-
-      // Alt şasi ve marşpiyel
-      const chassis = new THREE.Mesh(new THREE.BoxGeometry(cfg.len * 0.94, 0.14, cfg.wid * 0.94), darkTrimMat);
-      chassis.position.y = baseY;
-      chassis.castShadow = true;
-      carGroup.add(chassis);
-
-      // Gövde alt kısmı
-      const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(cfg.len, cfg.lowerH, cfg.wid), paintMat);
-      lowerBody.position.y = baseY + 0.07 + cfg.lowerH / 2;
-      lowerBody.castShadow = true;
-      carGroup.add(lowerBody);
-
-      // Kabin ve cam bölümü
-      const cabinTopY = baseY + 0.07 + cfg.lowerH + cfg.cabH / 2;
-      const cabin = new THREE.Mesh(new THREE.BoxGeometry(cfg.cabLen, cfg.cabH, cfg.wid * 0.84), glassMat);
-      cabin.position.set(cfg.cabZ, cabinTopY, 0);
-      cabin.castShadow = true;
-      carGroup.add(cabin);
-
-      // Gövde renginde tavan paneli
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(cfg.cabLen * 0.86, 0.05, cfg.wid * 0.80), paintMat);
-      roof.position.set(cfg.cabZ, cabinTopY + cfg.cabH / 2 + 0.015, 0);
-      carGroup.add(roof);
-
-      // Ön far şeridi
-      for (const zSide of [-1, 1]) {{
-        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, 0.36), lightMat);
-        lamp.position.set(cfg.len / 2 + 0.01, baseY + 0.07 + cfg.lowerH * 0.65, zSide * (cfg.wid * 0.33));
-        carGroup.add(lamp);
-      }}
-
-      // 4 Tekerlek + Jant (Basınca göre esneme ve genişleme)
-      const wheelGeom = new THREE.CylinderGeometry(cfg.wheelR, cfg.wheelR, 0.24 * {bulge}, 28);
-      wheelGeom.rotateX(Math.PI / 2);
-      const rimGeom = new THREE.CylinderGeometry(cfg.wheelR * 0.58, cfg.wheelR * 0.58, 0.25 * {bulge}, 20);
-      rimGeom.rotateX(Math.PI / 2);
-
-      const wheels = [];
-      for (const xPos of [-cfg.axleX, cfg.axleX]) {{
-        for (const zPos of [-cfg.wid * 0.48, cfg.wid * 0.48]) {{
-          const wGroup = new THREE.Group();
-          const tire = new THREE.Mesh(wheelGeom, tireMat);
-          tire.scale.set(1, {squash}, 1);
-          tire.castShadow = true;
-          const rim = new THREE.Mesh(rimGeom, rimMat);
-          rim.scale.set(1, {squash}, 1);
-          wGroup.add(tire, rim);
-          wGroup.position.set(xPos, cfg.wheelR * {squash}, zPos);
-          carGroup.add(wGroup);
-          wheels.push(wGroup);
-        }}
-      }}
-
-      scene.add(carGroup);
-
-      const spinSpeed = ({speed_kmh} / 90.0) * 0.06;
-      function animate() {{
-        requestAnimationFrame(animate);
-        for (const w of wheels) {{
-          w.rotation.z -= spinSpeed;
-        }}
-        controls.update();
-        renderer.render(scene, camera);
-      }}
-      animate();
-    </script>
-    """, height=340)
-    st.write("")
 
 # --- İnce Basınç Sapma Çubuğu ---
 p_min_bar, p_max_bar = (24.0, 46.0) if unit == "PSI" else (1.6, 3.2)
