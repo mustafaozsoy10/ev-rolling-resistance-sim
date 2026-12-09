@@ -4,7 +4,7 @@ import numpy as np
 import plotly.graph_objects as go
 
 st.set_page_config(
-    page_title="EV Telemetri & Lastik Basıncı",
+    page_title="EV Telemetri & 3D Araç Simülasyonu",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -13,6 +13,7 @@ st.set_page_config(
 # --- Araç Teknik Veritabanı ---
 EV_PROFILES = {
     "Togg T10X V2 Uzun Menzil": {
+        "body": "suv",
         "segment": "C-SUV • RWD",
         "mass": 2126,
         "battery": 88.5,
@@ -27,6 +28,7 @@ EV_PROFILES = {
         "fill_rgba": "rgba(2, 132, 199, 0.14)"
     },
     "Opel Corsa-e (50 kWh / 136 hp)": {
+        "body": "hatch",
         "segment": "B-Hatchback • FWD",
         "mass": 1530,
         "battery": 45.0,
@@ -41,6 +43,7 @@ EV_PROFILES = {
         "fill_rgba": "rgba(217, 119, 6, 0.14)"
     },
     "Hyundai Ioniq 5 Long Range": {
+        "body": "suv",
         "segment": "C-Crossover • RWD",
         "mass": 1990,
         "battery": 77.4,
@@ -55,6 +58,7 @@ EV_PROFILES = {
         "fill_rgba": "rgba(79, 70, 229, 0.14)"
     },
     "Tesla Model 3 Long Range": {
+        "body": "sedan",
         "segment": "D-Sedan • AWD",
         "mass": 1828,
         "battery": 75.0,
@@ -69,6 +73,7 @@ EV_PROFILES = {
         "fill_rgba": "rgba(225, 29, 72, 0.14)"
     },
     "BYD Seal Excellence AWD": {
+        "body": "sedan",
         "segment": "D-Sedan • AWD",
         "mass": 2185,
         "battery": 82.5,
@@ -83,6 +88,7 @@ EV_PROFILES = {
         "fill_rgba": "rgba(13, 148, 136, 0.14)"
     },
     "Porsche Taycan Performance Plus": {
+        "body": "sport",
         "segment": "Sport Sedan • RWD",
         "mass": 2220,
         "battery": 83.7,
@@ -97,6 +103,7 @@ EV_PROFILES = {
         "fill_rgba": "rgba(180, 83, 9, 0.14)"
     },
     "Kia EV6 Long Range RWD": {
+        "body": "suv",
         "segment": "C-Crossover • RWD",
         "mass": 1985,
         "battery": 77.4,
@@ -111,6 +118,7 @@ EV_PROFILES = {
         "fill_rgba": "rgba(37, 99, 235, 0.14)"
     },
     "Volvo EX30 Single Motor Extended": {
+        "body": "suv",
         "segment": "B-SUV • RWD",
         "mass": 1830,
         "battery": 64.0,
@@ -125,6 +133,7 @@ EV_PROFILES = {
         "fill_rgba": "rgba(8, 145, 178, 0.14)"
     },
     "Renault Megane E-Tech EV60": {
+        "body": "hatch",
         "segment": "C-Hatchback • FWD",
         "mass": 1636,
         "battery": 60.0,
@@ -139,6 +148,7 @@ EV_PROFILES = {
         "fill_rgba": "rgba(202, 138, 4, 0.14)"
     },
     "Özel Araç (Manuel Ayar)": {
+        "body": "sedan",
         "segment": "Özel Konfigürasyon",
         "mass": 1900,
         "battery": 75.0,
@@ -224,13 +234,7 @@ with st.sidebar.expander("Teknik Spesifikasyonlar"):
         )
     drivetrain_eff = 0.89
 
-show_3d = st.sidebar.checkbox("3D GLB Model Görüntüleyiciyi Göster", value=False)
-glb_url = st.sidebar.text_input(
-    "3D Model (.glb URL)",
-    value="https://threejs.org/examples/models/gltf/LittlestTokyo.glb",
-    disabled=not show_3d,
-    help="İstersen bir .glb araç modelinin doğrudan bağlantısını girebilirsin."
-)
+show_3d = st.sidebar.checkbox("3D Kodlu Araç Görünümünü Göster", value=True)
 
 # --- Tema Değişkenleri ---
 if is_dark:
@@ -482,7 +486,8 @@ p_aero_now = float(curr["p_aero_kw"])
 
 diff_km = range_km - ideal_km
 diff_pct = (diff_km / max(ideal_km, 1.0)) * 100.0
-p_diff_pct = ((current_pressure - ref_pressure) / ref_pressure) * 100.0
+p_ratio_now = current_pressure / max(ref_pressure, 0.1)
+p_diff_pct = (p_ratio_now - 1.0) * 100.0
 
 if abs(p_diff_pct) <= 3.0:
     status_label = "İdeal Aralık"
@@ -502,20 +507,29 @@ st.markdown(f"""
         <span class="hero-pill">{status_label}</span>
     </div>
     <div class="hero-specs">
-        {battery_kwh:.1f} kWh net &nbsp;•&nbsp; {mass} kg &nbsp;•&nbsp; Cd {cd:.3f} &nbsp;•&nbsp;
-        {speed_kmh} km/s &nbsp;•&nbsp; İdeal: {ref_pressure:g} {unit}
+        {car['segment']} &nbsp;•&nbsp; {battery_kwh:.1f} kWh net &nbsp;•&nbsp; {mass} kg &nbsp;•&nbsp;
+        Cd {cd:.3f} &nbsp;•&nbsp; İdeal: {ref_pressure:g} {unit}
     </div>
 </div>
 """, unsafe_allow_html=True)
 
-# --- İsteğe Bağlı Gerçek GLB 3D Görüntüleyici ---
-if show_3d and glb_url.strip():
-    viewer_bg = "#11151f" if is_dark else "#ffffff"
-    viewer_fg = "#f3f6fb" if is_dark else "#0f172a"
+# --- 100% Kodla Üretilen 3D Otomobil Sahnesi (Dış Model Dosyası Yok) ---
+if show_3d:
+    scene_bg = "#11151f" if is_dark else "#ffffff"
+    floor_col = "#1a2030" if is_dark else "#e6ebf3"
+    grid_line = "#262f45" if is_dark else "#cfd7e6"
+    label_col = "#f3f6fb" if is_dark else "#0f172a"
+    tire_alert = "#f87171" if p_ratio_now < 0.85 else ("#fbbf24" if p_ratio_now < 0.96 else "#1f242d")
+    squash = float(np.clip(1.0 - (1.0 - p_ratio_now) * 0.14, 0.90, 1.04))
+    bulge = float(np.clip(1.0 + (1.0 - p_ratio_now) * 0.35, 0.92, 1.20))
+
     components.html(f"""
-    <div id="wrap" style="width:100%;height:320px;border-radius:14px;overflow:hidden;border:1px solid {line_col};background:{viewer_bg};position:relative;">
-      <div id="status" style="position:absolute;top:10px;left:14px;z-index:2;font-family:Inter,sans-serif;font-size:12px;color:{viewer_fg};opacity:0.8;">
-        3D model yükleniyor...
+    <div id="car3d" style="width:100%;height:330px;border-radius:14px;overflow:hidden;border:1px solid {line_col};background:{scene_bg};position:relative;">
+      <div style="position:absolute;top:11px;left:15px;z-index:2;font-family:Inter,sans-serif;font-size:12px;font-weight:600;color:{label_col};">
+        3D Kodlu Araç Modeli ({car['segment']}) • Sürükleyerek 360° döndür
+      </div>
+      <div style="position:absolute;bottom:10px;right:15px;z-index:2;font-family:Inter,sans-serif;font-size:11px;color:{label_col};opacity:0.75;">
+        Basınç: {current_pressure:g} {unit} • Hız: {speed_kmh} km/s
       </div>
     </div>
     <script type="importmap">
@@ -529,56 +543,151 @@ if show_3d and glb_url.strip():
     <script type="module">
       import * as THREE from 'three';
       import {{ OrbitControls }} from 'three/addons/controls/OrbitControls.js';
-      import {{ GLTFLoader }} from 'three/addons/loaders/GLTFLoader.js';
 
-      const wrap = document.getElementById('wrap');
-      const statusEl = document.getElementById('status');
+      const container = document.getElementById('car3d');
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 200);
-      camera.position.set(4, 2.5, 4);
+      scene.background = new THREE.Color('{scene_bg}');
 
-      const renderer = new THREE.WebGLRenderer({{ antialias: true, alpha: true }});
-      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-      wrap.appendChild(renderer.domElement);
+      const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+      camera.position.set(4.6, 2.0, 4.8);
+
+      const renderer = new THREE.WebGLRenderer({{ antialias: true }});
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      container.appendChild(renderer.domElement);
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
+      controls.target.set(0, 0.65, 0);
       controls.autoRotate = true;
-      controls.autoRotateSpeed = 1.2;
+      controls.autoRotateSpeed = 1.1;
 
-      scene.add(new THREE.AmbientLight(0xffffff, 1.4));
-      const dir = new THREE.DirectionalLight(0xffffff, 1.6);
-      dir.position.set(5, 10, 7);
-      scene.add(dir);
+      scene.add(new THREE.AmbientLight(0xffffff, 1.3));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+      keyLight.position.set(6, 10, 6);
+      keyLight.castShadow = true;
+      scene.add(keyLight);
 
-      const loader = new GLTFLoader();
-      loader.load(
-        {glb_url!r},
-        (gltf) => {{
-          const root = gltf.scene;
-          const box = new THREE.Box3().setFromObject(root);
-          const size = box.getSize(new THREE.Vector3());
-          const maxDim = Math.max(size.x, size.y, size.z) || 1;
-          root.scale.setScalar(2.6 / maxDim);
-          const center = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
-          root.position.sub(center);
-          scene.add(root);
-          statusEl.textContent = '3D Sahne Hazır (Sürükleyerek döndürebilirsin)';
-        }},
-        undefined,
-        () => {{
-          statusEl.textContent = '3D .glb modeli yüklenemedi (bağlantı veya CORS engeli olabilir).';
+      const rimLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      rimLight.position.set(-6, 5, -6);
+      scene.add(rimLight);
+
+      const grid = new THREE.GridHelper(10, 20, '{grid_line}', '{grid_line}');
+      grid.position.y = 0.002;
+      scene.add(grid);
+
+      const bodyType = '{car["body"]}';
+      const paintMat = new THREE.MeshStandardMaterial({{
+        color: '{accent}',
+        metalness: 0.45,
+        roughness: 0.28
+      }});
+      const darkTrimMat = new THREE.MeshStandardMaterial({{
+        color: '#141820',
+        metalness: 0.2,
+        roughness: 0.65
+      }});
+      const glassMat = new THREE.MeshPhysicalMaterial({{
+        color: '#0f172a',
+        metalness: 0.1,
+        roughness: 0.08,
+        clearcoat: 1.0
+      }});
+      const tireMat = new THREE.MeshStandardMaterial({{
+        color: '{tire_alert}',
+        roughness: 0.85,
+        metalness: 0.05
+      }});
+      const rimMat = new THREE.MeshStandardMaterial({{
+        color: '#e2e8f0',
+        metalness: 0.85,
+        roughness: 0.2
+      }});
+      const lightMat = new THREE.MeshStandardMaterial({{
+        color: '#ffffff',
+        emissive: '#e0f2fe',
+        emissiveIntensity: 0.6
+      }});
+
+      const carGroup = new THREE.Group();
+
+      const cfg = {{
+        suv:   {{ len: 4.3, wid: 1.85, lowerH: 0.52, cabLen: 2.1, cabH: 0.56, cabZ: 0.12, wheelR: 0.37, axleX: 1.35 }},
+        hatch: {{ len: 3.9, wid: 1.74, lowerH: 0.46, cabLen: 1.95, cabH: 0.48, cabZ: 0.08, wheelR: 0.32, axleX: 1.22 }},
+        sport: {{ len: 4.6, wid: 1.92, lowerH: 0.38, cabLen: 2.05, cabH: 0.42, cabZ: 0.05, wheelR: 0.35, axleX: 1.42 }},
+        sedan: {{ len: 4.45, wid: 1.82, lowerH: 0.44, cabLen: 2.05, cabH: 0.46, cabZ: 0.06, wheelR: 0.34, axleX: 1.38 }}
+      }}[bodyType] || {{ len: 4.4, wid: 1.8, lowerH: 0.45, cabLen: 2.0, cabH: 0.46, cabZ: 0.06, wheelR: 0.34, axleX: 1.35 }};
+
+      const baseY = cfg.wheelR * {squash} * 0.72;
+
+      // Alt şasi ve marşpiyel
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(cfg.len * 0.94, 0.14, cfg.wid * 0.94), darkTrimMat);
+      chassis.position.y = baseY;
+      chassis.castShadow = true;
+      carGroup.add(chassis);
+
+      // Gövde alt kısmı
+      const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(cfg.len, cfg.lowerH, cfg.wid), paintMat);
+      lowerBody.position.y = baseY + 0.07 + cfg.lowerH / 2;
+      lowerBody.castShadow = true;
+      carGroup.add(lowerBody);
+
+      // Kabin ve cam bölümü
+      const cabinTopY = baseY + 0.07 + cfg.lowerH + cfg.cabH / 2;
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(cfg.cabLen, cfg.cabH, cfg.wid * 0.84), glassMat);
+      cabin.position.set(cfg.cabZ, cabinTopY, 0);
+      cabin.castShadow = true;
+      carGroup.add(cabin);
+
+      // Gövde renginde tavan paneli
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(cfg.cabLen * 0.86, 0.05, cfg.wid * 0.80), paintMat);
+      roof.position.set(cfg.cabZ, cabinTopY + cfg.cabH / 2 + 0.015, 0);
+      carGroup.add(roof);
+
+      // Ön far şeridi
+      for (const zSide of [-1, 1]) {{
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, 0.36), lightMat);
+        lamp.position.set(cfg.len / 2 + 0.01, baseY + 0.07 + cfg.lowerH * 0.65, zSide * (cfg.wid * 0.33));
+        carGroup.add(lamp);
+      }}
+
+      // 4 Tekerlek + Jant (Basınca göre esneme ve genişleme)
+      const wheelGeom = new THREE.CylinderGeometry(cfg.wheelR, cfg.wheelR, 0.24 * {bulge}, 28);
+      wheelGeom.rotateX(Math.PI / 2);
+      const rimGeom = new THREE.CylinderGeometry(cfg.wheelR * 0.58, cfg.wheelR * 0.58, 0.25 * {bulge}, 20);
+      rimGeom.rotateX(Math.PI / 2);
+
+      const wheels = [];
+      for (const xPos of [-cfg.axleX, cfg.axleX]) {{
+        for (const zPos of [-cfg.wid * 0.48, cfg.wid * 0.48]) {{
+          const wGroup = new THREE.Group();
+          const tire = new THREE.Mesh(wheelGeom, tireMat);
+          tire.scale.set(1, {squash}, 1);
+          tire.castShadow = true;
+          const rim = new THREE.Mesh(rimGeom, rimMat);
+          rim.scale.set(1, {squash}, 1);
+          wGroup.add(tire, rim);
+          wGroup.position.set(xPos, cfg.wheelR * {squash}, zPos);
+          carGroup.add(wGroup);
+          wheels.push(wGroup);
         }}
-      );
+      }}
 
+      scene.add(carGroup);
+
+      const spinSpeed = ({speed_kmh} / 90.0) * 0.06;
       function animate() {{
         requestAnimationFrame(animate);
+        for (const w of wheels) {{
+          w.rotation.z -= spinSpeed;
+        }}
         controls.update();
         renderer.render(scene, camera);
       }}
       animate();
     </script>
-    """, height=330)
+    """, height=340)
     st.write("")
 
 # --- İnce Basınç Sapma Çubuğu ---
